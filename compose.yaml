@@ -1,4 +1,4 @@
-name: idle-quest
+name: idle-qwest
 services:
   realm:
     build: .

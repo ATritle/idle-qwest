@@ -8,8 +8,11 @@
 !iso/
 !iso/*.js
 !outputs/
-!outputs/IdleQuest3D.html
+!outputs/IdleQwest3D.html
 
 !admin.cjs
 !admin.html
 !version.json
+
+!brand.cjs
+!crest.svg

@@ -1,6 +1,6 @@
-# Idle Quest • The Journal
+# Idle Qwest • The Journal
 
-[Open the game](IdleQuest3D.html) · [Hunt report preview](Journal-Return.jpg) · [Collection preview](Journal-Collection.jpg)
+[Open the game](IdleQwest3D.html) · [Hunt report preview](Journal-Return.jpg) · [Collection preview](Journal-Collection.jpg)
 
 Open **Journal** in the top navigation, or the book icon on a narrow screen. A gold dot marks an unread report or unclaimed rewards.
 
@@ -17,7 +17,7 @@ A finished item counts when it enters the bag, including an overflow stack. Depo
 
 Old saves recover provable discoveries from their task and drop counters, equipment, relics, tools and remaining supplies. Past quantities can be incomplete where yields changed or the game did not record a transaction. Starter meals alone do not count as discoveries. Earlier offline reports cannot be reconstructed.
 
-The [Microscape achievement catalog](https://microscapewiki.com/achievements/) and [achievement rewards guide](https://microscapewiki.com/guides/audience-favor/) informed the categories and rewards. Idle Quest uses its own milestones and local gold and shards.
+The [Microscape achievement catalog](https://microscapewiki.com/achievements/) and [achievement rewards guide](https://microscapewiki.com/guides/audience-favor/) informed the categories and rewards. Idle Qwest uses its own milestones and local gold and shards.
 
 ## Checks
 

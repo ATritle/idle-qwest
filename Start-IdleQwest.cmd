@@ -11,7 +11,7 @@ if errorlevel 1 (
 )
 set "PORT=4174"
 set "REALM_ORIGIN="
-echo Idle Quest - local multiplayer
+echo Idle Qwest - local multiplayer
 echo Open http://127.0.0.1:4174/ in your browser.
 echo Keep this window open. Press Ctrl+C here to stop the realm.
 "%NODE_EXE%" realm.cjs

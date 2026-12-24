@@ -1,4 +1,4 @@
-// Idle Quest production pacing. Apply once after every source and recipe is
+// Idle Qwest production pacing. Apply once after every source and recipe is
 // registered. XP is constant per successful cycle, regardless of who supplied it.
 const hourlyTargets=[[1,2050],[5,2850],[10,4050],[15,5350],[20,6500],[30,9200],
  [40,12700],[50,17200],[60,22600],[70,29200],[80,36500],[90,45800],[99,55000]];

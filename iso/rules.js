@@ -1,4 +1,4 @@
-// Numerical references and their Idle Quest equivalents are listed in the field guide.
+// Numerical references and their Idle Qwest equivalents are listed in the field guide.
 // Each row is a separate die per member of the starting pack. Splits aren't new rolls.
 const relicsById={
  ashstaff:['Apprentice staff',0,1,1,1],

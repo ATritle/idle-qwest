@@ -30,7 +30,7 @@ function administration({db,realm,file,players,invitations,origin,inviteOnly,fai
  `);
  const q=s=>db.prepare(s);
  const log=description=>q('INSERT INTO audit VALUES(?,?)').run(Date.now(),description);
- const page=readFileSync(join(__dirname,'admin.html'),'utf8');
+ const page=readFileSync(join(__dirname,'admin.html'),'utf8').replaceAll('@@crest@@',require('./brand.cjs').crest);
  const cookieName=origin?'__Host-iqops':'iqops';
  let session=null,maintenance=!!q('SELECT maintenance FROM operations').get().maintenance;
  const metrics={requests:0,errors:0,rejected:0,lag:0,cpu:0};

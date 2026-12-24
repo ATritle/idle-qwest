@@ -1,16 +1,4 @@
-function logo(){
- const c=$('logo').getContext('2d');
- const b=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x,y,w,h)};
- for(let i=0;i<25;i++){
-  const w=i<6?14:i<13?13:Math.max(0,26-i);
-  b(19-w,6+i,w*2,1,'#eab664');b(21-w,6+i,max(0,2*w-4),1,'#54212c');
-  b(22-w,6+i,max(0,w-3),1,'#b2362c')
- }
- for(let i=0;i<6;i++)b(6+i*2,9-i,26-i*4,2,'#ffd08a');
- b(17,5,4,20,'#ddd6bc');b(19,5,2,20,'#9a866c');b(18,25,2,2,'#ffdf80');b(12,8,14,3,'#f9c366');b(18,1,2,7,'#d2a35b');b(17,1,4,2,'#ffe2a4');b(18,8,2,2,'#8d3020');
- const link=document.createElement('link');link.rel='icon';link.href=$('logo').toDataURL();document.head.append(link)
-}
-logo();
+
 const tileStyle=document.createElement('style');
 tileStyle.textContent='.art{background-image:url("'+IMAGES.tiles+'")}'+Array.from({length:16},(_,i)=>'.a'+i+'{background-position:'+(i%4*100/3)+'% '+(floor(i/4)*100/3)+'%}').join('');
 document.head.append(tileStyle);
@@ -145,7 +133,7 @@ document.addEventListener('click',e=>{
  if(op==='guide'||op==='rename')return openPage(op);
  if(op==='import'){$('restore').click();return}
  if(op==='export'){
-  const a=document.createElement('a');a.download='idle-quest-save.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return
+  const a=document.createElement('a');a.download='idle-qwest-save.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return
  }
  if(op==='sound')$('sound').click();
  if(op==='motion')S.reduced=!S.reduced;
@@ -185,5 +173,5 @@ panel.addEventListener('change',async e=>{
   S={...clean,sound:S.sound,reduced:S.reduced};S.progress=min(duration(current())-1,v.progress);
   tab=Object.keys(current().needs).length?'craft':'gather';
   record('Save loaded','Download');catchUp();paint();mod.close();toast('Adventure restored')
- }catch{alert('This file is not a valid Idle Quest save. Your adventure is unchanged.')}
+ }catch{alert('This file is not a valid Idle Qwest save. Your adventure is unchanged.')}
 });

@@ -1,10 +1,10 @@
-# Idle Quest 3D • Formula and tracking review
+# Idle Qwest 3D • Formula and tracking review
 
-This review covers the standalone [3D game](IdleQuest3D.html). The earlier server prototype uses separate code. The 3D version stores its clock, character and random sequences locally. Treat those saves as player-controlled data when planning multiplayer.
+This review covers the standalone [3D game](IdleQwest3D.html). The earlier server prototype uses separate code. The 3D version stores its clock, character and random sequences locally. Treat those saves as player-controlled data when planning multiplayer.
 
 ## Findings
 
-The 99 XP thresholds matched the [Microscape XP table](https://microscapewiki.com/guides/experience/). The player and enemy level calculations matched the [level guide](https://microscapewiki.com/game-mechanics/level/), and the skill bonus calculation matched the [Double Up guide](https://microscapewiki.com/game-mechanics/double-up-bonus/). Idle Quest defines its own hit probabilities, foe stats, drops and XP rewards. Tests checked those against the local rules.
+The 99 XP thresholds matched the [Microscape XP table](https://microscapewiki.com/guides/experience/). The player and enemy level calculations matched the [level guide](https://microscapewiki.com/game-mechanics/level/), and the skill bonus calculation matched the [Double Up guide](https://microscapewiki.com/game-mechanics/double-up-bonus/). Idle Qwest defines its own hit probabilities, foe stats, drops and XP rewards. Tests checked those against the local rules.
 
 | Issue | Correction |
 |---|---|

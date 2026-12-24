@@ -1,6 +1,6 @@
-// Idle Quest local multiplayer concept. Run with Node.js 20+.
+// Idle Qwest local multiplayer concept. Run with Node.js 20+.
 const fs=require('node:fs'),http=require('node:http'),path=require('node:path');
-const page=fs.readFileSync(path.join(__dirname,'outputs','IdleQuest.html'),'utf8').replace('/*REALM_HOST*/false','true');
+const page=fs.readFileSync(path.join(__dirname,'outputs','IdleQwest.html'),'utf8').replace('/*REALM_HOST*/false','true');
 const players=new Map(),messages=[],goals={log:24,ore:16,board:6,bar:4};
 const save=path.join(__dirname,'realm.json');
 const project=fs.existsSync(save)?JSON.parse(fs.readFileSync(save,'utf8')):{tier:1,items:{}};
@@ -37,4 +37,4 @@ const server=http.createServer((req,res)=>{
   respond(200,'application/json',JSON.stringify({players:[...players.values()],project,messages,accepted}))
  })
 });
-server.listen(Number(process.env.PORT||4173),'127.0.0.1',()=>console.log('Idle Quest · http://127.0.0.1:'+server.address().port+'/'));
+server.listen(Number(process.env.PORT||4173),'127.0.0.1',()=>console.log('Idle Qwest · http://127.0.0.1:'+server.address().port+'/'));

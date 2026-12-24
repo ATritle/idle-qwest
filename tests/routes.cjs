@@ -8,7 +8,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  const state=()=>p.evaluate(()=>__game.state());
  const shot=async n=>{if(process.argv.includes('--shots')){await p.waitForTimeout(300);await p.screenshot({path:'work/'+n+'.jpg'})}};
  await p.addInitScript(()=>{if(localStorage.seed){localStorage['idlequest.crypt3d.v1']=localStorage.seed;localStorage.removeItem('seed')}});
- await p.goto(url.pathToFileURL(path.resolve('outputs/IdleQuest3D.html')).href);
+ await p.goto(url.pathToFileURL(path.resolve('outputs/IdleQwest3D.html')).href);
  const base=await state();delete base.world;
  const seed=async(data,sec)=>{
    delete data.world;

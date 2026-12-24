@@ -1,12 +1,12 @@
-# Idle Quest • Phase 1 progression
+# Idle Qwest • Phase 1 progression
 
-[Play the standalone build](IdleQuest3D.html) · [Activity rates](Activities.csv) · [Production routes](Production.csv) · [Hunt rewards](Hunts.csv)
+[Play the standalone build](IdleQwest3D.html) · [Activity rates](Activities.csv) · [Production routes](Production.csv) · [Hunt rewards](Hunts.csv)
 
 ## What changed
 
 The 99 level boundaries, trained levels, items and earned XP carry forward. The update preserves the completed fraction of a timed action when its duration changes. Remaining work, including offline catch-up, uses the new rules. Existing queues keep their cycle counts. Check orders that relied on multiple free products per craft. Older Golden Rod queues may need Willow Logs in place of Yew Logs.
 
-The [Microscape XP table](https://microscapewiki.com/guides/experience/), [two-second tick format](https://microscapewiki.com/game-mechanics/ticks/) and [Double Up rules](https://microscapewiki.com/game-mechanics/double-up-bonus/) informed this version. The production rates are specific to Idle Quest and its solo economy.
+The [Microscape XP table](https://microscapewiki.com/guides/experience/), [two-second tick format](https://microscapewiki.com/game-mechanics/ticks/) and [Double Up rules](https://microscapewiki.com/game-mechanics/double-up-bonus/) informed this version. The production rates are specific to Idle Qwest and its solo economy.
 
 ### First hour of untrained gathering
 

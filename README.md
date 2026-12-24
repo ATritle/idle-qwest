@@ -1,16 +1,18 @@
-# Idle Quest • Hollow Crypt
+<img src="crest.svg" width="76" alt="">
 
-A dark fantasy idle RPG prototype for the browser. The project is separate from Trip's Torch Quest.
+# Idle Qwest • Hollow Crypt
+
+A dark fantasy multiplayer idle RPG for the browser. [View the repository](https://github.com/ATritle/idle-qwest).
 
 ## Beta 0.6.5 · Realm administration
 
-Node.js 24 runs the multiplayer realm. Run `node build-iso.cjs` after editing client sources and `node realm.cjs` to play at [localhost](http://127.0.0.1:4174/). On Windows use **Start-IdleQuest.cmd** and **Open-Admin.cmd**. See [operator sign-in and controls](outputs/Administration.md) for invitations, player inspection, reports, maintenance and daily backups.
+Node.js 24 runs the multiplayer realm. Run `node build-iso.cjs` after editing client sources and `node realm.cjs` to play at [localhost](http://127.0.0.1:4174/). On Windows use **Start-IdleQwest.cmd** and **Open-Admin.cmd**. See [operator sign-in and controls](outputs/Administration.md) for invitations, player inspection, reports, maintenance and daily backups.
 
 ![Beta dashboard](outputs/Dashboard.jpg)
 
 ## Current 3D game
 
-[Phase 6 Shared realm](outputs/Realm.md) covers server-controlled progress, three-player spots, waiting lines and archived characters. See [invite-only hosting](outputs/Hosting.md) for the beta deployment. Run **Start-IdleQuest.cmd** or **node realm.cjs** and open [the local realm](http://127.0.0.1:4174/).
+[Phase 6 Shared realm](outputs/Realm.md) covers server-controlled progress, three-player spots, waiting lines and archived characters. See [invite-only hosting](outputs/Hosting.md) for the beta deployment. Run **Start-IdleQwest.cmd** or **node realm.cjs** and open [the local realm](http://127.0.0.1:4174/).
 
 [Phase 4 Field guide](outputs/Routes.md) covers the optional first expedition, activity search, hunt previews, saved routes and automatic stops.
 
@@ -20,7 +22,7 @@ Node.js 24 runs the multiplayer realm. Run `node build-iso.cjs` after editing cl
 
 [Phase 1 balance](outputs/Balance.md) covers XP, material costs and durations. The Materials panel shows estimated work time and XP by skill. Run `node tests/production.cjs --tables` to refresh [full production routes](outputs/Production.csv).
 
-Open [Idle Quest 3D](outputs/IdleQuest3D.html) in Chrome or Edge. This standalone version saves locally. Use Settings to download a save before moving to another browser or computer.
+Open [Idle Qwest 3D](outputs/IdleQwest3D.html) in Chrome or Edge. This standalone version saves locally. Use Settings to download a save before moving to another browser or computer.
 
 See the [formula and tracking review](outputs/Formula-review.md) for the calculations, test results and downloadable rate tables. **Equipment → Drops** compares recorded hits and drops with per-roll odds for each hunt. The new counters start with this build. Run `node tests/formulas.cjs --tables` to rerun the checks and refresh the CSVs.
 
@@ -34,7 +36,7 @@ Click **Bag** below the player card to see the equipped level 1 leather satchel.
 
 Open **Queue** to plan a route. For a starter weapon, gather two copper ore and two tin ore, smelt two bronze bars, cut two Deadwood and saw one Timber. Choose **Start Queue** to travel and work automatically. A queued recipe banks carried ingredients when necessary. Deposit the finished materials before forging. Choose **Until depleted** to work until materials or energy run out. Add Keep Watch next to restore energy. The queue continues offline. Death requires manual respawn and a new click on Start Queue.
 
-Use **Activity → Hunt** to browse levels 1–99 or select a level on the travel map. The [skill XP thresholds](https://microscapewiki.com/guides/experience/) and [combat level calculations](https://microscapewiki.com/game-mechanics/level/) follow the Microscape wiki. Idle Quest defines its own encounters, hit rolls, damage and rewards. Older saves assign prior combat experience to Defense and the weapon style selected when migrated.
+Use **Activity → Hunt** to browse levels 1–99 or select a level on the travel map. The [skill XP thresholds](https://microscapewiki.com/guides/experience/) and [combat level calculations](https://microscapewiki.com/game-mechanics/level/) follow the Microscape wiki. Idle Qwest defines its own encounters, hit rolls, damage and rewards. Older saves assign prior combat experience to Defense and the weapon style selected when migrated.
 
 ### Equipment and exploration
 
@@ -42,13 +44,13 @@ Use **Activity → Hunt** to browse levels 1–99 or select a level on the trave
 
 **Inventory → Potions** lets you drink immediately or enable Auto. Each dose lasts 60 minutes of real time, including offline time. Auto uses a dose only for a matching activity and renews it when needed. Sword users benefit from Attack and Strength, bow users from Ranged and staff users from Magic. Defense works with every weapon. Skill boosts add to Double Up. The trained level still controls unlocks and gear.
 
-Standard potions add 5 points. Super potions add 3 plus 15% of the trained level rounded down. Different stats coexist, and a stronger dose can replace a weaker one. The [Microscape Herblaw table](https://microscapewiki.com/skills/herblaw/) informs the level gates, brewing times and XP. Ingredient locations, mappings to Idle Quest skills, stacking and renewal are local design choices.
+Standard potions add 5 points. Super potions add 3 plus 15% of the trained level rounded down. Different stats coexist, and a stronger dose can replace a weaker one. The [Microscape Herblaw table](https://microscapewiki.com/skills/herblaw/) informs the level gates, brewing times and XP. Ingredient locations, mappings to Idle Qwest skills, stacking and renewal are local design choices.
 
 **Activity → Hunt** has 99 encounters. The early hunts have distinct map locations and higher levels share encounter sites. The models also supply the Hunt portraits. All eleven pond species use the same models for their in-world appearances and inventory icons.
 
 **Equipment → Tools** has separate slots for axes, pickaxes and rods. Craft axes and pickaxes with Smithing and rods with Carpentry. Choose **Materials → Queue & craft** to gather supplies, process them and make one tool. A stronger tool equips automatically if you meet its gathering requirement. Otherwise, equip it here once you qualify. Queued activities use the corresponding slot.
 
-The [Double Up bonus](https://microscapewiki.com/game-mechanics/double-up-bonus/) is 1 percentage point per effective level above the resource requirement, capped at 100%. A repeat awards another harvest and XP and consumes another set of bait when required. Only trained levels unlock resources. The +3 tools have no gathering requirement and +6 requires level 30. Idle Quest adds +1 starter tools and +9, +12, +15 and +18 upgrades at levels 55, 70, 85 and 99. Older market purchases keep their speed benefit and grant the corresponding +3 tool.
+The [Double Up bonus](https://microscapewiki.com/game-mechanics/double-up-bonus/) is 1 percentage point per effective level above the resource requirement, capped at 100%. A repeat awards another harvest and XP and consumes another set of bait when required. Only trained levels unlock resources. The +3 tools have no gathering requirement and +6 requires level 30. Idle Qwest adds +1 starter tools and +9, +12, +15 and +18 upgrades at levels 55, 70, 85 and 99. Older market purchases keep their speed benefit and grant the corresponding +3 tool.
 
 Choose **Activity → Gather** or **Activity → Craft** and expand a discipline to see its unlocks. Each ore, tree and fishing spot has a physical location. Click a smelter, sawmill or cookfire to choose a recipe. Gloamwood also supplies feathers, frogs and ginger. Cooking a catch can yield oil, shell plates, sharkskin or ray leather in addition to food.
 
@@ -56,19 +58,19 @@ Choose **Activity → Gather** or **Activity → Craft** and expand a discipline
 
 **Activity → Gather → Fishing** lists 11 catches across six Gloamwood ponds. Click a fishing marker or the water near it to cast from the bank. Open **Activity → Craft → Cooking**, select **Cook** on a raw catch in Inventory, or click the cookfire in Gloamwood or Watchfire Camp. Cooking uses one raw catch per serving. Frog on a Stick also needs Deadwood, and Braised Pyreshell needs Ginger. Each Double Up consumes a second set of ingredients.
 
-**Inventory → Slot** enables automatic use. Cooked catches heal 3–22 HP per serving, capped at maximum HP. [Braised Pyreshell](https://microscapewiki.com/items/braised-pyreshell/) also adds 2 Defense until you remove it or run out. Energy recovery, Cavefin and crafting byproducts are specific to Idle Quest.
+**Inventory → Slot** enables automatic use. Cooked catches heal 3–22 HP per serving, capped at maximum HP. [Braised Pyreshell](https://microscapewiki.com/items/braised-pyreshell/) also adds 2 Defense until you remove it or run out. Energy recovery, Cavefin and crafting byproducts are specific to Idle Qwest.
 
-The base unlocks and processing inputs draw on Microscape's [Mining](https://microscapewiki.com/skills/mining/), [Woodcutting](https://microscapewiki.com/skills/woodcutting/), [Fishing](https://microscapewiki.com/skills/fishing/), [Smithing](https://microscapewiki.com/skills/smithing/) and [Cooking](https://microscapewiki.com/skills/cooking/) tables. Star Ore, Nightthorn, Sunheart, the carpentry chain, cooking byproducts and equipment recipes are Idle Quest additions.
+The base unlocks and processing inputs draw on Microscape's [Mining](https://microscapewiki.com/skills/mining/), [Woodcutting](https://microscapewiki.com/skills/woodcutting/), [Fishing](https://microscapewiki.com/skills/fishing/), [Smithing](https://microscapewiki.com/skills/smithing/) and [Cooking](https://microscapewiki.com/skills/cooking/) tables. Star Ore, Nightthorn, Sunheart, the carpentry chain, cooking byproducts and equipment recipes are Idle Qwest additions.
 
 **Equipment → Forge** lists 11 sets from Tempered to Starfall. The materials display shows owned and required amounts. Smithing controls crafting, while Defense and your current weapon skill control whether you can use a piece. Switching class can temporarily deactivate a weapon. Cosmetic overrides affect only its appearance.
 
-**Activity → Hunt → Loot** opens the same table as **Equipment → Drops**. All 99 encounters have a signature weapon and armour piece. Each victory rolls separately for supplies, a family trophy, a weapon and armour. Trophies drop at 1 in 8 or 16, weapons at 1 in 128 to 512, and armour at 1 in 256 to 2,048. These are Idle Quest rates inspired by the [Titan Scorpion](https://microscapewiki.com/foes/titan-scorpion/) and [King Onyx Dragon](https://microscapewiki.com/foes/king-onyx-dragon/) tables. Offline hunts use the same rolls. From 30 items, duplicate drops become shards. At 150 items all incoming gear becomes shards.
+**Activity → Hunt → Loot** opens the same table as **Equipment → Drops**. All 99 encounters have a signature weapon and armour piece. Each victory rolls separately for supplies, a family trophy, a weapon and armour. Trophies drop at 1 in 8 or 16, weapons at 1 in 128 to 512, and armour at 1 in 256 to 2,048. These are Idle Qwest rates inspired by the [Titan Scorpion](https://microscapewiki.com/foes/titan-scorpion/) and [King Onyx Dragon](https://microscapewiki.com/foes/king-onyx-dragon/) tables. Offline hunts use the same rolls. From 30 items, duplicate drops become shards. At 150 items all incoming gear becomes shards.
 
 Choose **Trophy recipes** from a hunt or **Forge** beside a trophy in Inventory to bring its recipe to the top of **Equipment → Forge → Monster trophies**. Three matching trophies and two bars make a piece of equipment. The 26 recipes and signature rolls live in `iso/rewards.js`. The standard gear and 77 original recipes live in `iso/armory.js`.
 
 Click the portrait or name to edit your character. Choose your primary weapon, body, face, skin, hair and wardrobe. **Override** keeps a cosmetic choice visible over equipped gear. Cosmetic styles never add stats. When a save uses the expanded wardrobe, the game preserves those choices under `archivedLook` and uses the original editor's defaults for unsupported options. During fishing both hands grip the rod, which bows under tension before a catch and springs back as the catch lands.
 
-Gear references include Microscape's [weapon stats](https://microscapewiki.com/items/dragon-sword/), [armor bonuses](https://microscapewiki.com/skills/defense/) and [boss drops](https://microscapewiki.com/foes/king-onyx-dragon/). The tier extensions, class conversions, crafting costs and individual encounter assignments are original to Idle Quest.
+Gear references include Microscape's [weapon stats](https://microscapewiki.com/items/dragon-sword/), [armor bonuses](https://microscapewiki.com/skills/defense/) and [boss drops](https://microscapewiki.com/foes/king-onyx-dragon/). The tier extensions, class conversions, crafting costs and individual encounter assignments are original to Idle Qwest.
 
 The crypt has 16 enlarged rooms. Each other realm has nine connected districts. Click a minimap marker to pan there or use the travel map to start or queue an activity. Older position saves are realigned to the new stations on first load.
 
@@ -76,7 +78,7 @@ Run `node build-iso.cjs` to rebuild the 3D game from `iso/`. The instructions be
 
 ## Earlier prototype
 
-Run `node build.cjs` for the earlier prototype. Open `outputs/IdleQuest.html` in Chrome or Edge. The game contains the art, Three.js, and all gameplay scripts. No installation or network is needed. Progress saves in the current browser. Use Settings to download a save before switching browsers, moving the file, or starting the local server. Load the save from Settings on the other copy.
+Run `node build.cjs` for the earlier prototype. Open `outputs/IdleQwest.html` in Chrome or Edge. The game contains the art, Three.js, and all gameplay scripts. No installation or network is needed. Progress saves in the current browser. Use Settings to download a save before switching browsers, moving the file, or starting the local server. Load the save from Settings on the other copy.
 
 ## First adventure
 

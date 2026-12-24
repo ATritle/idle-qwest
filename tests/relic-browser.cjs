@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  try{
   const p=await browser.newPage({viewport:{width:1280,height:850},reducedMotion:'no-preference'});
   const errors=[];p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)});
-  const go=async()=>p.goto(url.pathToFileURL(path.resolve('outputs/IdleQuest3D.html')).href);
+  const go=async()=>p.goto(url.pathToFileURL(path.resolve('outputs/IdleQwest3D.html')).href);
   p.setDefaultTimeout(6500);
   await go();
   const state=()=>p.evaluate(()=>__game.state());

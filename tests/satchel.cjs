@@ -1,5 +1,5 @@
 const {chromium}=require("playwright"),fs=require('fs'),assert=require('node:assert/strict');
-const url=require('url').pathToFileURL(require('path').resolve('outputs/IdleQuest3D.html')).href;
+const url=require('url').pathToFileURL(require('path').resolve('outputs/IdleQwest3D.html')).href;
 (async()=>{
  const browser=await chromium.launch({channel:'chrome'});let errs=[];
  try{

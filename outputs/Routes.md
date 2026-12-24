@@ -1,6 +1,6 @@
-# Idle Quest • First expedition and routes
+# Idle Qwest • First expedition and routes
 
-[Play the standalone build](IdleQuest3D.html)
+[Play the standalone build](IdleQwest3D.html)
 
 ## Your first few minutes
 
@@ -28,5 +28,5 @@ Choose **Show me** on the first screen, or use **? → First expedition**. You c
 
 Place **Keep Watch** immediately after a finite target to recover and resume it if energy runs out early. Without it, your unfinished target waits for a refill and a restart. After an open-ended order, Keep Watch restores energy and moves on to the next job. One hour of watch restores up to 24 hours of energy. Keep food stocked for hunts. Check **Journal** on return for gains and interruptions.
 
-The first expedition draws on [Microscape’s beginner guide](https://microscapewiki.com/guides/getting-started/). Its linked jobs use Idle Quest’s own Coinhouse, equipment and Journal rules. The queue follows the active and skipped step behavior described in [Microscape’s patch notes](https://microscape.cc/patch-notes).
+The first expedition draws on [Microscape’s beginner guide](https://microscapewiki.com/guides/getting-started/). Its linked jobs use Idle Qwest’s own Coinhouse, equipment and Journal rules. The queue follows the active and skipped step behavior described in [Microscape’s patch notes](https://microscape.cc/patch-notes).
 

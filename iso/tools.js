@@ -59,7 +59,7 @@ gearPools.mire.push(['oldRod',128]);
 toolRecipe('bluegoldAxe','Bluegold Axe','wood',30,6,0x6abcea,30,48,145,{steelBar:2,willowPlank:1});
 toolRecipe('breakerPick','Ironbreaker Pickaxe','mine',30,6,0x6abcea,30,56,160,{steelBar:3,willowPlank:1,gem:2});
 toolRecipe('goldRod','Golden Rod','fish',30,6,0xf7c664,40,28,80,{goldBar:2,willowLog:1,cord:1});
-// Idle Quest extensions use the late-game metals and timbers.
+// Idle Qwest extensions use the late-game metals and timbers.
 for(const [name,level,points,metal,bar,plank,n] of [
  ['Mithril',55,9,0x77e3ec,'mithrilBar','maplePlank',2],
  ['Adamant',70,12,0x7bd491,'adamantBar','yewPlank',3],

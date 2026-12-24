@@ -1,8 +1,8 @@
-// Idle Quest equipment tracks. Accuracy and damage are separate on blades.
+// Idle Qwest equipment tracks. Accuracy and damage are separate on blades.
 // Reference points: microscapewiki.com/skills/attack/, /strength/, /defense/,
 // /ranged/, /evil-magic/ and /foes/king-onyx-dragon/.
 // Name, equip level, hue, [magic, melee accuracy, ranged, melee strength],
-// then Defense by slot. The high-level extensions belong to Idle Quest.
+// then Defense by slot. The high-level extensions belong to Idle Qwest.
 const patterns=[
  ['Tempered',1,'cfa67a',[2,2,1,2],2,2,2,2,2,2],
  ['Black Iron',10,'94b6bc',[4,4,2,4],3,4,2,2,2,2],

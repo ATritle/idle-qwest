@@ -1,6 +1,6 @@
-# Idle Quest • Relics
+# Idle Qwest • Relics
 
-[Open the game](IdleQuest3D.html) · [All relic powers and odds](Relics.csv) · [Full loot tables](Drops.csv)
+[Open the game](IdleQwest3D.html) · [All relic powers and odds](Relics.csv) · [Full loot tables](Drops.csv)
 
 ## Pick a hunt
 
@@ -40,7 +40,7 @@ If gear storage is full, a signature item you do not own waits for collection in
 
 Named exceptions override level bands. All rolls remain independent. At the measured 148.3 waves per hour for a level 99 mage wearing Starfall gear with ample food, the median wait is 4.8 hours for Veyr's weapon and 9.6 hours for the armour. One player in ten would still lack the armour after about 31.8 hours at that speed. These are projections from 12 simulated one-hour runs, excluding time spent acquiring supplies. There is no guaranteed drop.
 
-The design takes inspiration from [Microscape's equipment ability progression](https://microscapewiki.com/guides/limit-breaks/) and [layered boss loot](https://microscapewiki.com/foes/king-onyx-dragon/). The powers, costs, timers and rates above belong to Idle Quest.
+The design takes inspiration from [Microscape's equipment ability progression](https://microscapewiki.com/guides/limit-breaks/) and [layered boss loot](https://microscapewiki.com/foes/king-onyx-dragon/). The powers, costs, timers and rates above belong to Idle Qwest.
 
 Run `node tests/relics.cjs --tables` to regenerate the relic table. Run `node tests/relic-browser.cjs` with Chrome and Playwright to exercise the panel and Double Up alert.
 

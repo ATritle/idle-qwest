@@ -1,4 +1,4 @@
-// Idle Quest 3D • one persistent realm, Node 24+. No dependencies.
+// Idle Qwest 3D • one persistent realm, Node 24+. No dependencies.
 'use strict';
 const {createServer}=require('node:http');
 const {DatabaseSync}=require('node:sqlite');
@@ -18,7 +18,7 @@ const {defaultFile,setupInvites}=require('./invitations.cjs');
 function createRealm({file=defaultFile,origin=process.env.REALM_ORIGIN,inviteOnly=!!origin||process.env.INVITE_ONLY==='1',clock,cutoff,automatic=true}={}){
  if(origin&&!inviteOnly)throw Error('Public realms require invitations.');
  if(origin&&(!origin.startsWith('https://')||new URL(origin).origin!==origin))throw Error('REALM_ORIGIN must be an HTTPS origin without a trailing slash');
- const template=readFileSync(join(__dirname,'outputs','IdleQuest3D.html'),'utf8');
+ const template=readFileSync(join(__dirname,'outputs','IdleQwest3D.html'),'utf8');
  if(!template.includes('/*REALM_BOOT*/null'))throw Error('Run node build-iso.cjs to build the multiplayer client.');
  mkdirSync(dirname(file),{recursive:true,mode:0o700});
  const db=new DatabaseSync(file);
@@ -65,13 +65,13 @@ function createRealm({file=defaultFile,origin=process.env.REALM_ORIGIN,inviteOnl
     if(!user)fail(401,'Sign in first.');
     const game=query('SELECT game FROM players WHERE id=?').get(user.id).game;
     if(!game)fail(404,'No archived character.');
-    res.setHeader('Content-Disposition','attachment; filename="idle-quest-phase5.json"');
+    res.setHeader('Content-Disposition','attachment; filename="idle-qwest-phase5.json"');
     return send(200,JSON.parse(game))
    }
    if(req.method==='GET'&&['/','/index.html'].includes(path)){
     if(ops.maintenance){
      res.setHeader('Retry-After','15');
-     return send(503,'<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Idle Quest · Maintenance</title><style>body{background:#101219;color:#e7ddca;text-align:center;margin:28vh 8%;font:17px system-ui}h1{font:40px Georgia;color:#f1c882}a{color:#83d5c7}</style><p>Idle Quest · Beta '+ops.version+'</p><h1>Realm under maintenance</h1><p>Existing tasks and waiting lines continue. This page will reconnect automatically.</p><a href="/">Try again</a><script nonce="'+nonce+'">setInterval(async()=>{try{if((await (await fetch("/availability")).json()).maintenance===false)location.reload()}catch{}},15000)</script></html>',true)
+     return send(503,'<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Idle Qwest · Maintenance</title><style>body{background:#101219;color:#e7ddca;text-align:center;margin:28vh 8%;font:17px system-ui}h1{font:40px Georgia;color:#f1c882}a{color:#83d5c7}</style><p>Idle Qwest · Beta '+ops.version+'</p><h1>Realm under maintenance</h1><p>Existing tasks and waiting lines continue. This page will reconnect automatically.</p><a href="/">Try again</a><script nonce="'+nonce+'">setInterval(async()=>{try{if((await (await fetch("/availability")).json()).maintenance===false)location.reload()}catch{}},15000)</script></html>',true)
     }
     const boot={user:null,save:null,inviteOnly,version:ops.version};
     if(user){
@@ -171,6 +171,6 @@ module.exports={createRealm};
 if(require.main===module){
  const server=createRealm();
  const host=process.env.REALM_ORIGIN&&process.env.REALM_CONTAINER==='1'?'0.0.0.0':'127.0.0.1';
- server.listen(Number(process.env.PORT||4174),host,()=>console.log('Idle Quest • '+(process.env.REALM_ORIGIN||'http://127.0.0.1:'+server.address().port)+'/'));
+ server.listen(Number(process.env.PORT||4174),host,()=>console.log('Idle Qwest • '+(process.env.REALM_ORIGIN||'http://127.0.0.1:'+server.address().port)+'/'));
  for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>server.close())
 }
