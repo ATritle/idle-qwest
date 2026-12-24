@@ -207,7 +207,7 @@ function advanceWork(stamp,quiet=false){
  }
  if(!quiet){
   if(oldHP!==S.hp||slotCount!==S.bag[S.slot]||count)updateVitals();
-  if(count){floating(t,count,doubles);tone(camp?420:670)}
+  if(count){floating(t,count,doubles);if(camp||category(t)==='craft')tone(camp?420:670)}
   if(S.reason&&!S.rebirth&&!S.queueOn)toast(S.reason)
  }
  return count

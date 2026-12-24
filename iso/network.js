@@ -94,13 +94,17 @@ function applyRealm(data,command=false){
   }
   tab=category(current());uiSnapshot=userChoices();occupancy=spots;openLevel=cutoff;
   peers.clear();for(const p of players)peers.set(p.id,p);
+  // A catch may finish the final queued cycle or start a bank trip. Cue it
+  // against the previous rod before replacing the scene.
+  const landed=(view.tracking.tasks[prev.task]?.cycles||0)-(prev.tracking.tasks[prev.task]?.cycles||0);
+  if(!newReport&&prev.mode==='running'&&siteKey(prev.task)==='fish'&&landed>0&&landed<10)world.caught();
   if(prev.rebirth&&!S.rebirth)world.revive();
   else if(changed)world.reconcile();
   if(outfit)world.dress();
   if(JSON.stringify(prev.tools)!==JSON.stringify(S.tools))world.refreshTool();
   world.health();
   if(!newReport&&S.mode==='running'&&raids[S.task])for(const [type,b,val] of events||[])if(b.id===S.task)world.cue(type,b,val);
-  if(delta>0&&!newReport&&delta<10){floating(current(),delta,bonus);if(siteKey(S.task)==='fish')world.caught()}
+  if(delta>0&&!newReport&&delta<10)floating(current(),delta,bonus);
   if(data.message)toast(data.message);
   else if(ready.length&&!newReport)toast('Achievement · '+quests[ready[0]].title);
   lastStored=saved;realmStatus='Server synced';statusAt=performance.now();

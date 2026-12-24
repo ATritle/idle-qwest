@@ -35,22 +35,33 @@ function combatCue(type,b,value){
  if(!activeSite||!activeSite.npc)return;
  if(!focus||focus.dead)showDuel(b);
  const e=focus,h=hero;if(!e)return;
+ // Some bosses use a skeleton as a stats template but have their own body.
+ const skeletal=e.type==='skeleton'&&!e.shape;
+ const steel=skeletal||(!e.shape&&e.boss);
  if(type==='attack'){
   h.combo=h.combo%3+1;h.strike=h.duration=[.58,.67,.82][h.kind];
   h.spell=['fire','slash','draw'][h.kind];h.aimAt=e;
-  if(h.kind===1){sfx('swish');h.casts.slashes=(h.casts.slashes||0)+1}
+  if(h.kind===1){sfx('swish',1,.065);lastSword=ac?.currentTime??-10;h.casts.slashes=(h.casts.slashes||0)+1}
   else h.launch=h.kind===2?.49:.235
  }else if(type==='counter'){
-  e.full=e.wind=.52;e.attack=0
+  e.full=e.wind=.52;e.attack=0;if(skeletal)sfx('bone',.73)
  }else{
   const target=type==='strike'?e:h;
-  if(target===h){e.strike=e.duration=.4;e.wind=0;sfx('swish')}
+  if(target===h){e.strike=e.duration=.4;e.wind=0;if(steel)sfx('swish',.62)}
   else e.hp=b.hp;
   numberAt(target,value,target===h);
   if(typeof value==='number'){
    target.flash=.103;target.stun=.126;
    burst(target,target===h?0xff5244:0xffce74,8,target.rat||target.slime?.47:1);
-   sfx(target===h?'pain':'hit');
+   // Online events can arrive together. Preserve a short gap after a swing.
+   const delay=target===h?.105:h.kind===1?max(0,lastSword+.225-(ac?.currentTime||0)):0;
+   if(target===h){
+    sfx('pain');if(steel)sfx('clang',.76,delay)
+   }else{
+    if(h.kind===1&&steel)sfx('clang',.95,delay);
+    else if(!skeletal)sfx('hit');
+    if(skeletal)sfx(e.hp?'bone':'collapse',1,delay+.035)
+   }
    if(target===h)damage=.42
   }
   if(!e.hp){
@@ -106,9 +117,10 @@ function frame(now){
 }
 function audio(){
  if(S.sound&&ctx&&!ac)soundOn();
- if(bus)bus.gain.value=S.sound&&!document.hidden?.37:0
+ updateMix()
 }
 document.addEventListener('pointerdown',audio);
+document.addEventListener('keydown',audio);
 $('sound').addEventListener('click',audio);
 document.addEventListener('visibilitychange',()=>{audio()});
 
@@ -140,7 +152,7 @@ document.addEventListener('visibilitychange',()=>{audio()});
   $('buried').hidden=true;document.querySelector('main').inert=document.querySelector('header').inert=false;
   resurrect()
  },presence:()=>({zone:S.zone,x:hero.x,z:hero.z,face:hero.face,moving:!!destination||!!S.trip}),
- locatePeer:p=>panTo(p.x,p.z),caught:()=>{if(tool?.userData.flex){tool.userData.flex.caught=sim;spellDust(anchor,2,.21,18,0)}},cue:combatCue,defeat:()=>passage(11,null,null,true),travel:zone=>{if(S.trip)return;if(zone===coinhouse)return visitCoinhouse();if(account)return order('area',String(zone));suspendQueue();passage(zone)},health:()=>{hero.hp=S.hp;hero.maxHp=maxHealth()},travelTime:gap=>{
+ locatePeer:p=>panTo(p.x,p.z),caught:()=>{sfx('catch');if(tool?.userData.flex){tool.userData.flex.caught=sim;tool.userData.castAt=sim+1.18;spellDust(anchor,2,.21,18,0)}},cue:combatCue,defeat:()=>passage(11,null,null,true),travel:zone=>{if(S.trip)return;if(zone===coinhouse)return visitCoinhouse();if(account)return order('area',String(zone));suspendQueue();passage(zone)},health:()=>{hero.hp=S.hp;hero.maxHp=maxHealth()},travelTime:gap=>{
  const started=S.stamp;
  let n=0;
  while((destination||voyage||rising)&&n<min(4500,floor(gap/1000/fixedStep))){n++;S.stamp=started+round(n*fixedStep*1000);simulate(fixedStep)}

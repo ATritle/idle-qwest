@@ -98,7 +98,7 @@ function coinhouseStep(dt){
  if(!t)return;
  const a=min(1,(t.elapsed+min(95,performance.now()-ui))/depositAt);
  hero.x=hero.z=3-4.55*a;hero.face=-PI*.75;
- hero.speed=a<1?2.22:0;hero.gait+=hero.speed*dt;
+ hero.speed=a<1?2.22:0;stepGait(hero,hero.speed*dt*3.24);
  if(t.deposited&&!hero.receipt){
   hero.receipt=true;circle(hero,1,1.12,1.5);spellDust(hero,1,.44,16,0);sfx('key')
  }

@@ -139,7 +139,7 @@ function arrive(){
  if(activeSite){
   const when=catching?S.stamp:Date.now(),reason=unavailable(current());
   if(reason){S.reason=reason;queueEnd(when);activeSite=null;S.target=null;toast(reason)}
-  else{S.mode='running';S.stamp=when;record(current().title,current().img,0,when);beginActivity();sfx("key")}
+  else{S.mode='running';S.stamp=when;record(current().title,current().img,0,when);beginActivity()}
  }
  save();paint()
 }

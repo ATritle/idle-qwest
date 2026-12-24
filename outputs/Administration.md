@@ -1,4 +1,4 @@
-# Idle Qwest · Beta 0.6.5
+# Idle Qwest · Beta 0.6.6
 
 ![Dashboard with a test account](Dashboard.jpg)
 

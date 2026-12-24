@@ -325,7 +325,7 @@ function takeTool(site){
   roastingStick(site)
  }else if(job==='fish'){
   tool=group(hero.body);
-  fishingRod(tool,gear)
+  fishingRod(tool,gear);tool.userData.castAt=sim+.32
  }
  hero.magic.visible=hero.handGlow.visible=false;
 }
@@ -345,6 +345,9 @@ function gatheringPose(swing,held){
 function workStep(dt){
  let h=hero,d=dist(h,anchor),job=alts[siteKey(S.task)]||siteKey(S.task),camp=job==='rest';
  aim(h,angle(h,anchor),dt);walking(h,null,0,dt);
+ if(waterBob&&tool?.userData.castAt<=sim){
+  tool.userData.castAt=Infinity;sfx('cast')
+ }
  if(waterBob||tool?.userData.roasting){magicStep(dt);return}
  if(!camp&&(workTimer-=dt)<=0){
   workTimer=job==='fish'?2.38:1.23;
@@ -352,8 +355,11 @@ function workStep(dt){
   h.spell=job==='pot'?'summon':'fire'
  }
  if(h.strike>=h.duration*.48&&h.strike-dt<h.duration*.48){
-  if(tool?.userData.head){tool.userData.impact=job==='wood'||job==='board'?0xd68946:0xffac43;sfx('clang')}
-  else spellDust({x:anchor.x-.22,z:anchor.z+.22},job==='pot'?1:2,waterBob?.27:1.17,12,0)
+  if(tool?.userData.head){tool.userData.impact=job==='wood'||job==='board'?0xd68946:0xffac43;toolSound(S.task,tool.userData.head)}
+  else{
+   if(job==='herb')sfx('leaf');
+   spellDust({x:anchor.x-.22,z:anchor.z+.22},job==='pot'?1:2,waterBob?.27:1.17,12,0)
+  }
  }
  magicStep(dt)
 }

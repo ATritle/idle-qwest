@@ -59,9 +59,8 @@ function walking(a,dir,speed,dt){
  if(dir==null){speed=0;dir=0}
  a.dx=lerp(a.dx,sin(dir)*speed,rate);a.dz=lerp(a.dz,cos(dir)*speed,rate);
  move(a,(a.dx+a.vx)*dt,(a.dz+a.vz)*dt);a.vx*=Math.exp(-dt*10);a.vz*=Math.exp(-dt*10);
- let d=hypot(a.x-x,a.z-z);a.speed=d/dt;a.gait+=d*(a.slime?2.1:3.24);
- if(a===hero){
- a.step+=d;if(a.step>.928){a.step=0;if(!a.roll)sfx('step')}}
+ let d=hypot(a.x-x,a.z-z);a.speed=d/dt;
+ stepGait(a,d*(a.slime?2.1:3.24))
 }
 function aim(a,dir,dt,rate=16){if(dir!=null)a.face+=wrap(dir-a.face)*min(1,rate*dt)}
 function ticks(a,dt){

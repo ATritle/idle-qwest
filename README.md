@@ -4,7 +4,13 @@
 
 A dark fantasy multiplayer idle RPG for the browser. [View the repository](https://github.com/ATritle/idle-qwest).
 
-## Beta 0.6.5 · Realm administration
+## Beta 0.6.6 · Dungeon sounds
+
+Use the speaker button or **Settings → Sound effects** to enable audio. Axe blows, stone and steel impacts, herb gathering, fishing, footsteps and skeletal combat follow the local character’s animation. Repeated work sounds soften over time. Other players and offline catch-up stay quiet.
+
+The 3D build embeds the sound bank from `iso/audio/dungeon.wav` and `iso/audio/cues.json`. The original foley was created with Sound and edited into 18 mono clips. The cue table stores start and length in 24 kHz frames. Run `node tests/audio.cjs` with Playwright and Chrome to check the game’s triggers after a rebuild.
+
+## Realm administration
 
 Node.js 24 runs the multiplayer realm. Run `node build-iso.cjs` after editing client sources and `node realm.cjs` to play at [localhost](http://127.0.0.1:4174/). On Windows use **Start-IdleQwest.cmd** and **Open-Admin.cmd**. See [operator sign-in and controls](outputs/Administration.md) for invitations, player inspection, reports, maintenance and daily backups.
 
