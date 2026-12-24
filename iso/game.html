@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c1015"><title>Idle Quest · Hollow Crypt</title>
+<style>@@style@@</style></head>
+<body>
+<header><div class="wrap top">
+<button class="brand" data-page="play" aria-label="Idle Quest home"><canvas id="logo" width="38" height="34"></canvas><span>Idle <b>Quest</b></span></button>
+<nav id="nav"></nav>
+<div class="tools"><button data-page="market" id="purse" title="Gold · Open market"><i class="art a15"></i><span id="gold">0</span></button><button id="kit" title="Equipment and drops"></button><div class="divider"></div><button class="ico" id="sound" aria-label="Toggle game sounds"></button><button class="ico" id="settings" title="Settings" aria-label="Settings"></button></div>
+</div></header>
+<main class="wrap">
+<div class="left">
+<section class="box world">
+<div id="scene"><div id="view"><canvas id="world" aria-label="Isometric dungeon"></canvas><div id="bars"></div></div><button class="badge place" id="place" title="Open dungeon map"></button>
+ <div class="badge sky" id="sky"></div>
+ <button id="wide" class="ico" title="Expand scene" aria-label="Expand scene"></button>
+ <aside id="radar"><div class="mapTop"><span id="mapHint">Explore</span><button type="button" id="locate" title="Follow character">◎ Centre</button></div><canvas id="mini" width="400" height="264" aria-label="Minimap. Click to pan"></canvas><div class="mapKey"><span>◆ Hunt</span><span>● Task</span><span>◇ Gate</span></div></aside><div id="ground" hidden><button id="walkHere">Travel here</button><button id="idleHere">Idle</button><button id="dismissGround" aria-label="Dismiss">×</button></div><div id="floats"></div><div id="points"></div><span id="graveName" hidden></span><div class="zoom"><button class="ico" id="zoomin" title="Zoom in">+</button><button class="ico" id="zoomout" title="Zoom out">−</button></div>
+</div>
+<div id="explainer"></div><div class="job">
+ <div class="jobrow"><div id="tool"></div><div class="grow"><div class="tasktitle"><h1 id="doing"></h1><span id="tag"></span></div><div id="rewards"></div><button id="relicTrack" data-op="r-view" hidden></button></div>
+ <div class="jobactions"><button id="pause" class="btn"></button><button id="stop" class="sq ico" aria-label="Stop task" title="Stop task"></button></div></div>
+ <div class="line"><div class="track"><i id="progress"></i></div><div id="time"></div></div>
+</div></section>
+<section class="box feed"><div class="tabs"><button id="fold" aria-label="Toggle activity log">⌃</button><button id="history"></button><button id="realm"></button><button id="board"></button><div class="spacer"></div><span id="online"></span></div><div id="stream"></div></section>
+</div>
+<aside>
+<section class="box profile">
+ <div class="identity"><button class="portrait" id="portrait" title="Edit character"><canvas width="54" height="54" id="face"></canvas></button>
+ <div class="grow"><div class="row"><button id="player"></button><span id="level"></span></div><div class="track experience"><i id="xpbar"></i></div><div id="xp"></div></div></div>
+ <div class="vitals"><div><div class="health"><b>♥ HP</b><small id="combatRank"></small><span id="hpText"></span></div><div class="track"><i id="hpFill"></i></div><div class="row energy"><span id="enlabel"></span><span id="energy"></span></div><div class="track energybar"><i id="enbar"></i></div></div><button id="quickUse" type="button"></button></div>
+ <button id="boosts" hidden data-page="bag" aria-label="View potion effects"></button>
+ <button id="watch" title="Walk to a campfire. One hour fills a 24-hour bank. Stop early to keep time earned.">Keep Watch</button>
+<button type="button" data-page="pack" id="satchel" aria-label="Open equipped bag"><span id="bagIcon"></span>Bag <b id="slotCount"></b></button>
+</section>
+<section class="box tasks">
+ <div class="row taskhead"><h2 id="taskheading"></h2><button id="help" class="ico" title="How to play" aria-label="How to play"></button></div>
+ <div class="switch"><button id="hunt"></button><button id="gather"></button><button id="craft"></button></div>
+ <div id="jobs"></div>
+ <div id="rest"></div>
+</section>
+</aside>
+</main>
+<div id="buried" hidden><section><small>STILLBELL GRAVEYARD</small><h2 id="epitaph"></h2><p id="fallInfo"></p><button id="fallReport" data-op="j-report" data-key="0" class="btn" hidden>View report</button><button id="respawn" class="btn">Respawn</button></section></div><div id="curtain" hidden></div><dialog id="modal"><div class="row modhead"><h2 id="modtitle"></h2><button class="ico" id="close" aria-label="Close"></button></div><div id="panel"></div></dialog><div id="toast" role="status"></div>
+<script>/* @@licenses@@ */
+@@three@@
+</script>
+<script>(()=>{'use strict';
+const ICONS=@@icons@@,IMAGES={tiles:'@@tiles@@'};
+@@scripts@@
+})();</script></body></html>
+
+
+

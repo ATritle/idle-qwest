@@ -1,0 +1,15 @@
+*
+!realm.cjs
+!clockwork.cjs
+!simulation.cjs
+!invitations.cjs
+!authority.js
+!backup.cjs
+!iso/
+!iso/*.js
+!outputs/
+!outputs/IdleQuest3D.html
+
+!admin.cjs
+!admin.html
+!version.json

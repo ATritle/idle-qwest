@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idle Quest · Realm administration</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--line:#35363c;--muted:#b1afae;--gold:#f1c988;--blue:#92cadc;--mint:#88dabb}
+body{margin:0;background:#101116;color:#f5eddf;font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+h1,h2,.brand{font:normal 34px/1.2 Georgia,serif;color:#fff1d9;margin:0}h2{font-size:22px}h3{font-size:16px;margin:0}
+p{margin:6px 0 15px;color:var(--muted)}small{color:var(--muted);font-size:13px}b,strong{font-weight:600}
+button,input,select,a{font:inherit;color:inherit;border-radius:6px}button,a,select{cursor:pointer}
+button,select,input{background:#22242c;border:1px solid #42444d;padding:8px 14px;font-weight:500}
+button:hover,select:hover{background:#30303a;border-color:#a79376}button:disabled{opacity:.6}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
+input{padding:11px;background:#111218;max-width:100%;min-width:0}
+.gold{background:linear-gradient(#f9d998,#e7b668);color:#251c10;border:1px solid #f6d7a4;font-weight:650}
+.gold:hover{background:#ffe1ac}.danger{color:#ffb79c;border-color:#795244;background:#322323}
+svg{width:19px;height:19px;vertical-align:middle;flex:none}
+.flex,header,nav,.actions,.brand,.navbtn{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.flex,header{justify-content:space-between}
+header{background:#16171d;border-bottom:1px solid var(--line);padding:15px 5vw}
+.brand{font-size:24px;gap:10px}.brand svg{width:32px;height:35px;color:var(--gold)}
+.tag,.mode{color:var(--gold);letter-spacing:1.6px;font:600 11px/1.4 "Segoe UI",system-ui,sans-serif;text-transform:uppercase}
+.mode{border-radius:24px;border:1px solid #38584d;color:var(--mint);display:inline-flex;align-items:center;gap:7px;background:#172c27;padding:5px 10px}
+.mode:before,.dot{content:'';display:inline-block;width:7px;height:7px;background:currentColor;border-radius:50%}.dot{margin-right:9px;color:#707480}.green{color:var(--mint)}.warn{color:#ffc498}.mode.warn{border-color:#785042;background:#352520}
+main{max-width:1210px;width:90%;margin:28px auto 60px}
+nav{border-bottom:1px solid var(--line);margin:0 0 24px;gap:14px}
+.navbtn{border:0;background:none;border-radius:0;color:var(--muted);gap:9px;padding:12px 10px;border-bottom:2px solid transparent}
+.navbtn:hover{background:#1a1b20}.navbtn[aria-current=true]{border-bottom-color:var(--gold);color:var(--gold)}
+.panel,dialog{background:#191b22;border-radius:10px;border:1px solid var(--line);padding:22px;min-width:0}
+.banner{position:relative;overflow:hidden;background:linear-gradient(112deg,#242631,#263444);padding:28px;isolation:isolate;border-color:#434858}
+.banner p{margin-bottom:0;color:#d2d3d7}.banner h1{margin-top:8px}.banner .scene{position:absolute;right:0;bottom:0;z-index:-1;height:100%;width:auto}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+.stat{padding:17px 20px}.stat svg{color:var(--gold)}.stat b{font:32px Georgia;display:block;margin-top:6px}
+.grid{display:grid;grid-template-columns:1.65fr 1fr;gap:18px}.rows{margin-top:12px}
+.row{padding:14px 0;border-top:1px solid var(--line)}.row:last-child{padding-bottom:0}
+.row small{display:block}.row .name{color:var(--gold);font-weight:600}.row button{font-size:14px}
+.wrap{overflow-wrap:anywhere;white-space:pre-wrap}.code{padding:16px;border:1px dashed #967349;background:#201e1a;border-radius:6px;margin:16px 0}.code code{color:var(--gold);font-size:16px;overflow-wrap:anywhere}
+.empty{padding:20px 0;color:var(--muted)}.stack{display:grid;gap:16px;margin-top:18px}
+#login{max-width:460px;margin:12vh auto 0;padding:28px}#login h1{margin:15px 0}#login input,#login button{width:100%;margin:6px 0}
+#msg{position:fixed;z-index:4;bottom:20px;left:50%;transform:translateX(-50%);background:#342c23;border:1px solid #a78453;padding:12px 18px;border-radius:8px;box-shadow:0 6px 32px #0009;max-width:90%;width:max-content}
+dialog{color:inherit;width:min(550px,94vw);max-height:85vh}dialog::backdrop{background:#080910bb}
+ul{padding-left:21px;margin:6px 0 16px}li::marker{color:var(--gold)}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.banner .scene{opacity:.38}.banner{background:#222834;text-shadow:1px 1px 3px #13141a}nav{gap:3px}}
+@media(max-width:570px){.panel{padding:15px}.navbtn{font-size:13px;padding:9px 5px;gap:5px}.navbtn svg{display:none}h1{font-size:28px}.cards{gap:9px}.stat b{font-size:26px}main{margin-top:12px}.stat svg{display:none}.row .actions{gap:5px}#search{width:100%}.row{font-size:14px}.banner .scene{right:-110px}}
+</style></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16 2 29 7v14L16 34 3 21V7z"/><path fill="currentColor" stroke="none" d="M15 7q9 6 5 10l3-2q2 9-7 12-10-5-6-13l2 3q4-4 3-10"/><path fill="#171820" stroke="none" d="M16 16q7 9 0 10-5-3 0-10"/></svg>Idle Quest <span class="tag" id="build">Administration</span></div>
+<div class="actions"><a href="/" target="_blank" rel="noopener">Open game ↗</a><button id="signout" hidden>Sign out</button></div></header>
+<main>
+<form id="login" class="panel" hidden><div class="tag">Realm administration</div><h1>Operator sign-in</h1>
+<p>Use the private code from the server. Each code works once and expires in five minutes.</p>
+<label>Operator code<input type="password" autocomplete="off" required id="pass" maxlength="48"></label>
+<button class="gold">Enter dashboard</button><div role="alert" class="warn" id="error"></div></form>
+<section id="desk" hidden>
+<nav aria-label="Administration"></nav>
+<div class="flex" id="tools"><h1 id="heading"></h1><input hidden type="search" placeholder="Search handles" aria-label="Search handles" id="search"></div>
+<div id="issued" class="code" hidden><div class="flex"><b id="invID"></b><button id="hide">Dismiss</button></div><p>Send this code privately with the game link. It won’t be shown again.</p><div class="flex"><code id="code"></code><button id="copy">Copy code</button></div></div>
+<div id="content"></div></section></main>
+<dialog><div class="flex"><h2 id="who"></h2><button id="close">Close</button></div><div id="details"></div></dialog>
+<div role="status" id="msg" hidden></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const icons={Overview:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',Players:'M16 21v-2a6 6 0 0 0-6-6H8a6 6 0 0 0-6 6v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 4a3 3 0 0 1 0 6M18 14q4 1 4 6',Invitations:'M3 5h18v14H3zM3 6l9 7 9-7',Reports:'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3',Server:'M3 3h18v7H3zM3 14h18v7H3zM7 6v1M7 17v1',Time:'M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18M12 7v5l3 2',Work:'M4 8h16v12H4zM9 8V4h6v4M4 13h16M12 12v3'};
+const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+icons[k]+'"/></svg>';
+// A torchlit lookout above the crypt, drawn on a small pixel grid.
+const scene='<svg class="scene" aria-hidden="true" viewBox="0 0 190 56" shape-rendering="crispEdges"><circle fill="#ffdb92" cx="128" cy="24" r="16"/><path fill="#586071" d="M27 56V47H36V43H42V39H52V36H61V32H67V36H75V40H82V35H91V29H97V26H104V30H113V35H142V31H160V25H170V28H178V23H190V56Z"/><path fill="#333c51" d="M19 56V53H49V46H65V42H80V37H84V24H87V16H89V24H92V37H96V42H110V38H126V34H131V30H142V34H154V28H170V33H190V56Z"/><path fill="#161925" d="M62 56V52H78V49H102V45H119V41H134V31H138V26H143V30H147V19H145V12H149V15H152V12H156V15H159V12H163V19H161V30H165V26H169V35H179V30H183V26H190V56Z"/><path stroke="#ffcf73" stroke-width="1.8" d="M151 21v4m5-4v4m-16 9v4m-34 10v2m24-8v2m23-12v5m3-5v5m14 1v3M87 29v3"/><path fill="#10131c" d="M120 56V51H140V48H146V45H162V40H174V19H172V14H176V17H179V14H183V17H186V14H190V56Z"/><path fill="#df8758" d="M155 2h1v10h-1V8h-10l3-2-3-3h10z"/><path stroke="#ffda87" d="M54 23h1m11-9h1m28-7h1m-20 17h1m29-5h1m61-15h1m14 19v4m4-4v4"/></svg>';
+let state,tab='Overview',busy=false,timer;
+const tabs=['Overview','Players','Invitations','Reports','Server'];
+document.querySelector('nav').innerHTML=tabs.map(k=>'<button class="navbtn" data-to="'+k+'">'+icon(k)+k+'</button>').join('');
+const when=v=>v?new Date(v).toLocaleString():'—';
+const row=(a,b='')=>'<div class="flex row"><div>'+a+'</div><div>'+b+'</div></div>';
+const btn=(op,name,id='',cls='')=>'<button class="'+cls+'" data-op="'+op+'" data-id="'+id+'">'+name+'</button>';
+const card=(k,label,n)=>'<div class="panel stat"><div class="flex"><small>'+label+'</small>'+icon(k)+'</div><b>'+n+'</b></div>';
+const list=(arr,fn,msg)=>arr.length?arr.map(fn).join(''):'<div class="empty">'+msg+'</div>';
+const block=(heading,body)=>'<section class="panel"><h2>'+heading+'</h2><div class="rows">'+body+'</div></section>';
+const player=p=>row('<b><span class="dot '+(p.online?'green':'')+'"></span>'+esc(p.name)+'</b> '+(p.level?' · Lv '+p.level:'')+'<small>'+esc(p.area)+' · '+esc(p.status)+(p.activity?' · '+esc(p.activity):'')+'</small>',p.level?btn('inspect','Inspect',p.id):'Awaiting first visit');
+function render(){
+ const {roster,metrics:m,maintenance,backups:b,invitations,reports,log}=state;
+ const online=roster.filter(p=>p.online),open=reports.filter(r=>r.status!=='Resolved');
+ $('build').textContent='Beta '+state.version;
+ $('tools').hidden=tab==='Overview';$('search').hidden=tab!=='Players';$('heading').textContent=tab;
+ for(const el of document.querySelectorAll('.navbtn'))el.setAttribute('aria-current',String(el.dataset.to===tab));
+ const mode='<span class="mode '+(maintenance?'warn':'')+'">'+(maintenance?'Maintenance':'Realm open')+'</span>';
+ const health=row('Last verified backup',b?.error?'<span class="warn">Backup failed</span>':when(b?.last))+row('CPU · one core',m.cpu+'%')+row('Memory in use',m.memory+' MB')+row('Uptime',Math.floor(m.uptime/3600)+'h '+Math.floor(m.uptime/60)%60+'m '+m.uptime%60+'s');
+ let html='';
+ if(tab==='Overview'){
+  html='<div class="panel banner">'+scene+mode+'<h1>Hollow Crypt</h1><p>'+(state.inviteOnly?'Invite-only registration':'Open registration · Local realm')+' &nbsp;·&nbsp; '+roster.length+(roster.length===1?' account':' accounts')+'</p></div>'+
+  '<div class="cards">'+card('Players','Online now',online.length)+card('Work','Working, including offline',roster.filter(p=>p.status==='Working').length)+card('Time','Waiting for a spot',roster.filter(p=>p.status.startsWith('Waiting')).length)+card('Reports','Unresolved reports',open.length)+'</div>'+
+  '<div class="grid">'+block('In the realm',list(online,player,'Nobody is connected right now.')+row('<a href="#Players" data-to="Players">All players →</a>',btn('create','New invitation','','gold')))+block('Server health',health+row('<a href="#Server" data-to="Server">Server controls →</a>'))+'</div>'
+ }else if(tab==='Players'){
+  html='<div class="stack">'+block('Accounts · '+roster.length,list(roster.filter(p=>p.name.toLowerCase().includes($('search').value.toLowerCase())),player,'No matching accounts.'))+'</div>'
+ }else if(tab==='Invitations'){
+  html='<div class="stack">'+block('Unused codes',row('One use · Seven days<small>'+(state.inviteOnly?'Required to create an account.':'Local registration is open. Use invite-only mode to require codes.')+'</small>',btn('create','New invitation','','gold'))+list(invitations,i=>row('#'+i.id+'<small>Expires '+when(i.expires)+'</small>',btn('revoke','Revoke',i.id,'danger')),'No active invitations.'))+'</div>'
+ }else if(tab==='Reports'){
+  html='<div class="stack"><small>All open reports and the 100 most recent resolutions by submission date</small>'+list(reports,r=>'<article class="panel"><div class="flex"><h2>#'+r.id+' · '+esc(r.name)+'</h2><select aria-label="Status for report '+r.id+'" data-case="'+r.id+'">'+['Open','Investigating','Resolved'].map(v=>'<option '+(v===r.status?'selected':'')+'>'+v+'</option>').join('')+'</select></div><small>'+when(r.at)+' · Beta '+esc(r.version)+' · '+esc(r.area)+' '+esc(r.activity)+'</small><div class="wrap rows">'+esc(r.body)+'</div></article>','No bug reports yet.')+'</div>'
+ }else{
+  html='<div class="grid stack"><div class="stack">'+block('Realm access',row(mode,btn('maintenance',maintenance?'Reopen realm':'Start maintenance','',maintenance?'gold':'danger'))+'<p>Close player access during updates. Tasks and queues continue on server time until they finish or run out of resources.</p>')+
+   block('Database snapshots',b?row(b.error?'Last attempt failed':b.busy?'Verifying…':'Verified · '+b.count+' of 7 retained',btn('backup','Back up now'))+'<p>Last success · '+when(b.last)+'</p><small>One snapshot every 24 hours on the realm disk. Manual dashboard snapshots share the seven-copy limit. Keep a separate copy off the host.</small>':'Scheduler disabled.')+'</div>'+
+   '<div class="stack">'+block('Process health',health+row('Event loop delay',m.lag+' ms')+row('Requests',m.requests)+row('Access denials',m.rejected)+row('Server errors',m.errors))+'</div></div><div class="stack">'+block('Operator history',list(log,a=>row(esc(a.description),'<small>'+when(a.at)+'</small>'),'No changes recorded.'))+'</div>'
+ }
+ $('content').innerHTML=html+'<p><small>Updated '+new Date().toLocaleTimeString()+' · Refreshes every 10 seconds</small></p>'
+}
+function inspect(p){
+ const group=(title,values)=>'<h3>'+title+'</h3><ul>'+list(values,v=>'<li>'+esc(Array.isArray(v)?v[0]+' × '+v[1]:v)+'</li>','None')+'</ul>';
+ $('who').textContent=p.name+' · Lv '+p.level;
+ $('details').innerHTML='<p>'+esc(p.area)+' · '+esc(p.status)+' '+esc(p.activity)+'<br>Last seen '+when(p.seen)+'</p>'+row(p.hp+' HP · '+p.xp+' XP',p.energy+' energy')+row(p.gold+' gold',p.shards+' shards')+'<hr>'+group('Activity plan',p.queue)+group('Bag',p.bag)+group('Inventory',p.bank)+group('Gear',p.gear)+group('Tools',p.tools);
+ document.querySelector('dialog').showModal()
+}
+function toast(s){clearTimeout(timer);$('msg').textContent=s;$('msg').hidden=false;timer=setTimeout(()=>$('msg').hidden=true,6000)}
+function forget(){$('issued').hidden=true;$('code').textContent='';$('invID').textContent=''}
+function lock(){
+ forget();state=null;document.querySelector('dialog').close();$('content').replaceChildren();$('details').replaceChildren();$('search').value='';$('login').hidden=false;$('desk').hidden=$('signout').hidden=true
+}
+async function run(op,extra={}){
+ if(busy)return;
+ busy=true;
+ try{
+  const resp=await fetch('/ops',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,...extra}),signal:AbortSignal.timeout(15000)});
+  const result=await resp.json();
+  if(result.signedIn===false){lock();return}
+  if(resp.status===401){lock();$('error').textContent=op==='status'?'':result.error;return}
+  if(!resp.ok)throw Error(result.error);
+  if(op==='logout'){lock();return}
+  if(op==='inspect'){inspect(result);return}
+  if(result.code){
+   $('issued').hidden=false;$('code').textContent=result.code;$('invID').textContent='Invitation #'+result.issued;$('issued').dataset.id=result.issued
+  }
+  if(!result.invitations.some(i=>String(i.id)===$('issued').dataset.id))forget();
+  state=result;$('desk').hidden=$('signout').hidden=false;$('login').hidden=true;$('error').textContent='';
+  if(op==='backup')toast('Backup saved and verified.');
+  render()
+ }catch(e){toast(e.message);if(!state)lock();else render()}finally{busy=false}
+}
+$('login').onsubmit=e=>{e.preventDefault();run('login',{code:$('pass').value.trim()});$('pass').value=''};
+$('signout').onclick=()=>run('logout');
+$('search').oninput=render;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').textContent);toast('Code copied.')}catch{toast('Select the code and copy it manually.')}};
+$('hide').onclick=forget;
+$('close').onclick=()=>document.querySelector('dialog').close();
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-to],[data-op]');if(!el||busy||!state)return;
+ e.preventDefault();
+ const {to,op,id}=el.dataset;
+ if(to){tab=to;render();return}
+ if(op==='maintenance'&&!confirm(state.maintenance?'Reopen the realm for players?':'Close player access? Active tasks continue.'))return;
+ if(op==='revoke'&&!confirm('Revoke invitation #'+id+'?'))return;
+ if(op==='create'&&!$('issued').hidden&&!confirm('Replace the visible code with a new one? The previous invitation will stay valid.'))return;
+ run(op,{id:Number(id),enabled:!state.maintenance})
+});
+document.addEventListener('change',e=>{if(e.target.dataset.case)run('review',{id:Number(e.target.dataset.case),status:e.target.value})});
+setInterval(()=>{if(state&&!document.hidden&&!document.querySelector('dialog').open&&document.activeElement.tagName!=='SELECT')run('status')},10000);
+addEventListener('pageshow',e=>{if(e.persisted){lock();run('status')}});
+run('initial')
+</script></body></html>

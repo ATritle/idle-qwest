@@ -1,0 +1,13 @@
+work/
+realm.json
+outputs/*.zip
+outputs/*.png
+
+.env*
+*.sqlite*
+*.db*
+*.log
+node_modules/
+snapshots/
+*.pem
+*.key

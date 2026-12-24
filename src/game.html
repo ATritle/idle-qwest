@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c1015"><title>Idle Quest · Hollow Crypt</title>
+<style>@@style@@</style></head>
+<body>
+<header><div class="wrap top">
+<button class="brand" data-page="play" aria-label="Idle Quest home"><canvas id="logo" width="38" height="34"></canvas><span>Idle <b>Quest</b></span></button>
+<nav id="nav"></nav>
+<div class="tools"><button data-page="market" id="purse" title="Gold · Open market"><i class="art a15"></i><span id="gold">0</span></button><div class="divider"></div><button class="ico" id="sound" aria-label="Toggle game sounds"></button><button class="ico" id="settings" title="Settings" aria-label="Settings"></button></div>
+</div></header>
+<main class="wrap">
+<div class="left">
+<section class="box world">
+<div id="scene"><div id="view"></div>
+ <div class="badge place" id="place"></div>
+ <div class="badge sky" id="sky"></div>
+ <button id="wide" class="ico" title="Expand scene" aria-label="Expand scene"></button>
+ <div id="floats"></div>
+</div>
+<div class="job">
+ <div class="jobrow"><div id="tool"></div><div class="grow"><div class="tasktitle"><h1 id="doing"></h1><span id="tag"></span></div><div id="rewards"></div></div>
+ <div class="jobactions"><button id="pause" class="btn"></button><button id="stop" class="sq ico" aria-label="Stop task" title="Stop task"></button></div></div>
+ <div class="line"><div class="track"><i id="progress"></i></div><div id="time"></div></div>
+</div></section>
+<section class="box feed"><div class="tabs"><button id="history"></button><button id="realm"></button><button id="board"></button><div class="spacer"></div><span id="online"></span></div><div id="stream"></div></section>
+</div>
+<aside>
+<section class="box profile">
+ <div class="identity"><div class="portrait"><i class="art a0"></i></div>
+ <div class="grow"><div class="row"><button id="player"></button><span id="level"></span></div><div class="track experience"><i id="xpbar"></i></div><div id="xp"></div></div></div>
+ <div class="row energy"><span id="enlabel"></span><span id="energy"></span></div><div class="track energybar"><i id="enbar"></i></div>
+</section>
+<section class="box tasks">
+ <div class="row taskhead"><h2 id="taskheading"></h2><button id="help" class="ico" title="How to play" aria-label="How to play"></button></div>
+ <div class="switch"><button id="gather"></button><button id="craft"></button></div>
+ <div id="jobs"></div>
+ <div id="rest"></div>
+</section>
+</aside>
+</main>
+<dialog id="modal"><div class="row modhead"><h2 id="modtitle"></h2><button class="ico" id="close" aria-label="Close"></button></div><div id="panel"></div></dialog><div id="toast" role="status"></div>
+<script>/* @@licenses@@ */
+@@three@@
+</script>
+<script>(()=>{'use strict';
+const ICONS=@@icons@@,IMAGES={grove:'@@grove@@',lands:'@@lands@@',tiles:'@@tiles@@'};
+@@scripts@@
+})();</script></body></html>
+

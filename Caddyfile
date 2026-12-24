@@ -1,0 +1,7 @@
+{$DOMAIN} {
+    encode zstd gzip
+    header Strict-Transport-Security "max-age=604800"
+    reverse_proxy realm:4174 {
+        header_up X-Real-IP {remote_host}
+    }
+}
