@@ -103,7 +103,9 @@ function applyRealm(data,command=false){
   if(outfit)world.dress();
   if(JSON.stringify(prev.tools)!==JSON.stringify(S.tools))world.refreshTool();
   world.health();
-  if(!newReport&&S.mode==='running'&&raids[S.task])for(const [type,b,val] of events||[])if(b.id===S.task)world.cue(type,b,val);
+  if(!newReport)for(const [type,b,val] of events||[]){
+   if(type==='smith'||(S.mode==='running'&&raids[S.task]&&b.id===S.task))world.cue(type,b,val)
+  }
   if(delta>0&&!newReport&&delta<10)floating(current(),delta,bonus);
   if(data.message)toast(data.message);
   else if(ready.length&&!newReport)toast('Achievement · '+quests[ready[0]].title);

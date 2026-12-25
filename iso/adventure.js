@@ -32,6 +32,7 @@ function showDuel(b){
  circle(e,1,.51,.72)
 }
 function combatCue(type,b,value){
+ if(type==='smith'){sfx('anvil');return}
  if(!activeSite||!activeSite.npc)return;
  if(!focus||focus.dead)showDuel(b);
  const e=focus,h=hero;if(!e)return;

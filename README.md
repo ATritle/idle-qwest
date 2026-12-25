@@ -4,7 +4,13 @@
 
 A dark fantasy multiplayer idle RPG for the browser. [View the repository](https://github.com/ATritle/idle-qwest).
 
-## Beta 0.6.7 · Map ambience
+## Beta 0.6.8 · Crafting sounds
+
+Food sizzles as the skewer turns. The forge, sawmill, loom, apothecary and gem bench each have three distinct recordings. Carving and incense blending use quieter bone and leaf sounds. Forging and tempering equipment also play a short anvil strike on success.
+
+Crafting follows the SFX slider. The first few gestures establish the sound, then the volume drops and the gaps grow over 45 seconds. There is no continuous crafting loop. Run `node tests/craft-audio.cjs` in Chrome with Playwright to check the cues, pause behavior and extended smithing.
+
+### Map ambience
 
 **Settings → Game sound** controls two independent channels. Ambient starts at 30% and SFX at 80%. Either can be set to zero. The speaker button mutes both without changing the levels. The browser remembers the mix locally.
 
@@ -16,7 +22,7 @@ The six mono MP3 loops in `iso/audio` were created with Sound, filtered and cros
 
 The SFX slider covers interface and gameplay cues. Axe blows, stone and steel impacts, herb gathering, fishing, footsteps and skeletal combat follow the local character’s animation. Repeated work sounds soften over time. Other players and offline catch-up stay quiet.
 
-The 3D build embeds the sound bank from `iso/audio/dungeon.wav` and `iso/audio/cues.json`. The original foley was created with Sound and edited into 18 mono clips. The cue table stores start and length in 24 kHz frames. Run `node tests/audio.cjs` with Playwright and Chrome to check the game’s triggers after a rebuild.
+The 3D build embeds the sound bank from `iso/audio/dungeon.wav` and `iso/audio/cues.json`. The foley was created with Sound and edited into 36 mono clips. The cue table stores start and length in 24 kHz frames. Run `node tests/audio.cjs` with Playwright and Chrome to check the game’s triggers after a rebuild.
 
 ## Realm administration
 

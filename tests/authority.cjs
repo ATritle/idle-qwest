@@ -60,7 +60,11 @@ apply(p,'j-claim');const gold=p.game.gold;apply(p,'j-claim');assert.equal(p.game
 const q=newPlayer();
 apply(q,'plan',undefined,{rows:[['mine',2],['tinVein',2],['bar',2],['wood',2],['board',1]].map(([id,limit])=>({id,limit}))});
 apply(q,'run');advance(600);r.refresh(q);assert.equal(q.game.xp,207);
-apply(q,'bank');advance(6);apply(q,'forge','smith0x0');assert.equal(q.game.pack.slots[0].kind,'gear');
+apply(q,'bank');advance(6);r.refresh(q);r.state(q);
+apply(q,'forge','smith0x0');assert.equal(q.game.pack.slots[0].kind,'gear');
+assert.equal(r.state(q).events.filter(([type])=>type==='smith').length,1);
+apply(q,'forge','smith0x0'); // Out of materials. No new sound or replay.
+assert.equal(r.state(q).events.length,0);
 assert.equal(q.game.bag.board,0);apply(q,'bank');advance(6);apply(q,'wear','0');assert.equal(q.game.worn[0].code,'smith0x0');
 apply(q,'tonic');assert.equal(q.game.gold,85);apply(q,'upgrade','wood');assert.equal(q.game.gold,5);
 assert.throws(()=>apply(q,'tonic'));assert.equal(q.game.gold,5);

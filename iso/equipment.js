@@ -80,7 +80,7 @@ function kitAction(op,k){
  if(op.startsWith('t-'))return toolAction(op,k);
  if(!['temper','remove','wear','salvage','forge'].includes(op))return false;
  const i=Number(k),a=S.worn[i],b=S.finds[i],old=duration(current());
- if(op==='temper'&&a&&a.plus<3&&S.shards&&S.gold>=(a.plus+1)*15){S.gold-=(a.plus+1)*15;S.shards--;a.plus++;record('Improved '+gearName(a),'Hammer')}
+ if(op==='temper'&&a&&a.plus<3&&S.shards&&S.gold>=(a.plus+1)*15){S.gold-=(a.plus+1)*15;S.shards--;a.plus++;world.cue('smith',{});record('Improved '+gearName(a),'Hammer')}
  if(op==='wear'&&b&&canWear(b)){S.finds.splice(i,1);if(S.worn[b.slot])S.finds.push(S.worn[b.slot]);S.worn[b.slot]=b;equipmentTab='worn';record('Equipped '+gearName(b),21+b.slot)}
  if(op==='remove'&&a&&S.finds.length<gearLimit){S.worn[i]=null;S.finds.push(a)}
  if(op==='salvage'&&b){
@@ -88,12 +88,13 @@ function kitAction(op,k){
   S.finds.splice(i,1);S.shards+=b.rank;record('Salvaged '+gearName(b),'Sparkles')}
  if(op==='forge'){
   const item=craftEquipment(k);
+  if(item)world.cue('smith',{});
   if(item&&packFull()){beginDeposit(Date.now());world.reset();mod.close()}
   else if(item)toast('Forged '+gearName(item)+' · In bag')
  }
  S.progress=round(S.progress*duration(current())/old);
  if(S.mode==='running'&&unavailable(current()))stopFor(unavailable(current()),Date.now());
- world.dress();save();paint();tone(510);return true
+ world.dress();save();paint();if(op!=='forge'&&op!=='temper')tone(510);return true
 }
 readAdventure();migrateXP(S);restoreGear(S);loadProgress(S);loadTools(S);lifeInit(S);loadIdle(S);loadQueue(S);
 

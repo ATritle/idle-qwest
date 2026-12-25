@@ -18,7 +18,9 @@ const mix={
  chop:[.53,.85,.068,.42], pick:[.38,.91,.073,.42], leaf:[.24,.95,.11,.55],
  step:[.145,.93,.075,.126], cast:[.29,.95,.05,1.1], catch:[.53,.98,.06,1.1],
  swish:[.51,.84,.12,.14], clang:[.43,.88,.11,.15],
- bone:[.35,.93,.08,.23], collapse:[.55,.82,.06,.44]
+ bone:[.35,.93,.08,.23], collapse:[.55,.82,.06,.44],
+ sizzle:[.17,.90,.068,2], anvil:[.19,.77,.053,.36], bubble:[.21,.89,.074,1],
+ saw:[.15,.86,.07,.65], loom:[.18,.92,.065,.8], facet:[.15,.82,.045,.65]
 };
 function prepareFoley(){
  const data=atob(foleyPCM);
@@ -34,7 +36,7 @@ function prepareFoley(){
  wall.delayTime.value=.058;damping.frequency.value=2600;
  roomSend.connect(wall).connect(damping).connect(bus)
 }
-function playFoley(id,level=1,delay=0){
+function playFoley(id,level=1,delay=0,craft=false){
  if(!foleyBuffer||voices.size>=10)return;
  const [gain,speed,spread,gap]=mix[id],variants=foleyCues[id],prior=lastCue.get(id);
  const when=ac.currentTime+delay;
@@ -42,7 +44,7 @@ function playFoley(id,level=1,delay=0){
  // Shuffle without repeating the last take on consecutive contacts.
  const i=!prior?floor(fxrand()*variants.length):(prior.i+1+floor(fxrand()*(variants.length-1)))%variants.length;
  // Ease repeated work sounds down over the first half minute of an idle job.
- const work=!!activeSite&&!raids[S.task]&&S.mode==='running'&&['pick','chop','leaf','clang','bone'].includes(id);
+ const work=!craft&&!!activeSite&&!raids[S.task]&&S.mode==='running'&&['pick','chop','leaf','clang','bone'].includes(id);
  const repeats=work&&prior?.task===S.task&&when-prior.time<3?min(24,prior.repeats+1):0;
  const [offset,frames]=variants[i];
  const sample=ac.createBufferSource(),volume=ac.createGain();
@@ -52,7 +54,8 @@ function playFoley(id,level=1,delay=0){
  if(S.zone===0||S.zone===10||S.zone===19)volume.connect(roomSend);
  lastCue.set(id,{time:when,i,repeats,task:work?S.task:null});voices.add(sample);
  sample.onended=()=>{voices.delete(sample);sample.disconnect();volume.disconnect()};
- sample.start(when,offset/24000,frames/24000)
+ sample.start(when,offset/24000,frames/24000);
+ if(craft)return {sample,volume}
 }
 // Only decode a recording on first use. The six short mono buffers are
 // shared across visits. Pending decodes never start playback themselves.
@@ -107,6 +110,7 @@ function updateMix(){
  const effects=audible?levels.sfx:0,ambient=audible?levels.ambient:0;
  levelTo(bus,effects*.004625,.025);
  levelTo(ambientBus,ambient*.0018,.055);
+ checkCraftAudio(effects);
  if(!effects&&lastCue.size){
   for(const source of voices)source.stop(ac.currentTime+.03);
   lastCue.clear();lastSword=-10
@@ -126,14 +130,45 @@ function stepGait(a,advance){
  a.gait+=advance;
  if(a===hero&&!a.roll&&floor(a.gait/PI)!==before)sfx('step')
 }
+// One short cue on selected contact frames. Let long sessions settle into
+// quiet, irregular intervals without scheduling any future audio.
+const craftSounds={
+ food:['sizzle',1],blade:['anvil',1],bar:['anvil',.72],board:['saw',1],
+ pot:['bubble',1],brew:['bubble',.87],cut:['facet',1],weave:['loom',1],
+ bonework:['bone',.44],incense:['leaf',.68]
+};
+let craftSession=null;
+function craftContact(key){
+ if(!ac||ac.state!=='running'||!S.sound||!levels.sfx||document.hidden||catching||
+    S.mode!=='running'||!activeSite||S.waiting||S.travelEnd||S.trip)return;
+ const now=ac.currentTime;
+ if(craftSession?.task!==S.task)craftSession={task:S.task,start:now,next:now};
+ if(now<craftSession.next)return;
+ const [id,strength]=craftSounds[S.task==='twistCord'?'weave':key];
+ const settled=min(1,(now-craftSession.start)/45);
+ const volume=strength*(1-.52*settled);
+ craftSession.voice=playFoley(id,volume,0,true);
+ // The first hammer strokes establish the rhythm. Later hits leave more air.
+ const first=now===craftSession.start;
+ const gap=first&&key==='blade'?1:(key==='food'?3.3:2.1)+fxrand()*2.6+settled*(3.5+fxrand()*4);
+ craftSession.next=now+gap
+}
+function checkCraftAudio(enabled){
+ if(!craftSession)return;
+ if(enabled&&S.mode==='running'&&S.task===craftSession.task&&activeSite&&
+    !destination&&!S.trip&&!S.travelEnd&&!S.waiting)return;
+ const voice=craftSession.voice;
+ if(voice&&voices.has(voice.sample)){
+  levelTo(voice.volume,0,.035);
+  voice.sample.stop(ac.currentTime+.04)
+ }
+ craftSession=null
+}
 function toolSound(task,head){
  const key=siteKey(task);
- if(key==='bonework')sfx('bone',.65);
- else if(key==='cut')sfx('pick',.63);
- else if(key==='weave')sfx('leaf',.6);
- else if(head==='wood'||key==='board')sfx('chop',key==='sap'?.65:1);
- else if(head==='mine')sfx('pick');
- else sfx('clang',.78)
+ if(Object.hasOwn(craftSounds,key))craftContact(key);
+ else if(head==='wood')sfx('chop',key==='sap'?.65:1);
+ else if(head==='mine')sfx('pick')
 }
 
 function sfx(id,level=1,delay=0){

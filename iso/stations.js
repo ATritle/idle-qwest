@@ -348,6 +348,12 @@ function workStep(dt){
  if(waterBob&&tool?.userData.castAt<=sim){
   tool.userData.castAt=Infinity;sfx('cast')
  }
+ if(tool?.userData.roasting){
+  // Each half turn lowers the food over the coals. Check once per descent.
+  const roast=tool.userData.roasting;
+  const turn=floor((sim-roast.start-.82)/2.4);
+  if(turn>=0&&turn!==roast.lastTurn){roast.lastTurn=turn;craftContact('food')}
+ }
  if(waterBob||tool?.userData.roasting){magicStep(dt);return}
  if(!camp&&(workTimer-=dt)<=0){
   workTimer=job==='fish'?2.38:1.23;
@@ -358,6 +364,7 @@ function workStep(dt){
   if(tool?.userData.head){tool.userData.impact=job==='wood'||job==='board'?0xd68946:0xffac43;toolSound(S.task,tool.userData.head)}
   else{
    if(job==='herb')sfx('leaf');
+   else if(job==='pot')craftContact(siteKey(S.task));
    spellDust({x:anchor.x-.22,z:anchor.z+.22},job==='pot'?1:2,waterBob?.27:1.17,12,0)
   }
  }
