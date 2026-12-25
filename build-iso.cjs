@@ -8,7 +8,9 @@ if(wav.toString('ascii',0,4)!=='RIFF'||wav.toString('ascii',36,40)!=='data'||wav
 for(const [start,count] of Object.values(cues).flat()){
  if(start<0||count<=0||2*(start+count)>wav.length-44)throw Error('Invalid sound cue')
 }
-const audioBank='const foleyPCM="'+wav.subarray(44).toString('base64')+'",foleyCues='+JSON.stringify(cues)+';\n';
+const ambience=Object.fromEntries(['crypt','grove','cavern','grave','vault','hearth'].map(key=>
+ [key,fs.readFileSync('iso/audio/'+key+'.mp3').toString('base64')]));
+const audioBank='const ambienceClips='+JSON.stringify(ambience)+';\n'+'const foleyPCM="'+wav.subarray(44).toString('base64')+'",foleyCues='+JSON.stringify(cues)+';\n';
 const values={crest:require('./brand.cjs').crest,style:read('game.css'),icons:src('icons.json'),tiles:'data:image/png;base64,'+fs.readFileSync('src/art/icons.png').toString('base64'),three:'!'+lib.slice(lib.indexOf('/**')),licenses:src('license.txt')+'\n'+src('icon-license.txt'),scripts:'let world;\n'+modules('model network lootart rules content idle progression resources alchemy armory hunts rewards tools balance relics pack queue journal equipment materialArt app atlas editor planner routes')+'\nfunction crypt(){\n'+audioBank+engine+'\n}\n'+modules('community')};
 new Function(values.scripts.replaceAll('@@',''));
 fs.mkdirSync('outputs',{recursive:true});

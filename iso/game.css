@@ -505,3 +505,10 @@ dialog.planner{width:min(730px,96vw)}
 #bugForm textarea{width:100%;resize:vertical;background:#101116;color:#f4eadc;padding:12px;border:1px solid #70614a;border-radius:5px;font:16px/1.45 "Segoe UI",sans-serif}
 #bugResult{color:#efc477;margin-top:10px;line-height:1.5}
 #bugForm button[hidden]{display:none}
+
+#panel .mixer{margin:10px 0;padding:0 15px 12px;border:1px solid #514537;border-radius:8px;background:#151417}
+#panel .mixer .entry{border:0;background:none;padding:11px 0 8px}
+.mixRow{display:grid;grid-template-columns:65px minmax(0,1fr) 42px;align-items:center;gap:10px;color:#e3d6c3;font-size:14px}
+.mixRow output{text-align:right;color:#f2c57a;font-variant-numeric:tabular-nums}
+#panel .mixRow input[type=range]{width:100%;min-width:0;height:32px;cursor:pointer;accent-color:#efbf70;margin:0;padding:0;background:none;border:none;box-shadow:none}
+#panel .mixRow input:focus-visible{outline:2px solid #efbf70;outline-offset:1px}

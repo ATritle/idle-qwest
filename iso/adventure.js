@@ -94,7 +94,7 @@ function simulate(dt){
  else if(S.mode==='running'&&activeSite){if(raids[S.task])fight(dt);else workStep(dt)}
  else{walking(hero,null,0,dt);if(activeSite){clearEncounter();paint()}}
  S.pos={x:hero.x,z:hero.z};
- if(!catching){effects(dt);ambient(dt)}
+ if(!catching)effects(dt)
  for(let a of actors)if(!a.dead&&a.px!==undefined)finishPose(a);
  trackHero()
 }
@@ -109,6 +109,7 @@ function frame(now){
   acc+=dt;
   while(acc>=fixedStep){simulate(fixedStep);acc-=fixedStep}
  }
+ if(ac&&now>=nextMix){updateMix();nextMix=now+150}
  if(renderNow){
   if(level.userData.needsSurround){surround();level.userData.needsSurround=false}
   animatePonds();render(dt);drawn=now
@@ -119,13 +120,13 @@ function audio(){
  if(S.sound&&ctx&&!ac)soundOn();
  updateMix()
 }
-document.addEventListener('pointerdown',audio);
-document.addEventListener('keydown',audio);
+window.addEventListener('pointerdown',audio);
+window.addEventListener('keydown',audio);
 $('sound').addEventListener('click',audio);
 document.addEventListener('visibilitychange',()=>{audio()});
 
  paintBestiary();startWorld();
- return {frame,reconcile:()=>{
+ return {frame,audio,reconcile:()=>{
   voyage=null;$('curtain').hidden=true;
   if(S.station&&!S.trip&&!S.rebirth&&!S.travelEnd){
    const same=rooms[0].i===S.zone;

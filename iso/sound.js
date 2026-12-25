@@ -1,4 +1,4 @@
-let ac,bus,hiss,crackle=0,coinTime=0;
+let ac,bus,hiss,coinTime=0;
 function tone(freq,end,dur,gain,wave='sine',delay=0){
  let o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;
  o.type=wave;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(end,t+dur);
@@ -54,13 +54,71 @@ function playFoley(id,level=1,delay=0){
  sample.onended=()=>{voices.delete(sample);sample.disconnect();volume.disconnect()};
  sample.start(when,offset/24000,frames/24000)
 }
+// Only decode a recording on first use. The six short mono buffers are
+// shared across visits. Pending decodes never start playback themselves.
+const environments={0:'crypt',9:'grove',10:'cavern',11:'grave',19:'vault'};
+const beds={crypt:[.46,.85],grove:[.65,.95],cavern:[.78,.78],grave:[.55,.79],vault:[.46,.89],hearth:[.95,.88]};
+const decoded=new Map(),playing=new Map();
+let ambientBus,nextMix=0;
+function levelTo(node,value,seconds){
+ if(node.targetLevel===value)return;
+ const param=node.gain,t=ac.currentTime,from=param.value;
+ param.cancelScheduledValues(t);
+ param.setValueAtTime(from,t);
+ param.linearRampToValueAtTime(value,t+seconds);
+ node.targetLevel=value
+}
+function playBed(key,amount){
+ let layer=playing.get(key);
+ if(!decoded.has(key)){
+  decoded.set(key,null);
+  const bytes=Uint8Array.from(atob(ambienceClips[key]),c=>c.charCodeAt(0));
+  ac.decodeAudioData(bytes.buffer).then(buffer=>decoded.set(key,buffer))
+   .catch(()=>console.warn('Unavailable ambience',key));
+  return
+ }
+ const buffer=decoded.get(key);
+ if(!buffer)return;
+ if(!layer){
+  const source=ac.createBufferSource(),gain=ac.createGain();
+  source.buffer=buffer;source.loop=true;
+  source.playbackRate.value=beds[key][1];
+  gain.gain.value=0;source.connect(gain).connect(ambientBus);
+  source.onended=()=>{source.disconnect();gain.disconnect()};
+  source.start(0,fxrand()*buffer.duration);
+  layer={source,gain};playing.set(key,layer)
+ }
+ levelTo(layer.gain,beds[key][0]*amount,key==='hearth'?.32:1.15)
+}
+function nearbyFire(){
+ let strongest=0;
+ for(const light of lights){
+  if(!light.f)continue;
+  const size=min(1.6,light.f.scale);
+  const distance=Math.hypot(hero.x-light.x,hero.z-light.z);
+  const close=max(0,1-distance/(4+size*2));
+  strongest=max(strongest,min(1,size*.8)*close*close*(3-2*close))
+ }
+ return Math.round(strongest*100)/100
+}
 function updateMix(){
  if(!bus)return;
  const audible=S.sound&&!document.hidden;
- bus.gain.setTargetAtTime(audible?.37:0,ac.currentTime,.009);
- if(!audible){
-  for(const source of voices)source.stop(ac.currentTime+.025);
+ const effects=audible?levels.sfx:0,ambient=audible?levels.ambient:0;
+ levelTo(bus,effects*.004625,.025);
+ levelTo(ambientBus,ambient*.0018,.055);
+ if(!effects&&lastCue.size){
+  for(const source of voices)source.stop(ac.currentTime+.03);
   lastCue.clear();lastSword=-10
+ }
+ const key=ambient&&environments[S.zone],fire=key&&nearbyFire();
+ if(key)playBed(key,1);
+ if(fire)playBed('hearth',fire);
+ for(const [name,layer] of playing){
+  if(name===key||name==='hearth'&&fire)continue;
+  const seconds=!ambient?.06:name==='hearth'?.4:1.15;
+  levelTo(layer.gain,0,seconds);
+  layer.source.stop(ac.currentTime+seconds+.01);playing.delete(name)
  }
 }
 function stepGait(a,advance){
@@ -79,7 +137,7 @@ function toolSound(task,head){
 }
 
 function sfx(id,level=1,delay=0){
- if(!S.sound||document.hidden||catching||!ac||ac.state!=='running')return;
+ if(!S.sound||!levels.sfx||document.hidden||catching||!ac||ac.state!=='running')return;
  if(Object.hasOwn(mix,id)){playFoley(id,level,delay);return}
  switch(id){
  case 'summon':for(let [i,hz] of [220,330,440,659,880].entries())tone(hz*.82,hz,.64,.112,'sine',i*.074);noise(575,.58,.128);break;
@@ -97,12 +155,14 @@ function sfx(id,level=1,delay=0){
  case 'door':tone(95,29,.574,.38,'triangle');noise(361,.636,.71);tone(734,248,.163,.15,'square',.164);break;
  case 'drink':case 'key':case 'stairs':case 'death':
  (id=='death'?[220,165,110,55]:id=='stairs'?[440,330,247,165]:[659,988,1318]).forEach((n,i)=>tone(n,n*.98,.467,.162,'triangle',i*.092));break}}
-function ambient(dt){
- if(ac&&S.sound&&!document.hidden&&ac.state==="running"&&(crackle-=dt)<0){crackle=.02+fxrand()*.147;noise(1200+fxrand()*3100,.014+.05*fxrand(),.012+.037*fxrand());if(fxrand()<.36)noise(268,.38,.036)}}
 function soundOn(){
  if(!ac){
- ac=ctx||new AudioContext();bus=ac.createGain();bus.gain.value=0;bus.connect(ac.destination);prepareFoley();
- hiss=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);let data=hiss.getChannelData(0);for(let j=0;j<data.length;j++)data[j]=fxrand()*2-1;
- for(let f of [48.91,49.35,73.41,98]){
- let osc=ac.createOscillator(),g=ac.createGain();osc.frequency.value=f;g.gain.value=f<70?.026:.010;osc.connect(g);g.connect(bus);osc.start()}}
+  ac=ctx;
+  bus=effectsOutput=ac.createGain();bus.gain.value=0;bus.connect(ac.destination);
+  ambientBus=ac.createGain();ambientBus.gain.value=0;ambientBus.connect(ac.destination);
+  prepareFoley();
+  // Short ability and combat transients only.
+  hiss=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);
+  let data=hiss.getChannelData(0);for(let j=0;j<data.length;j++)data[j]=fxrand()*2-1
+ }
  ac.resume().catch(()=>{})}

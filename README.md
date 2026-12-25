@@ -4,9 +4,17 @@
 
 A dark fantasy multiplayer idle RPG for the browser. [View the repository](https://github.com/ATritle/idle-qwest).
 
-## Beta 0.6.6 · Dungeon sounds
+## Beta 0.6.7 · Map ambience
 
-Use the speaker button or **Settings → Sound effects** to enable audio. Axe blows, stone and steel impacts, herb gathering, fishing, footsteps and skeletal combat follow the local character’s animation. Repeated work sounds soften over time. Other players and offline catch-up stay quiet.
+**Settings → Game sound** controls two independent channels. Ambient starts at 30% and SFX at 80%. Either can be set to zero. The speaker button mutes both without changing the levels. The browser remembers the mix locally.
+
+Travel fades between the Hollow Crypt’s drafts, Gloamwood’s rustling canopy, Blackvein’s echoing drips, Stillbell’s winds and the Coinhouse’s creaks and clinks. Nearby fires share one distance-sensitive crackle. Switching away from the game silences both channels.
+
+The six mono MP3 loops in `iso/audio` were created with Sound, filtered and crossfaded. They are embedded in the standalone HTML and decoded as needed. Run `node tests/ambience.cjs` with Playwright and Chrome to check the mixer and travel.
+
+### Action sounds
+
+The SFX slider covers interface and gameplay cues. Axe blows, stone and steel impacts, herb gathering, fishing, footsteps and skeletal combat follow the local character’s animation. Repeated work sounds soften over time. Other players and offline catch-up stay quiet.
 
 The 3D build embeds the sound bank from `iso/audio/dungeon.wav` and `iso/audio/cues.json`. The original foley was created with Sound and edited into 18 mono clips. The cue table stores start and length in 24 kHz frames. Run `node tests/audio.cjs` with Playwright and Chrome to check the game’s triggers after a rebuild.
 
