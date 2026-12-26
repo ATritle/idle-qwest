@@ -17,7 +17,7 @@ function makeVisitor(p,style){
  a.cape.geometry=a.cape.geometry.clone();a.cape.geometry.userData={shared:false};
  a.job=Object.hasOwn(jobs,p.job)?p.job:'';
  a.fighting=Object.hasOwn(raids,a.job);a.working=!!a.job&&!a.fighting;
- dressFigure(a,a.look,a.palette);syncBuddy(a,a.look);
+ dressFigure(a,a.look,a.palette);syncBuddy(a,a.look,p.form||0);
  if(a.working)visitorTools(a,p);
  a.label.className='peerTag';$('view').append(a.label);
  visitors.set(p.id,a);
@@ -52,7 +52,7 @@ function paintVisitors(dt){
  for(const a of visitors.values())if(!near.some(p=>p.id===a.uid))removeVisitor(a);
  for(const p of near){
   let a=visitors.get(p.id);
-  const style=JSON.stringify([p.look,p.job,p.tool]);
+  const style=JSON.stringify([p.look,p.job,p.tool,p.form]);
   if(a&&a.style!==style){removeVisitor(a);a=null}
   const fresh=!a;if(fresh)a=makeVisitor(p,style);
   const goal=visitorSpot(p,taken);taken.push(goal);

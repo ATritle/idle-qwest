@@ -549,6 +549,11 @@ dialog.planner{width:min(730px,96vw)}
 #bondInfo .track{height:4px;margin:10px 0}
 #bondInfo b{color:#ffd18a;margin-right:4px}
 #teamBadge button{gap:9px;padding:6px 8px}
+.evoPath{margin:5px 0;color:#dbcebc}.evoPath summary{color:#f7c777;cursor:pointer;font-weight:bold}
+.evoPath div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0}
+.evoPath section{display:grid;text-align:center;align-content:start;grid-template-columns:minmax(0,1fr);padding:5px;border-radius:6px;border:1px solid #54494a;background:radial-gradient(#373142,#17161c)}
+.evoPath canvas{width:100%;image-rendering:pixelated}.evoPath .current{color:#ffda8e;border-color:#e5ac5a}
+@media(max-width:540px){.evoPath div{grid-template-columns:repeat(2,minmax(0,1fr))}.lineup.buddy b{font-size:11px}.lineup.buddy small{font-size:10px}.evoPath canvas{max-height:72px;object-fit:contain}}
 .bondCard{flex:1;text-align:left;min-width:0}
 .bondCard b{display:flex;align-items:center;justify-content:space-between}
 .bondCard em{font-style:normal;font-size:11px;color:#f5e4bf}

@@ -280,7 +280,12 @@ function returnPanel(r,live){
  }
  out+='<div class="jTotals">'+bookMetric('+'+fmt(r.xp),'XP earned')+(r.gold?bookMetric('+'+fmt(r.gold),'Gold'):bookMetric(fmt(Object.values(r.gains).reduce((a,n)=>a+n,0)),'Items earned'))+bookMetric(fmt(r.cycles),'Cycles')+(r.kills?bookMetric(fmt(r.kills),'Enemies slain'):bookMetric(fmt(r.bonus),'Double Ups'))+'</div>';
  if(Object.keys(r.buddyXP||{}).length||r.buddyItems){
-  out+='<div class="jLevels">'+Object.entries(r.buddyXP||{}).map(([name,gain])=>'<span>'+esc(name)+' <b>+'+fmt(gain)+' XP</b></span>').join('')+(r.buddyItems?'<span>Idlemon finds <b>+'+fmt(r.buddyItems)+'</b></span>':'')+'</div>'
+  out+='<div class="jLevels">'+Object.entries(r.buddyXP||{}).map(([name,gain])=>{
+   const i=buddyNames.indexOf(name),l=r.levels[name];
+   const evolved=l&&buddyPower(l)>buddyPower(r.before[name]);
+   const label=i<0?name:evolved?buddyForms[i][buddyPower(r.before[name])-1]+' → '+buddyForms[i][buddyPower(l)-1]:buddyName(i);
+   return '<span>'+esc(label)+' <b>+'+fmt(gain)+' XP</b></span>'
+  }).join('')+(r.buddyItems?'<span>Idlemon finds <b>+'+fmt(r.buddyItems)+'</b></span>':'')+'</div>'
  }
  if(levels.length)out+=bookHeading('Level ups',levels.length+' advanced')+'<div class="jLevels">'+levels.map(k=>'<span>'+k+' <b>'+r.before[k]+' → '+r.levels[k]+'</b></span>').join('')+'</div>';
  out+=trainingHighlights(r);

@@ -46,6 +46,33 @@ function audit(){
   assert.equal(r.levels[buddyNames[S.look.buddy]],2);
   trainBuddy(base(99),start);assert.equal(buddyLevel(S.look.buddy),99)
  }
+ // Every family evolves at its own XP boundary. Special damage is included
+ // once and cannot inflate XP when the foe has only one HP left.
+ const moves=new Set();
+ for(let i=0;i<4;i++)for(const d of [1,2,3]){
+  reset(i,huntLevels[25]);
+  const xp=buddyBase(25*d);S.idlemon[i].xp=xp-1;
+  assert.equal(buddyStage(i),d-1);
+  trainBuddy(1,start);load(S);
+  assert.equal(buddyStage(i),d);assert.equal(buddyName(i),buddyForms[i][d]);
+  moves.add(buddyMove(i));
+  const foe=nextDuel(current());S.battle=foe;
+  const health=foe.hp;phase(1);
+  assert.equal(health-foe.hp,1+d);
+  assert.equal(S.idlemon[i].xp,xp+(1+d)*current().unitXP);
+  assert.equal(S.tracking.tasks[S.task].damage,1+d);
+  assert.equal(S.idlemon[i].charge,buddyInterval(d*25)-1);
+  const before=S.xp;
+  S.battle.hp=1;S.idlemon[i].charge=0;phase(1);
+  assert.equal(S.xp-before,current().unitXP);
+  reset(i,'mine');S.idlemon[i].xp=xp-1;const snapshot=structuredClone(S);
+  const then=start+180000;advance(then,true);const saved=structuredClone(S);
+  assert.equal(buddyStage(i),d);
+  load(snapshot);for(let n=1;n<=6;n++)advance(start+30000*n,true);
+  assert.deepEqual(S.idlemon,saved.idlemon)
+ }
+ assert.equal(moves.size,12);
+ console.log('PASS 12 evolution thresholds, charged attacks, overkill limits, offline and live XP');
  reset(3,'mine');const initial=structuredClone(S);
  const end=start+3700000;
  advance(end,true);const offline=structuredClone(S);assert(offline.tracking.tasks.mine.buddyItems>0);

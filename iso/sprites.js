@@ -59,7 +59,7 @@ function drawFig(hit){
   vec2 offset=((gl_Position.xy+1.)*grid*.5-at)*vec2(1.,-1.);
   float align=smoothstep(.90,.985,-modelViewMatrix[2].z)
              *smoothstep(38.,41.9,grid.y*.5*projectionMatrix[1].y);
-  col.xy=mix(col.xy,(vec2(127.5,96.)+offset*vec2(340.,200.)/42.)/255.,align);
+  col.xy=mix(col.xy,(vec2(127.5,96.)+offset*vec2(340.,200.)/max(42.,grid.y*.5*projectionMatrix[1].y))/255.,align);
  }
  }`,
  fragmentShader:`
@@ -153,9 +153,11 @@ const enemyMeters=(()=>{
  const rects=new T.InstancedBufferAttribute(new Float32Array(128*4),4).setUsage(T.DynamicDrawUsage);
  const fills=new T.InstancedBufferAttribute(new Float32Array(128),1).setUsage(T.DynamicDrawUsage);
  geo.setAttribute('rect',rects);geo.setAttribute('fill',fills);geo.instanceCount=0;
- const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{grid},
+ const pixelScale={value:1};
+ const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{grid,pixelScale},
  vertexShader:`
  uniform vec2 grid;
+ uniform float pixelScale;
  attribute vec4 rect;
  attribute float fill;
  varying vec2 cell;
@@ -163,7 +165,7 @@ const enemyMeters=(()=>{
  void main(){
   width=rect.w;health=fill;
   cell=uv*vec2(width,4.);
-  gl_Position=vec4(2.*(rect.xy+cell)/grid-1.,rect.z,1.);
+  gl_Position=vec4(2.*(rect.xy+cell*pixelScale)/grid-1.,rect.z,1.);
  }`,
  fragmentShader:`
  varying vec2 cell;
@@ -178,6 +180,7 @@ const enemyMeters=(()=>{
  const mesh=new T.Mesh(geo,mat),v=new V();
  mesh.frustumCulled=false;mesh.layers.set(3);mesh.renderOrder=12;scene.add(mesh);
  function update(w,h){
+  const unit=pixelScale.value=max(1,h/(zoom*42));
   let n=0;
   if(phase==='play')for(const e of foes){
    if(e.dead||!e.hp||!e.g.visible||n>=fills.count)continue;
@@ -185,13 +188,13 @@ const enemyMeters=(()=>{
    v.setFromMatrixPosition((beast?e.body:e.head).matrixWorld).project(cam);
    const width=e.boss?32:e.type==='small'?12:e.rat?15:19;
    const lift=e.boss?.5:e.rat?.71:e.slime?.82*e.body.scale.y:.355;
-   const x=Math.round((v.x+1)*w*.5-width*.5);
-   let y=Math.round((v.y+1)*h*.5+lift*e.scale*h/zoom)+3;
-   if(x>=w||x+width<=0||y>=h||y<0)continue;
+   const x=Math.round((v.x+1)*w*.5-width*.5*unit);
+   let y=Math.round((v.y+1)*h*.5+lift*e.scale*h/zoom+3*unit);
+   if(x>=w||x+width*unit<=0||y>=h||y<0)continue;
    // Stagger labels in packs, leaving individual silhouettes visible.
    for(let i=0;i<n;i++){
-    if(x<rects.getX(i)+rects.getW(i)+1&&x+width+1>rects.getX(i)&&abs(y-rects.getY(i))<5){
-     y=rects.getY(i)+5;i=-1
+    if(x<rects.getX(i)+rects.getW(i)*unit+1&&x+width*unit+1>rects.getX(i)&&abs(y-rects.getY(i))<5*unit){
+     y=rects.getY(i)+Math.ceil(5*unit);i=-1
     }
    }
    rects.setXYZW(n,x,y,v.z-.006,width);
@@ -203,7 +206,9 @@ const enemyMeters=(()=>{
  return {mat,update,geo}
 })();
 function inkPass(){
- let h=min(target.height,Math.round(zoom*42)),w=Math.round(target.width*h/target.height);
+ let hd=hero?.buddy?.d;
+ if(!hd)for(const a of visitors.values())if(a.buddy?.d){hd=true;break}
+ let h=min(target.height,Math.round(zoom*(hd?116:42))),w=Math.round(target.width*h/target.height);
  figureBuffer.setSize(w,h);grid.value.set(w,h);
  spritePass.value=1;cam.layers.set(1);
  xray.before();
@@ -660,10 +665,9 @@ function portraitInk(kind,index,flip,flash,peer){
  void main(){
  if(mode!=1){gl_Position=vec4(2.,2.,2.,1.);return;}
  vec4 anchor=projectionMatrix*modelViewMatrix*vec4(0.,0.,0.,1.);
- // Portrait pixels correspond to 1/42 of a world unit. On smaller
- // displays the figure buffer can be shorter than the native sprite grid.
+ // Preserve world size on both the original and high-density pixel grids.
  float density=grid.y*projectionMatrix[1][1]*.5;
- vec2 extent=max(vec2(1.),floor(span*magnify*min(1.,density/42.)+.5));
+ vec2 extent=max(vec2(1.),floor(span*magnify*(density/42.)+.5));
  vec2 origin=floor((anchor.xy*grid-extent)*.5+.5);
  gl_Position=vec4((origin+uv*extent)*2./grid,anchor.z-.0037,1.);
  st=vec2(.5+(uv.x-.5)*flip,uv.y);

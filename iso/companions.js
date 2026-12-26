@@ -176,15 +176,20 @@ function buddyModel(parent,k){
  }
  return p
 }
-function syncBuddy(a,l){
- if(a.buddy&&(l.classic||l.buddy!==a.buddy.k)){
+function syncBuddy(a,l,d=buddyStage(l.buddy)){
+ const old=a.buddy;
+ if(old&&(l.classic||l.buddy!==old.k||d!==old.d)){
   dispose(a.buddy.mount);a.buddy=null
  }
  if(l.classic||a.buddy)return;
- const p=a.buddy=buddyModel(level,l.buddy);
- p.mount.scale.setScalar(.81);
- p.shadow=contact(p.mount,0,0,1.39,1.06);
- Object.assign(p,{r:.204,pace:0,face:.48,goal:{x:0,z:0},step:0})
+ const p=a.buddy=d?makeEvolution(level,l.buddy,d):buddyModel(level,l.buddy);
+ p.mount.scale.setScalar(p.key===11?.735:[.81,.765,.714,.677][d]);
+ p.shadow=contact(p.mount,0,0,1.39+d*.16,1.06+d*.13);
+ Object.assign(p,{d,r:.204+d*.036,pace:0,face:.48,goal:{x:0,z:0},step:0});
+ if(old&&old.k===p.k){
+  Object.assign(p,{x:old.x,z:old.z,face:old.face,cast:old.cast,effect:old.effect});
+  if(d>old.d)p.evolved=drawTime
+ }
 }
 // Choose a fixed landing before pushing off. Only flight advances x/z.
 function frogHop(a,p,q,t){
@@ -211,9 +216,9 @@ function frogHop(a,p,q,t){
   if(d<.08)return 0;
   const to={x:lerp(p.x,goal.x,reach/d),z:lerp(p.z,goal.z,reach/d)};
   if(!open(to)){p.retry=t+.1;return 0}
-  const flight=.173+.096*sqrt(reach),lift=t+windup;
+  const flight=(p.key===6?.242:p.key===9?.14:.173)+.096*sqrt(reach),lift=t+windup;
   h=p.hop={x:p.x,z:p.z,to,lift,flight,land:lift+flight,
-   height:(.165+.205*reach)*(S.reduced?.64:1)};
+   height:(.165+.205*reach)*(S.reduced?.64:1)*(p.key===9?1.23:p.key===6?.69:1)};
   p.step=angle(p,to)
  }
  if(!h)return 0;
@@ -326,7 +331,7 @@ function sparkDash(a,p,q,t){
   if(run<.08)return 0;
   const to={x:lerp(p.x,goal.x,run/gap),z:lerp(p.z,goal.z,run/gap)};
   if(!open(to)){p.retry=t+.1;return 0}
-  const start=t+.069,span=(S.reduced?.16:.095)+run*.054;
+  const start=t+.069,span=(S.reduced?.16:p.key===7?.144:.095)+run*.054;
   p.step=angle(p,to);
   p.bursts=(p.bursts||0)+1;
   d=p.dash={x:p.x,z:p.z,to,start,span,end:start+span,
@@ -437,7 +442,7 @@ function buddyTarget(a,p,foe){
  const side=sin(forward-PI/4)>0?-1:1;
  let best=-Infinity;
  for(let j=0;j<12;j++){
-  const d=PI*.75+j*PI/6,dx=sin(d),dz=cos(d),radius=foe?1.61:1.25;
+  const d=PI*.75+j*PI/6,dx=sin(d),dz=cos(d),radius=(foe?1.61:1.25)+p.d*.143;
   const q={x:a.x+radius*dx,z:a.z+radius*dz};
   if(!free(q.x,q.z,p.r)||!clear(a,q,p.r)||foe&&dist(foe,q)<1.16)continue;
   if(a.remote&&dist(q,hero)<1.03)continue;
@@ -510,11 +515,12 @@ function buddyBreak(a,p,home,site,t){
   w.side=p.x-p.z>a.x-a.z?1:-1;
   // Alternate a three-quarter glance back at the trainer and a look away.
   w.look=PI*.25+w.side*(i?.79:-.82);
-  w.start=t;w.u=0;w.duration=trickTimes[p.k][i];w.trick=buddyTricks[p.k][i]
+  w.start=t;w.u=0;w.duration=trickTimes[p.k][i];w.trick=p.d?evoHabits[p.key][1+i]:buddyTricks[p.k][i]
  }
  return w.target
 }
 function paintBuddy(a,dt,site=null){
+ if(!a.remote&&a.buddy&&a.buddy.d!==buddyStage(a.buddy.k))syncBuddy(a,S.look);
  const p=a.buddy;if(!p)return;
  p.mount.visible=a.g.visible&&(a.remote||!S.rebirth&&rising<.65);
  if(!p.mount.visible&&(S.rebirth||rising>0))return;
@@ -529,8 +535,8 @@ function paintBuddy(a,dt,site=null){
  const maxSpeed=p.play?.walk?(p.k===2?1.74:2.62):7.9;
  const d=dist(p,q),step=min(d,min(dt,.1)*min(maxSpeed,d*6.5));
  let pace=0;
- if(p.k===1)pace=frogHop(a,p,q,drawTime);
- else if(p.k===3)pace=sparkDash(a,p,q,drawTime);
+ if(p.d?p.key===5||p.key===6||p.key===9:p.k===1)pace=frogHop(a,p,q,drawTime);
+ else if(p.d?p.key===7||p.key===14:p.k===3)pace=sparkDash(a,p,q,drawTime);
  else{
   let speed=0;
   if(d>.026){
@@ -539,7 +545,7 @@ function paintBuddy(a,dt,site=null){
    if(free(x,z,p.r)&&clear(p,{x,z},p.r)){
     p.x=x;p.z=z;p.step=dir;
     speed=step/max(.001,dt);
-    p.phase=(p.phase+step/strideLength[p.k])%1
+    p.phase=(p.phase+step/(p.d?evoHabits[p.key][3]:strideLength[p.k]))%1
    }
   }
   pace=p.pace=lerp(p.pace,min(1,speed/4.3),1-Math.exp(-dt*16))
@@ -552,8 +558,11 @@ function paintBuddy(a,dt,site=null){
  p.face+=wrap(facing-p.face)*(1-Math.exp(-dt*(p.dash?36:p.play?.trick?7:13)));
  const attack=a.remote?(foe?sin(PI*a.strike):0):p.cast?sin(PI*clamp((t-p.cast.time)/p.cast.length,0,1)):0;
  p.mount.position.set(p.x,tiles.get(id(p.x,p.z))?.h||0,p.z);p.mount.rotation.y=p.face;
- buddyPose(p,t,pace,attack);
- if(p.play?.trick)buddyTrick(p);
+ if(p.d)evolutionPose(p,t,pace,attack);
+ else{
+  buddyPose(p,t,pace,attack);
+  if(p.play?.trick)buddyTrick(p)
+ }
  if(a.remote&&foe&&p.lastStrike<a.strike)castBuddy(a,foe,.64);
  p.lastStrike=a.strike
 }
@@ -616,8 +625,9 @@ function teamParticles(point){
  for(const a of [hero,...visitors.values()]){
   const p=a.buddy;if(!p?.mount.visible||p.x==null)continue;
   const s=p.cast,t=drawTime;
-  if(p.play?.trick&&!S.reduced)playParticles(p,point);
-  if(!p.k){
+  if(p.d){if(!S.reduced)evolutionDust(p,t,point)}
+  else if(p.play?.trick&&!S.reduced)playParticles(p,point);
+  if(!p.k&&!p.d){
    const f=p.tail.localToWorld(new V(.055,.51,-.63));
    for(let j=0;j<6;j++){
     const v=(t*2+j*.166)%1;
@@ -674,7 +684,8 @@ function teamParticles(point){
    if(u<1.02)put(progress,0,.33*sin(PI*progress),base,7);
    continue
   }
-  if(u<1.02){
+  if(p.d)evolutionSpell(p,t,u,progress,put);
+  else if(u<1.02){
    if(p.k===3){
     let old=0;
     for(let j=1;j<=9;j++){

@@ -4,6 +4,19 @@
 
 A dark fantasy multiplayer idle RPG for the browser. [View the repository](https://github.com/ATritle/idle-qwest).
 
+## Beta 0.7.5 · Idlemon evolutions
+
+Idlemon evolve automatically at their own levels 25, 50 and 75. Open **Trainer & buddy → Preview evolutions** to see the line and moves for the selected buddy. Existing XP, gathering meters and charges carry over. The realm computes the form from saved XP, including after offline progress.
+
+| Family | Level 25 | Level 50 | Level 75 |
+| --- | --- | --- | --- |
+| Cindlet | Flarejaw · Cinder Fang | Magmatusk · Lava Fault | Caldrake · Dragonfire |
+| Rillbit | Brookip · Foam Burst | Tiderook · Tidal Wall | Veilfin · Crescent Tide |
+| Fernwhisk | Budbun · Seed Volley | Thornlynx · Thorn Lance | Briarmane · Bloom Roar |
+| Sparkimp | Zipglide · Arc Disc | Voltrush · Twin Bolt | Tempestrel · Skyfall |
+
+Charged moves add 1, 2 or 3 damage at each successive stage. Families retain their burn, shield, heal or counter delay. Test the shared rules with `node tests/elemental.cjs` and `node tests/authority.cjs`. After building, run `node tests/evolution.cjs` in Chrome to check the team screen, movement, two idle routines per form and elemental attacks.
+
 ## Beta 0.7.4 · Idlemon at play
 
 During noncombat activities, each buddy explores clear ground near its trainer. Cindlet puffs sparks and warms its claws. Rillbit blows bubbles and catches fireflies. Fernwhisk stretches and washes its face. Sparkimp shakes off static and pounces on a spark. Reduced motion keeps buddies nearby with softer gestures and no extra particles. These animations have no effect on rewards or timers. Run `node tests/buddy-idle.cjs` after building to check all eight behaviors in Chrome.

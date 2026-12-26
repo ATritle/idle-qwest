@@ -1,6 +1,6 @@
 const fs=require('fs'),read=(f,dir='iso')=>fs.readFileSync(dir+'/'+f,'utf8').replace(/^\uFEFF/,'');
 const src=f=>read(f,'src'),modules=names=>names.split(' ').map(k=>read(k+'.js')).join('\n');
-const lib=src('three.js'),engine=modules('render dungeon backdrop form wardrobe sprites actors logic drops phantom storm shock sound play fauna bestiary ponds stations portraits wilds vault explore journey dress arms trainers companions survey visitors adventure');
+const lib=src('three.js'),engine=modules('render dungeon backdrop form wardrobe sprites actors logic drops phantom storm shock sound play fauna bestiary ponds stations portraits wilds vault explore journey dress arms trainers evolutionArt evolutionMotion companions survey visitors adventure');
 const wav=fs.readFileSync('iso/audio/dungeon.wav'), cues=JSON.parse(read('audio/cues.json'));
 if(wav.toString('ascii',0,4)!=='RIFF'||wav.toString('ascii',36,40)!=='data'||wav.readUInt16LE(20)!==1||
  wav.readUInt16LE(22)!==1||wav.readUInt32LE(24)!==24000||wav.readUInt16LE(34)!==16||

@@ -145,7 +145,23 @@ function combatOdds(id,time){
 
 // Team progress belongs to the save, never to a wardrobe payload. Each
 // starter keeps its own charges, XP and per-resource progress while benched.
-const buddyMoves=['Coal Bite','Bubble Ward','Briar Bind','Static Pounce'];
+// The saved identity is always the starter index. Forms are derived from XP
+// on both the server and the client, including offline progress and old saves.
+const buddyForms=[
+ ['Cindlet','Flarejaw','Magmatusk','Caldrake'],
+ ['Rillbit','Brookip','Tiderook','Veilfin'],
+ ['Fernwhisk','Budbun','Thornlynx','Briarmane'],
+ ['Sparkimp','Zipglide','Voltrush','Tempestrel']
+];
+const evolutionMoves=[
+ ['Coal Bite','Cinder Fang','Lava Fault','Dragonfire'],
+ ['Bubble Ward','Foam Burst','Tidal Wall','Crescent Tide'],
+ ['Briar Bind','Seed Volley','Thorn Lance','Bloom Roar'],
+ ['Static Pounce','Arc Disc','Twin Bolt','Skyfall']
+];
+const buddyStage=i=>buddyPower(buddyLevel(i))-1;
+const buddyName=i=>buddyForms[i][buddyStage(i)];
+const buddyMove=i=>evolutionMoves[i][buddyStage(i)];
 const buddyTrades=['Smelting','Fishing','Herbalism','Mining'];
 const buddyBase=l=>base(l)/5;
 const buddyLevel=i=>rank(S.idlemon[i].xp*5);
@@ -175,7 +191,8 @@ function trainBuddy(points,time){
  if(S.look.classic||!points)return;
  const i=S.look.buddy,p=S.idlemon[i],before=buddyLevel(i);
  p.xp=min(buddyBase(99),p.xp+points);
- if(buddyLevel(i)>before)record(buddyNames[i]+' reached level '+buddyLevel(i),'Sparkles',0,time)
+ if(buddyPower(before)<buddyPower(buddyLevel(i)))record(buddyForms[i][buddyPower(before)-1]+' evolved into '+buddyName(i),'Sparkles',0,time);
+ if(buddyLevel(i)>before)record(buddyName(i)+' reached level '+buddyLevel(i),'Sparkles',0,time)
 }
 function buddyGather(t,time){
  if(S.look.classic||!buddyWork(t))return;
@@ -185,8 +202,8 @@ function buddyGather(t,time){
  const n=(p.meter[t.id]||0)+buddyRate(buddyLevel(i));
  p.meter[t.id]=n%100;
  if(n<100)return;
- packItem('goods',t.out,1,buddyNames[i]);tally(t.id,'buddyItems');
- record(buddyNames[i]+' · +1 '+goods[t.out][0],goods[t.out][1],0,time)
+ packItem('goods',t.out,1,buddyName(i));tally(t.id,'buddyItems');
+ record(buddyName(i)+' · +1 '+goods[t.out][0],goods[t.out][1],0,time)
 }
 function elementalStrike(t,b,hit,cue){
  if(S.look.classic)return {burn:0,delay:false};
@@ -203,7 +220,10 @@ function elementalStrike(t,b,hit,cue){
  // Don't spend an offensive move on an enemy already defeated.
  if((i===0||i===3)&&b.hp<=hit+burn)return {burn,delay};
  p.charge=buddyInterval(level)-1;
- let label=buddyMoves[i];
+ // Only a charged, landed move gets the evolution bonus. Overkill
+ // must never count toward damage statistics or either XP pool.
+ const extra=min(buddyPower(level)-1,b.hp-hit-burn);
+ let label=buddyMove(i);
  if(i===0)b.burn=3;
  if(i===1)p.ward=true;
  if(i===2){
@@ -213,5 +233,5 @@ function elementalStrike(t,b,hit,cue){
  }
  if(i===3)delay=true;
  tally(t.id,'specials');cue('element',label);
- return {burn,delay}
+ return {burn,delay,extra}
 }

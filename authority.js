@@ -138,7 +138,7 @@ function view(p){
 function publicPlayer(p,now){
  focusPlayer(p,now);
  const {x,z}=S.pos||roomsByZone.get(S.zone)[0];
- return {id:p.id,user:p.name,x,z,face:.785,zone:S.zone,level:lv(),look:appearance(),moving:!!S.travelEnd,
+ return {id:p.id,user:p.name,x,z,face:.785,zone:S.zone,level:lv(),look:appearance(),form:buddyStage(S.look.buddy),moving:!!S.travelEnd,
   site:!S.travelEnd&&!S.trip?S.station?.index:null,job:S.mode==='running'?S.task:'',waiting:S.waiting?.position||0,
   tool:selectedTool(toolCode(current()))?.id,seconds:(duration(current())-S.progress)/1000}
 }

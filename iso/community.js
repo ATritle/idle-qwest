@@ -69,7 +69,7 @@ function floating(t,numbers,doubles=0,finds=0){
  }
  if(finds){
   const label=document.createElement('strong');label.className='doubleUp';
-  label.textContent=buddyNames[S.look.buddy]+' +'+finds+' '+goods[t.out][0];n.append(label)
+  label.textContent=buddyName(S.look.buddy)+' +'+finds+' '+goods[t.out][0];n.append(label)
  }
  $('floats').append(n);setTimeout(()=>n.remove(),1700)
 }

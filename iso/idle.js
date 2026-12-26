@@ -105,13 +105,13 @@ function exchange(t,b,when,quiet){
   if(result==='Dodge')tally(t.id,'evaded');
   const hit=result?0:min(b.hp,1+floor(rollBattle()*playerHit(when))+relicStrike(t,b));
   if(b.burn&&(S.look.classic||S.look.buddy!==0))delete b.burn;
-  const {burn,delay}=elementalStrike(t,b,hit,cue),dealt=hit+burn;
+  const {burn,delay,extra=0}=elementalStrike(t,b,hit,cue),dealt=hit+burn+extra;
   if(hit)tally(t.id,'hits');
   if(dealt){
    tally(t.id,'damage',dealt);
    learn(t,dealt*t.unitXP,when)
   }
-  b.hp-=dealt;cue('strike',result||hit);
+  b.hp-=dealt;cue('strike',result||hit+extra);
   if(!b.hp){
    tally(t.id,'kills');
    if(b.index+1===raids[t.id].pack.length)return true;
