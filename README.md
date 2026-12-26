@@ -4,6 +4,10 @@
 
 A dark fantasy multiplayer idle RPG for the browser. [View the repository](https://github.com/ATritle/idle-qwest).
 
+## Beta 0.7.4 · Idlemon at play
+
+During noncombat activities, each buddy explores clear ground near its trainer. Cindlet puffs sparks and warms its claws. Rillbit blows bubbles and catches fireflies. Fernwhisk stretches and washes its face. Sparkimp shakes off static and pounces on a spark. Reduced motion keeps buddies nearby with softer gestures and no extra particles. These animations have no effect on rewards or timers. Run `node tests/buddy-idle.cjs` after building to check all eight behaviors in Chrome.
+
 ## Beta 0.7.3 · Idlemon movement
 
 Cindlet runs on its hind legs and balances with its flaming tail. Fernwhisk shifts from a four-beat walk to a diagonal trot as it picks up speed. Sparkimp crouches and darts in short bursts, leaving a few sparks behind. Reduced motion slows the bursts and removes the trail. Run `node tests/gaits.cjs` after building to check footwork, dash timing and stops in Chrome.

@@ -64,6 +64,7 @@ function paintVisitors(dt){
   a.gait+=a.speed*dt*3.5;
   const working=!!a.job&&a.job!=='rest'&&a.speed<.3;
   a.strike=working?(.999-(drawTime*.62)%1):0;
+  a.waiting=p.waiting;
   animate(a,dt);paintBuddy(a,dt,sites[p.site]);
   if(a.held?.userData.flex){
    if(p.seconds>a.remaining+1)a.held.userData.flex.caught=sim;

@@ -40,6 +40,7 @@ function buddyModel(parent,k){
    f.stick([d*.24,.061,-.125],[d*.275,-.048,.05],.06,dark,24,.04)
   }
  });
+ if(water)p.throat=limb(neck,'throat',f=>f.ball(0,0,0,.192,.125,.13,soft,24),0,-.22,.194);
  const eyes=group(neck);
  p.eyes=eyes;
  limb(neck,'head',f=>{
@@ -355,7 +356,68 @@ function sparkimpSprint(p,t,pace,attack,breath){
    (front?-.34:.78)*pace-.29*attack)
  }
 }
+function gesture(u,start,end){
+ const x=clamp((u-start)/(end-start),0,1);
+ return x*x*(3-2*x)
+}
+function buddyTrick(p){
+ const {trick,u,side}=p.play,b=p.body,n=p.neck;
+ const amount=S.reduced?.42:1;
+ const hold=amount*gesture(u,0,.25)*(1-gesture(u,.73,1));
+ const wave=sin(tau*u),peek=side*hold;
+ if(trick==='puff'||trick==='warm'){
+  const puff=trick==='puff',inhale=sin(PI*clamp(u/.4,0,1))*amount;
+  const rub=hold*sin(u*tau*4);
+  n.rotation.x+=puff?-.52*inhale+.26*hold:.56*hold;
+  n.rotation.y+=puff?.22*peek*wave:.13*rub;
+  b.rotation.x+=puff?-.17*inhale+.11*hold:.12*hold;
+  p.tail.rotation.y+=.51*wave*hold;
+  p.arms.forEach((arm,i)=>{
+   const s=i?1:-1;
+   arm.rotation.x-=puff?.79*inhale:1.08*hold+s*.28*rub;
+   arm.rotation.y=-s*(puff?.38:.86)*hold
+  });
+  if(!puff&&hold>.74)p.eyes.scale.y=.1
+ }else if(trick==='bubbles'||trick==='fly'){
+  const bubble=trick==='bubbles',snap=sin(PI*clamp((u-.49)/.22,0,1))*hold;
+  n.rotation.x+=bubble?-.59*hold+.08*hold*sin(6*PI*u):-.38*hold+.28*snap;
+  n.rotation.y+=peek*(bubble?.31*wave:.54*sin(PI*2*u));
+  p.throat.scale.setScalar(1+hold*(bubble?.52+.26*sin(6*PI*u):.32));
+  if(!bubble&&u>.58&&u<.67)p.eyes.scale.y=.09
+ }else{
+  const cat=p.k===2,stretch=trick==='stretch',wash=trick==='wash',leap=trick==='pounce';
+  const shake=hold*sin(u*tau*7),lick=hold*sin(u*tau*3);
+  const jump=leap?amount*sin(PI*clamp((u-.34)/.31,0,1)):0;
+  if(stretch){
+   b.rotation.x+=.61*hold;b.position.y-=.074*hold;
+   n.rotation.x-=.32*hold;p.tail.rotation.x+=.53*hold
+  }else if(wash){
+   b.position.y-=.06*hold;
+   n.rotation.x+=.45*hold+.23*lick;n.rotation.z=-.41*peek;
+   n.rotation.y-=.26*peek
+  }else if(leap){
+   b.position.y+=.38*jump-.09*hold;b.position.z+=.18*jump;
+   b.rotation.x+=.24*hold-.43*jump;
+   n.rotation.x+=.46*hold-.52*jump;p.tail.rotation.x+=.42*hold
+  }else{
+   b.rotation.z=.23*shake;n.rotation.y+=.48*shake;
+   p.tail.rotation.y+=.76*shake
+  }
+  if((cat&&hold>.74)||(!cat&&!leap&&u>.37&&u<.72))p.eyes.scale.y=.1;
+  p.ears.forEach((ear,i)=>ear.rotation.x+=cat?.43*hold*sin(tau*u*3+i*1.7):.55*(leap?jump:shake));
+  for(const leg of p.feet){
+   const front=leg.front,paw=wash&&front&&leg.s===-side;
+   const reach=front?(stretch?.31*hold:paw?.18*hold:leap?.16*hold:0):0;
+   const lift=paw?.30*hold+.035*lick:.29*jump;
+   plantPaw(p,leg,front?(cat?.211:.201):(cat?-.203:-.174),cat?.003:0,
+    (cat?(front?.049:-.012):0)+reach+.17*jump,lift,paw?-1.13*hold:0)
+  }
+ }
+}
 function buddyPose(p,t,pace,attack){
+ p.neck.rotation.z=0;
+ if(p.throat)p.throat.scale.setScalar(1);
+ for(const arm of p.arms)arm.rotation.y=0;
  const breath=sin(t*3.6+p.k);
  p.neck.rotation.x=-.27+.052*sin(t*2.9)+.31*attack;
  p.neck.rotation.y=.13*sin(t*2.1)*(1-pace);
@@ -388,14 +450,84 @@ function buddyTarget(a,p,foe){
  if(best===-Infinity){goal.x=a.x;goal.z=a.z}
  return goal
 }
+// All play lives on the display rig. No activity ticks, loot rolls or
+// network commands are consumed by a buddy choosing its next distraction.
+const buddyTricks=[['puff','warm'],['bubbles','fly'],['stretch','wash'],['static','pounce']];
+const trickTimes=[[2.45,2.85],[3.15,2.45],[2.93,3.12],[2.21,2.06]];
+function playSpot(a,p,w,site){
+ // A short, straight outing. Reject routes through the trainer, other
+ // workers or the activity itself, including the space in front of tools.
+ const start=angle(a,p);
+ for(let i=0;i<24;i++){
+  const side=i%2?-w.side:w.side;
+  const yaw=start+side*(i<16?.68+.19*(i>>1)+.19*sin(w.turn*4):.14*(i-16));
+  const r=1.45+.92*(.5+.5*cos(i*1.9+w.turn*2.4));
+  const q={x:a.x+r*sin(yaw),z:a.z+r*cos(yaw)};
+  const d=dist(p,q);
+  if(d<.93||d>2.95||!free(q.x,q.z,.32)||!clear(p,q,.27)||!clear(a,q,p.r))continue;
+  if(abs(q.x-a.x-q.z+a.z)<1.23)continue;
+  const dx=(q.x-p.x)/d,dz=(q.z-p.z)/d;
+  function crosses(b,radius){
+   const u=clamp((b.x-p.x)*dx+(b.z-p.z)*dz,0,d);
+   return hypot(p.x+dx*u-b.x,p.z+dz*u-b.z)<radius
+  }
+  if(crosses(a,.88)||crosses(site,site.size+.46)||a!==hero&&crosses(hero,.81))continue;
+  let busy=false;
+  for(const v of visitors.values()){
+   if(v!==a&&(crosses(v,.8)||v.buddy?.x!=null&&crosses(v.buddy,.62))){busy=true;break}
+  }
+  if(!busy&&!(a.remote&&hero.buddy?.x!=null&&crosses(hero.buddy,.62)))return q
+ }
+ return null
+}
+function buddyBreak(a,p,home,site,t){
+ let w=p.play;
+ if(w&&w.work!==!!site)p.play=w=null;
+ if(!w){
+  const salt=abs(sin(a.x*.7-a.z*.27+p.k*2.3));
+  p.play=w={work:!!site,turn:0,side:p.x-p.z>a.x-a.z?1:-1,salt,target:home,wait:t+.56+salt*.49}
+ }
+ if(w.walk){
+  if(!p.dash&&!p.hop&&(dist(p,w.target)<.04||t>w.walk)){
+   w.walk=0;w.wait=t+.36+w.salt*.3;
+   w.look=PI*.25+(p.x-p.z>a.x-a.z?1:-1)*(w.turn%2?.79:-.82);
+   w.target={x:p.x,z:p.z}
+  }
+ }else if(w.trick){
+  w.u=clamp((t-w.start)/w.duration,0,1);
+  if(w.u>=1){
+   w.trick=null;w.turn++;
+   w.wait=t+(site?.45:3.8)+abs(sin(w.turn*2.1+w.salt))*1.12;
+   w.explore=!!site&&!S.reduced
+  }
+ }else if(t>=w.wait&&!p.hop&&!p.dash&&p.pace<.1){
+  if(w.explore){
+   w.explore=false;
+   const next=playSpot(a,p,w,site);
+   if(next){w.target=next;w.walk=t+2.8;return next}
+  }
+  const i=w.turn%2;
+  w.side=p.x-p.z>a.x-a.z?1:-1;
+  // Alternate a three-quarter glance back at the trainer and a look away.
+  w.look=PI*.25+w.side*(i?.79:-.82);
+  w.start=t;w.u=0;w.duration=trickTimes[p.k][i];w.trick=buddyTricks[p.k][i]
+ }
+ return w.target
+}
 function paintBuddy(a,dt,site=null){
  const p=a.buddy;if(!p)return;
  p.mount.visible=a.g.visible&&(a.remote||!S.rebirth&&rising<.65);
  if(!p.mount.visible&&(S.rebirth||rising>0))return;
  const foe=a.remote?(a.fighting?site:null):focus&&!focus.dead?focus:null;
- const q=buddyTarget(a,p,foe);
- if(p.x==null){p.x=q.x;p.z=q.z}
- const d=dist(p,q),step=min(d,min(dt,.1)*min(7.9,d*6.5));
+ const home=buddyTarget(a,p,foe);
+ if(p.x==null){p.x=home.x;p.z=home.z}
+ const working=a.remote?a.working&&site&&!a.waiting:S.mode==='running'&&activeSite&&!raids[S.task];
+ const still=a.remote?!a.fighting:!destination&&!voyage&&!S.trip&&!rising&&(working||S.mode==='idle');
+ const canPlay=still&&!foe&&a.speed<.09&&(!p.cast||drawTime-p.cast.time>p.cast.length*1.7);
+ if(!canPlay)p.play=null;
+ const q=canPlay?buddyBreak(a,p,home,working?(a.remote?site:activeSite):null,drawTime):home;
+ const maxSpeed=p.play?.walk?(p.k===2?1.74:2.62):7.9;
+ const d=dist(p,q),step=min(d,min(dt,.1)*min(maxSpeed,d*6.5));
  let pace=0;
  if(p.k===1)pace=frogHop(a,p,q,drawTime);
  else if(p.k===3)pace=sparkDash(a,p,q,drawTime);
@@ -415,10 +547,13 @@ function paintBuddy(a,dt,site=null){
  const t=drawTime;
  let facing=p.hop||p.dash?p.step:foe?angle(p,foe):pace>.24?p.step:site?angle(p,site):a.face;
  if(!foe&&!p.dash&&pace<=.24&&!site)facing=PI*.25+(p.x-p.z>a.x-a.z?-.54:.54);
- p.face+=wrap(facing-p.face)*(1-Math.exp(-dt*(p.dash?36:13)));
+ if(p.play?.walk)facing=p.step;
+ else if(p.play?.look!=null&&pace<.24)facing=p.play.look;
+ p.face+=wrap(facing-p.face)*(1-Math.exp(-dt*(p.dash?36:p.play?.trick?7:13)));
  const attack=a.remote?(foe?sin(PI*a.strike):0):p.cast?sin(PI*clamp((t-p.cast.time)/p.cast.length,0,1)):0;
  p.mount.position.set(p.x,tiles.get(id(p.x,p.z))?.h||0,p.z);p.mount.rotation.y=p.face;
  buddyPose(p,t,pace,attack);
+ if(p.play?.trick)buddyTrick(p);
  if(a.remote&&foe&&p.lastStrike<a.strike)castBuddy(a,foe,.64);
  p.lastStrike=a.strike
 }
@@ -427,10 +562,61 @@ function castBuddy(a,e,length){
  p.cast={time:sim,length,x:e.x,z:e.z,y:e.rat||e.slime?.44:e.boss?1.29:.97};
  if(!a.remote){a.casts.buddy=(a.casts.buddy||0)+1;sfx(['flare','cast','leaf','bolt'][p.k],.55)}
 }
+// Draw tiny effects in the animated joint's local coordinates, in the
+// same depth-tested pixel pass as the companion attacks.
+const playPixel=new V();
+function playParticles(p,point){
+ const {trick,u}=p.play;
+ p.mount.updateWorldMatrix(true,false);
+ function pixel(part,x,y,z,r,g,b,size){
+  const v=playPixel.set(x,y,z).applyMatrix4(part.matrixWorld);
+  point(v.x,v.y,v.z,r,g,b,-size)
+ }
+ if(trick==='puff'||trick==='warm'){
+  const puff=trick==='puff',part=puff?p.neck:p.body;
+  part.updateWorldMatrix(true,false);
+  for(let i=0;i<15;i++){
+   const t=puff?(u-.347-i*.012)*2.38:(u-.18-i*.031)*3.5;
+   if(t<0||t>=1)continue;
+   const x=sin(i*7.1)*t*(puff?.34:.12);
+   pixel(part,x,puff?-.136+.42*t*t:.18+.33*t,puff?.43+t*(.89+.29*sin(i)):.46,
+    1,.92-.65*t,.12,t<.53?4:2)
+  }
+ }else if(trick==='bubbles'){
+  for(let i=0;i<3;i++){
+   const t=(u-.13-i*.15)*2.12;
+   if(t<0||t>=1)continue;
+   const r=(.092+.025*i)*min(1,t*7)*(1+2*max(0,t-.82));
+   for(let j=0;j<16;j++){
+    if(t>.84&&j%3)continue;
+    const yaw=tau*j/16,x=r*cos(yaw);
+    pixel(p.mount,.12*sin(t*8+i)+x*cos(p.face-PI*.25),.86+1.21*t+r*sin(yaw),.54+.52*t+x*sin(p.face-PI*.25),.58,.89,1,j===5?4:2)
+   }
+  }
+ }else if(trick==='fly'&&u>.09&&u<.61){
+  p.neck.updateWorldMatrix(true,false);
+  const snap=gesture(u,.47,.55)*(1-gesture(u,.55,.61));
+  const end=1-.65*gesture(u,.55,.61);
+  for(let i=0;i<18*snap;i++)pixel(p.neck,0,-.14,.383+.72*i/18,1,.38,.61,3);
+  const y=-.14+.145*sin(12*u)*(1-snap);
+  const x=.13*sin(17*u)*(1-snap),z=.383+.72*end;
+  pixel(p.neck,x,y,z,1,1,.36,5);
+  if(u<.55)for(const s of [-1,1])pixel(p.neck,x+.064*s,y+.06+.036*sin(u*123),z,.76,1,.93,2)
+ }else if(trick==='static'&&u>.18&&u<.84){
+  for(const s of [-1,1])for(let j=0;j<14;j++){
+   const x=.47+.36*sin(PI*j/14)+.092*sin(j*4+floor(u*24)*7);
+   pixel(p.mount,s*x,.53+.055*j,.18,1,.96,.42,j%4?3:5)
+  }
+ }else if(trick==='pounce'&&u>.08&&u<.84){
+  const t=clamp((u-.61)/.23,0,1);
+  for(let j=0;j<8;j++)pixel(p.mount,.4*sin(j*2.4)*t,.09+.29*sin(PI*t),.57+.35*cos(j*2.4)*t,1,.94,.29,t?2:4)
+ }
+}
 function teamParticles(point){
  for(const a of [hero,...visitors.values()]){
   const p=a.buddy;if(!p?.mount.visible||p.x==null)continue;
   const s=p.cast,t=drawTime;
+  if(p.play?.trick&&!S.reduced)playParticles(p,point);
   if(!p.k){
    const f=p.tail.localToWorld(new V(.055,.51,-.63));
    for(let j=0;j<6;j++){
