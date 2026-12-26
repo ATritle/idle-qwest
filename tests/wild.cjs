@@ -10,7 +10,8 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve('output
   await page.addInitScript(()=>{
    const epoch=Date.now();let clock=0,next;Date.now=()=>epoch+clock;
    if(localStorage.nextScene){
-    localStorage['idlequest.crypt3d.v1']=JSON.stringify({...JSON.parse(localStorage.nextScene),stamp:epoch});
+    const scene=JSON.parse(localStorage.nextScene);
+    localStorage['idlequest.crypt3d.v1']=JSON.stringify({...scene,stamp:epoch-(scene.awayMs||0)});
     localStorage.removeItem('nextScene')
    }
    const raf=window.requestAnimationFrame.bind(window);
@@ -35,14 +36,24 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve('output
   assert(await page.locator('#wildTag').isVisible());
   assert.match(await page.locator('#wildTag').innerText(),/Barbtail/);
   await page.screenshot({path:'work/wild-spar.png'});
-  assert.equal(spar.world.sparring,'scorpion');assert(spar.world.buddy.attacks);
+  assert.equal(spar.world.sparring,'scorpion');assert(!spar.world.buddy);assert(spar.world.casts.buddy);
   await step(6000);await step(190);await step();
   assert.match(await page.locator('.wildCatch').innerText(),/Caught Barbtail/);
   await page.waitForTimeout(300);await page.screenshot({path:'work/wild-team.png'});
   const caught=await state();
   assert.equal(caught.wild.active,'scorpion');assert.equal(caught.world.partner,'scorpion');
   assert.equal(caught.mode,'running');assert.equal(caught.wild.book.scorpion.wins,1);
-  await page.click('#wildBadge');await page.waitForTimeout(220);
+  assert.equal(caught.world.buddy.name,'Barbtail');assert(!caught.idlemon);
+  await page.click('#player');assert.equal(await page.locator('[data-pick=buddy]').count(),0);
+  await page.screenshot({path:'work/den-trainer.png'});await page.keyboard.press('Escape');
+  await page.click('#denBadge');
+  await page.click('[data-op=den-bench]');await step();
+  await page.click('[data-op=den-pick]');await page.click('[data-op=den-send]');
+  await step(80000);
+  assert.equal((await state()).sanctuary[0].done,1);
+  await page.click('[data-op=den-collect]');assert.equal((await state()).bag.copperOre,1);
+  await page.click('[data-op=den-recall]');await page.keyboard.press('Escape');
+  await page.click('#wildBadge');await page.click('[data-op=partner]');await step();await page.waitForTimeout(220);
   await page.screenshot({path:'work/wild-book.png'});
   assert.equal(await page.locator('.wildTotal').innerText(),'1 / 16');
   assert.equal(await page.locator('.wildCard').count(),16);
@@ -57,6 +68,28 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve('output
   assert(await page.locator('#modal').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   await page.click('.wildCard [data-key="hunt6"]');
   assert(await page.locator('#modal').innerText().then(t=>t.includes('Hunt preview')));
+  await page.keyboard.press('Escape');
+  const sample=await state();delete sample.world;
+  for(const k of ['wolf','imp','crab','stag','drake'])Object.assign(sample.wild.book[k],{caught:true,wins:3,xp:439});
+  sample.bag.fish=24;sample.bag.log=48;
+  await page.evaluate(s=>localStorage.nextScene=JSON.stringify(s),sample);await page.reload();await step();
+  await page.click('#denBadge');
+  for(const k of ['wolf','imp','crab']){
+   await page.click('[data-op=den-pick][data-key="'+k+'"]');
+   await page.click('[data-op=den-send][data-key$=max]')
+  }
+  await step(229000);
+  assert.equal((await state()).sanctuary.length,3);
+  assert(await page.locator('#modal').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await page.setViewportSize({width:1320,height:860});await step();await page.waitForTimeout(250);
+  await page.locator('#modal').evaluate(el=>el.scrollTop=0);
+  await page.screenshot({path:'work/sanctuary.png'});
+  const away=await state();delete away.world;away.mode='idle';away.progress=0;
+  for(const w of away.sanctuary)w.start=Date.now()-3600000;
+  await page.evaluate(s=>{localStorage.nextScene=JSON.stringify({...s,awayMs:3320000})},away);
+  await page.reload();await step();
+  assert((await state()).journal.reports[0].den>0);
+  assert.match(await page.locator('#modal').innerText(),/Sanctuary/);
   assert.deepEqual(errors,[]);
   console.log('PASS spar, automatic capture, field partner, filters, phone layout and hunt warning')
  }finally{await browser.close()}

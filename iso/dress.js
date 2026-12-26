@@ -184,7 +184,7 @@ function dressFigure(hero,l,inkTable){
  hero.hem.visible=!hero.isTrainer;
  hero.tunic.visible=!hero.isTrainer;
  hero.trainerId=l.trainer;
- if(!hero.remote)syncBuddy(hero,l);
+
  hero.body.scale.x=b?.84:1.06;hero.hem.scale.x=b?.89:1;
  hero.cape.scale.y=l.torso===2?1:.9;hero.scale=b?1.05:1.13;hero.root.scale.setScalar(hero.scale);
  for(const [i,partName] of ['torso','pants','boots','gloves','armour'].entries()){

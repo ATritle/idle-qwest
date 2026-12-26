@@ -30,9 +30,9 @@ const assert=require('node:assert/strict'),{randomBytes}=require('node:crypto'),
   await b.waitForFunction(()=>__game.state().world.nearby.length===1);
   console.log('Remote character',(await state(a)).world.nearby);
   await b.click('#player');await b.locator('input[name=primary][value="2"]').check({force:true});
-  await b.click('[data-pick=trainer][data-index="3"]');await b.click('[data-pick=buddy][data-index="1"]');
+  await b.click('[data-pick=trainer][data-index="3"]');
   await b.click('[data-pick=coat][data-index="6"]');
-  await b.click('#renameform .save');await a.waitForFunction(()=>__game.state().world.nearby[0]?.kind===2&&__game.state().world.nearby[0]?.buddy==="Rillbit");
+  await b.click('#renameform .save');await a.waitForFunction(()=>__game.state().world.nearby[0]?.kind===2&&__game.state().world.nearby[0]?.buddy===null);
   await a.waitForTimeout(700);await shot(a,'shared');await a.click('#realmButton');await shot(a,'roster');await a.click('[data-locate]');
   await b.evaluate(()=>__game.act('enqueue',{id:'mine',limit:20}));
   await b.evaluate(()=>__game.act('startQueue'));
@@ -50,6 +50,11 @@ const assert=require('node:assert/strict'),{randomBytes}=require('node:crypto'),
   await a.waitForFunction(()=>__game.state().world.nearby[0]?.partner==='scorpion');
   await b.click('#wildBadge');await b.click('.inParty [data-op="partner"]');
   await a.waitForFunction(()=>!__game.state().world.nearby[0]?.partner);
+  await b.keyboard.press('Escape');await b.click('#denBadge');
+  await b.click('[data-op=den-pick]');await b.click('[data-op=den-send]');
+  await b.waitForFunction(()=>__game.state().sanctuary.length===1);
+  await b.click('[data-op=den-recall]');await b.waitForFunction(()=>__game.state().sanctuary.length===0);
+  await b.keyboard.press('Escape');await b.click('#wildBadge');
   await b.click('[data-op="partner"][data-key="scorpion"]');
   await b.waitForFunction(()=>__game.state().world.partner==='scorpion');
   await b.keyboard.press('Escape');
@@ -57,7 +62,7 @@ const assert=require('node:assert/strict'),{randomBytes}=require('node:crypto'),
   await b.waitForFunction(()=>document.querySelector('#realmButton')?.textContent==='Sign in');
   assert.equal((await state(b)).name,'Rowan');
   const c=await client();await login(c,'Aldric',false);
-  const s=await state(c);assert.deepEqual([s.look.trainer,s.look.coat,s.look.buddy],[3,6,1]);assert.equal(s.name,'Aldric');assert.equal(s.zone,10);assert.equal(s.queue[0].limit,20);
+  const s=await state(c);assert.deepEqual([s.look.trainer,s.look.coat],[3,6]);assert.equal(s.name,'Aldric');assert.equal(s.zone,10);assert.equal(s.queue[0].limit,20);
   assert.equal(s.wild.active,'scorpion');
   assert.equal((await state(a)).queue.length,0);
   assert.deepEqual(errors,[]);

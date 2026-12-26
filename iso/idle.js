@@ -13,7 +13,7 @@ for(const t of Object.values(jobs)){
  t.sec=foe?Math.ceil(foe[0]*1.4+raids[t.id].pack.length*5+4):Math.max(30,t.sec*6)+3*(t.tier-1)
 }
 function loadIdle(v){
- S.idlemon=readBuddies(v.idlemon);
+ delete S.idlemon;
  loadBrews(v);
  const legacy=v.bankVersion!==1;
  S.energy=clamp(round(legacy?(v.energy||0)/(100+5*floor((Math.sqrt(1+8*(v.xp||0)/200)-1)/2))*day:v.energy),0,day);
@@ -23,12 +23,12 @@ function loadIdle(v){
  S.rng=Number.isInteger(v.rng)?v.rng>>>0:Math.floor(Math.random()*4294967296);
  S.rewardRng=Number.isInteger(v.rewardRng)?v.rewardRng>>>0:(S.rng^0xa31fe2d7)>>>0;
  S.wild=readWild(v.wild,S.rng);
+ S.sanctuary=readSanctuary(v.sanctuary,S.wild);
  loadTracking(v);loadPack(v);loadRelics(v);loadJournal(v);
  const b=v.battle,t=current();
  S.battle=null;
  if(!legacy&&v.curve===2&&raids[t.id]&&b&&b.id===t.id&&Number.isInteger(b.index)&&b.index>=0&&b.index<raids[t.id].pack.length&&Number.isInteger(b.stage)&&b.stage>=0&&b.stage<=3&&Number.isInteger(b.wait)&&b.wait>=0&&b.wait<=5000&&Number.isInteger(b.hp)&&b.hp>0&&b.hp<=foeHP(t,b.index)){
   S.battle={id:t.id,index:b.index,hp:b.hp,stage:b.stage,wait:b.wait};
-  if(Number.isInteger(b.burn)&&b.burn>0&&b.burn<=3)S.battle.burn=b.burn
  }
  if(legacy)S.progress=0;
  if(v.balanceVersion!==1&&t.previousSeconds&&t.previousSeconds!==t.sec){
@@ -105,7 +105,6 @@ function exchange(t,b,when,quiet){
   tally(t.id,'attempts');
   if(result==='Dodge')tally(t.id,'evaded');
   const hit=result?0:min(b.hp,1+floor(rollBattle()*playerHit(when))+relicStrike(t,b));
-  if(b.burn&&(S.look.classic||S.look.buddy!==0))delete b.burn;
   const {burn,delay,extra=0}=elementalStrike(t,b,hit,cue),dealt=hit+burn+extra;
   if(hit)tally(t.id,'hits');
   if(dealt){
@@ -128,12 +127,10 @@ function exchange(t,b,when,quiet){
  tally(t.id,'incoming');
  if(result==='Dodge')tally(t.id,'dodges');
  const f=foeStats[t.id],raw=1+floor(rollBattle()*f.maxHit);
- const guard=!S.look.classic&&S.look.buddy===1&&S.idlemon[1].ward&&!result;
- if(guard){S.idlemon[1].ward=false;tally(t.id,'absorbed');cue('element','Absorbed')}
- const damage=result||guard?0:raw+gapDamage(t.id);
+ const damage=result?0:raw+gapDamage(t.id);
  if(damage){tally(t.id,'wounds');tally(t.id,'lostHP',min(S.hp,damage))}
  S.hp=max(0,S.hp-damage);
- if(!guard)cue('wound',result||damage);
+ cue('wound',result||damage);
  if(!S.hp){tally(t.id,'deaths');fall(when);return}
  autoUse(when);
  b.stage=0;b.wait=1020-2*(f.level-1)-[510,305,690][S.look.primary]
@@ -150,7 +147,7 @@ function finishTask(t,time,quiet){
  if(t.tool){learn(t,t.xp,time);packItem('tool',t.id,1,'forge');record('Crafted '+t.skill+' · Bag',t.img,t.xp,time);return}
  if(['blade','board','pot'].includes(siteKey(t.id)))craftedLook(siteKey(t.id),time);
  if(t.side)packItem('goods',t.side);
- packItem('goods',t.out,t.yield||1);if(!raid){buddyGather(t,time);learn(t,t.xp,time)}
+ packItem('goods',t.out,t.yield||1);if(!raid){learn(t,t.xp,time)}
  if(raid){
   S.hp=min(maxHealth(),S.hp+4+passive('heal'));S.gold+=wavePay(t.id);S.wins++;rollLoot(t,time,quiet);
   record('Defeated '+raid.name+' · +'+wavePay(t.id)+' gold · +1 '+goods[t.out][0],t.img,0,time)

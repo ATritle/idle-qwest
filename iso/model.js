@@ -87,6 +87,7 @@ function stopFor(reason,clock){
 function sync(quiet=false){
  if(account)return;
  if(driving||catching)return;
+ const denChange=settleDen(Date.now());
  const trip=S.trip,done=trip?.deposited,state=S.mode,qty=S.bag[S.slot],earned=S.tracking.earned,n=advance(Date.now(),quiet);
  if(S.rebirth&&!S.passage&&!quiet&&state==='running')world.defeat();
  if(trip!==S.trip)world.reset();
@@ -94,7 +95,7 @@ function sync(quiet=false){
   if(S.queueEnded)moveQueue();
   else if(trip?.queue)driveQueue(S.stamp)
  }
- if(trip!==S.trip||done!==S.trip?.deposited||n||state!==S.mode||qty!==S.bag[S.slot]||earned!==S.tracking.earned){save();paint()}
+ if(denChange||trip!==S.trip||done!==S.trip?.deposited||n||state!==S.mode||qty!==S.bag[S.slot]||earned!==S.tracking.earned){save();paint()}
 }
 function select(id,site,confirmed=false){
  if(S.trip||S.passage||S.rebirth)return;

@@ -4,65 +4,19 @@
 
 A dark fantasy multiplayer idle RPG for the browser. [View the repository](https://github.com/ATritle/idle-qwest).
 
-## Beta 0.8.0 · Wild Idlemon
+## Beta 0.9.0 · Sanctuary
 
-Save a trainer and starter, then use **Wild Idlemon** below the buddy meter. Start Copper Ore for a Barbtail, Deadwood for a Fanghound or Cavefin for a Silt Crab. Your first victorious encounter catches a field partner automatically. Use **Bring** or **Bench** to change partners without losing XP or replacing your starter.
+Choose your trainer and coat color by clicking the portrait. Your trainer now starts alone. Try mining Copper Ore to catch a Barbtail, gathering Deadwood for a Fanghound or fishing Cavefin for a Silt Crab. Your first successful catch automatically becomes your buddy. Existing wild collections, equipped buddies and their XP carry over. The four former starters and their evolutions are retired. Their separate XP does not transfer.
 
-- Twelve species visit while gathering or crafting. Each species appears on its first matching work cycle and every third cycle after. The starter fights four rounds while work continues. A matching partner or an evolved starter can beat a fierce visitor. Escapes give 2 starter XP. Keep Watch and tool forging are excluded.
+**Sanctuary** opens below the energy meter. Bench a buddy to make it available for work. Assign up to three different captured Idlemon to unlocked tasks in their specialties. They work independently while you play or log off, with no trainer energy cost. Each earns one third of the base job XP rounded down, with a minimum of one XP. A shift can last up to 24 hours.
+
+Crafting reserves ingredients from Inventory at dispatch. Collect transfers completed goods into Inventory without interrupting an unfinished shift. Recall also returns unused materials. Workers can rejoin the party once recalled or fully collected. Each shift locks in the worker's speed when it starts. Work takes three times the base trainer duration at level one, decreasing by 0.1 times the base duration every ten levels.
+
+- Twelve species visit while gathering or crafting. Each species appears on its first matching work cycle and every third cycle after. The trainer can fight alone. A matching buddy or a high-level buddy helps defeat fierce visitors. Keep Watch and tool forging are excluded.
 - Hunt any of the 16 families directly. Regional variants count toward the same species. Vault Bat, Hooded Adder, Marsh Hydra and Carrion Crow are exclusive to hunts. Normal combat risk, XP, loot and respawn rules apply.
 - After the first catch, work victories have a 15% catch chance and targeted hunts have a 30% chance, guaranteed on win 10. Hunt exclusives have an 8% chance, guaranteed on win 25. Each victory rolls a separate 25% material drop into the bag. Double-ups never duplicate encounters.
-- The starter and active partner gain activity XP. Winning also gives 4 XP for a visitor, 6 for a fierce visitor or 8 for a hunt to the starter and the collected species. Each field partner trains to level 99. Charged hits gain 1–4 damage, capped at remaining HP. Specialty work builds credit toward an extra item at 6% per cycle (10% for hunt exclusives), increasing one point every ten levels.
-- Offline reports include encounters, catches and partner XP. The realm validates party choices against each trainer’s collection. Existing characters start with an empty field guide and retain their starter progress.
-
-Run `node tests/wild-rules.cjs` for deterministic replay and catch limits, `node tests/authority.cjs` for realm persistence, and `node tests/wild.cjs` and `node tests/realm.cjs` with Playwright and Chrome for in-world tests.
-
-## Beta 0.7.5 · Idlemon evolutions
-
-Idlemon evolve automatically at their own levels 25, 50 and 75. Open **Trainer & buddy → Preview evolutions** to see the line and moves for the selected buddy. Existing XP, gathering meters and charges carry over. The realm computes the form from saved XP, including after offline progress.
-
-| Family | Level 25 | Level 50 | Level 75 |
-| --- | --- | --- | --- |
-| Cindlet | Flarejaw · Cinder Fang | Magmatusk · Lava Fault | Caldrake · Dragonfire |
-| Rillbit | Brookip · Foam Burst | Tiderook · Tidal Wall | Veilfin · Crescent Tide |
-| Fernwhisk | Budbun · Seed Volley | Thornlynx · Thorn Lance | Briarmane · Bloom Roar |
-| Sparkimp | Zipglide · Arc Disc | Voltrush · Twin Bolt | Tempestrel · Skyfall |
-
-Charged moves add 1, 2 or 3 damage at each successive stage. Families retain their burn, shield, heal or counter delay. Test the shared rules with `node tests/elemental.cjs` and `node tests/authority.cjs`. After building, run `node tests/evolution.cjs` in Chrome to check the team screen, movement, two idle routines per form and elemental attacks.
-
-## Beta 0.7.4 · Idlemon at play
-
-During noncombat activities, each buddy explores clear ground near its trainer. Cindlet puffs sparks and warms its claws. Rillbit blows bubbles and catches fireflies. Fernwhisk stretches and washes its face. Sparkimp shakes off static and pounces on a spark. Reduced motion keeps buddies nearby with softer gestures and no extra particles. These animations have no effect on rewards or timers. Run `node tests/buddy-idle.cjs` after building to check all eight behaviors in Chrome.
-
-## Beta 0.7.3 · Idlemon movement
-
-Cindlet runs on its hind legs and balances with its flaming tail. Fernwhisk shifts from a four-beat walk to a diagonal trot as it picks up speed. Sparkimp crouches and darts in short bursts, leaving a few sparks behind. Reduced motion slows the bursts and removes the trail. Run `node tests/gaits.cjs` after building to check footwork, dash timing and stops in Chrome.
-
-## Beta 0.7.2 · Rillbit’s frog hop
-
-Rillbit crouches, springs forward on both hind legs and lands on its webbed feet. It chooses a clear landing before each leap and pauses between hops. Reduced motion lowers the arc. Run `node tests/rillbit.cjs` after building to check movement and ground contact in Chrome.
-
-## Beta 0.7.1 · Elemental moves and Idlemon progression
-
-Select **Choose your team** on the player card or click your portrait. Pair Rook, Mira, Briar or Pax with any starter and choose a coat color. Use **Classic character** in the same panel to return to the old wardrobe and weapon animations. The two appearances share your name, combat training, gear, inventory and progress.
-
-| Starter | Automatic move | Bonus resource |
-| --- | --- | --- |
-| Cindlet | Coal Bite burns the foe for three more turns. | Smelted bars |
-| Rillbit | Bubble Ward absorbs the next hit. Misses and dodges leave the shield intact. | Fish and other catches |
-| Fernwhisk | Briar Bind restores up to 2 HP, increasing as Fernwhisk levels up. | Herbs |
-| Sparkimp | Static Pounce delays a counter and gives the team another attack. | Mining drops |
-
-The active Idlemon earns a separate copy of the XP from combat damage and completed skill work. Its level thresholds are one fifth of the trainer thresholds, up to level 99. Every starter retains its own XP, recharge progress and resource meters. Classic characters keep their saved team progress while adventuring without a buddy.
-
-Moves start ready and recharge every five successful hits, dropping to four at level 50. Fire damage and healing gain one point at levels 25, 50 and 75. Offensive moves stay ready if a normal hit already defeated the target.
-
-Each matching cycle adds 10 percentage points to a meter for that resource, increasing by one point every ten buddy levels. At 100% the bag receives one extra item and the remainder carries over. Bonus items cost no extra supplies, give no extra XP and never count as a second queue cycle. The HUD shows the current meter. Offline reports include bonus items, Idlemon XP and level ups.
-
-Equipment and training still determine the normal combat roll. Nearby players see your team. Their animations are estimated locally from the activity reported by the realm. Run `node tests/elemental.cjs` and `node tests/authority.cjs` to exercise progression, effects, inventory and save migration.
-
-The models are built in code in `iso/trainers.js` and `iso/companions.js`. The picker in `iso/starter.js` renders those same rigs. Run `node build-iso.cjs`, then `node tests/idlemon.cjs` and `node tests/realm.cjs` with Playwright and Chrome to check team selection, combat and multiplayer.
-
-The last build before this experiment is tagged **pre-idlemon-v0.6.8** at `6d4c8a0`. To run the previous source separately, use `git worktree add --detach ../IdleQwest-classic pre-idlemon-v0.6.8`. Open its `outputs/IdleQwest3D.html` for standalone play. Back up the active realm before switching server versions.
+- Equipped buddies earn activity XP, grow to level 99, add 1–4 damage on charged attacks and earn extra items in their specialty. Use **Wild Idlemon** to browse your collection, bring or bench a buddy, or select a hunt.
+- Run **node tests/wild-rules.cjs** and **node tests/authority.cjs** for progression and persistence. After building, use **node tests/wild.cjs**, **node tests/idlemon.cjs** and **node tests/realm.cjs** with Playwright and Chrome to check the game, sanctuary and multiplayer.
 
 ## Beta 0.6.8 · Crafting sounds
 

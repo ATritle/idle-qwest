@@ -120,6 +120,10 @@ function advancePerson(p,to){
 }
 function wake(p,now){
  focusPlayer(p,now);
+ if(!p.away&&S.sanctuary.length&&now-p.seen>=30000){
+  p.before=Object.keys(S.journal.awards);tripReport=p.away=startReport(now-p.seen)
+ }
+ settleDen(now);
  if(p.away){
   if(now-p.seen>=30000){
    p.away.at=now;p.away.away=now-p.seen;
@@ -138,7 +142,7 @@ function view(p){
 function publicPlayer(p,now){
  focusPlayer(p,now);
  const {x,z}=S.pos||roomsByZone.get(S.zone)[0];
- return {id:p.id,user:p.name,x,z,face:.785,zone:S.zone,level:lv(),look:{...appearance(),partner:activeWild()},form:buddyStage(S.look.buddy),moving:!!S.travelEnd,
+ return {id:p.id,user:p.name,x,z,face:.785,zone:S.zone,level:lv(),look:{...appearance(),partner:activeWild()},moving:!!S.travelEnd,
   site:!S.travelEnd&&!S.trip?S.station?.index:null,job:S.mode==='running'?S.task:'',waiting:S.waiting?.position||0,
   tool:selectedTool(toolCode(current()))?.id,seconds:(duration(current())-S.progress)/1000}
 }
@@ -214,7 +218,8 @@ function command(p,c,now){
   requireAction(S.rebirth);S.rebirth=false;S.hp=maxHealth();S.reason='';record('Rose from the grave at Stillbell','Sparkles');return
  }
  requireAction(!S.rebirth||op==='read','Respawn first.');
- if(op==='partner')requireAction(chooseWild(k),'Catch that Idlemon first.');
+ if(['den-send','den-recall','den-collect'].includes(op))requireAction(sanctuaryAction(op,k,now),'Check your worker, unlocked jobs and inventory.');
+ else if(op==='partner')requireAction(chooseWild(k),'Catch that Idlemon first.');
  else if(op==='plan')setPlan(c.rows);
  else if(op==='routes'){
   requireAction(Array.isArray(c.routes)&&c.routes.length<=12);
@@ -277,8 +282,9 @@ function inspection(p,detail=false){
 }
 function migrateTeam(game){
  game.look={...initialLook,...game.look};
- game.idlemon=readBuddies(game.idlemon);
- game.wild=readWild(game.wild,game.rng)
+ delete game.look.buddy;delete game.idlemon;
+ game.wild=readWild(game.wild,game.rng);
+ game.sanctuary=readSanctuary(game.sanctuary,game.wild)
 }
 return {inspection,migrateTeam,tripLength,spawn,advancePerson,command,promote,wake,sessionState,stationFor,stationList,
  restoreSerial:n=>serial=max(serial,n),getSerial:()=>serial};

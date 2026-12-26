@@ -206,9 +206,7 @@ const enemyMeters=(()=>{
  return {mat,update,geo}
 })();
 function inkPass(){
- let hd=hero?.buddy?.d;
- if(!hd)for(const a of visitors.values())if(a.buddy?.d){hd=true;break}
- let h=min(target.height,Math.round(zoom*(hd?116:42))),w=Math.round(target.width*h/target.height);
+ let h=min(target.height,Math.round(zoom*(hero?.buddy?65:42))),w=Math.round(target.width*h/target.height);
  figureBuffer.setSize(w,h);grid.value.set(w,h);
  spritePass.value=1;cam.layers.set(1);
  xray.before();

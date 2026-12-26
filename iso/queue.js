@@ -138,7 +138,7 @@ function catchUp(){
  const end=Date.now(),gap=end-S.stamp;
  let n=0,changed=false;
  offlineMsg=null;
- tripReport=gap>=30000&&!S.rebirth&&(S.trip||S.mode==='running'||S.queueOn||S.destination||S.passage)?startReport(gap):null;
+ tripReport=gap>=30000&&(S.sanctuary.length||!S.rebirth&&(S.trip||S.mode==='running'||S.queueOn||S.destination||S.passage))?startReport(gap):null;
  catching=true;
  try{
   // Each of 100 steps may need a separate trip for inputs and another for outputs.
@@ -159,6 +159,7 @@ function catchUp(){
   }
   if(!S.passage&&!S.destination&&(S.rebirth||n||changed||raids[S.task]&&gap>0&&S.mode==='running'||S.mode==='idle'&&S.reason))world.reset();
   updateVitals();
+  settleDen(end);
   if(tripReport)endReport(tripReport,checkJournal())
  }finally{tripReport=null;catching=false}
  save()

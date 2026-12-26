@@ -65,7 +65,7 @@ function readWild(data,seed){
  const book={};
  for(const k of wildKeys){
   const v=data?.book?.[k],wins=count(v?.wins),caught=wins>0&&v.caught===true;
-  book[k]={caught,wins,escaped:count(v?.escaped),xp:caught?min(buddyBase(99),count(v.xp)):0,drops:min(wins,count(v?.drops)),
+  book[k]={caught,wins,charge:min(4,count(v?.charge)),escaped:count(v?.escaped),xp:caught?min(buddyBase(99),count(v.xp)):0,drops:min(wins,count(v?.drops)),
    work:count(v?.work)%3,assist:count(v?.assist)%100}
  }
  return {book,active:wildKeys.includes(data?.active)&&book[data.active].caught?data.active:'',
@@ -81,7 +81,7 @@ const activeWild=()=>S.look.classic?'':S.wild.active;
 const wildPower=k=>1+floor(wildRank(k)/25);
 const wildRate=k=>(wildDex[k][1]?6:10)+floor(wildRank(k)/10);
 function chooseWild(k){
- if(k!==''&&(!wildKeys.includes(k)||!S.wild.book[k].caught||S.look.classic))return false;
+ if(k!==''&&(!wildKeys.includes(k)||!S.wild.book[k].caught||S.look.classic||onDuty(k)))return false;
  S.wild.active=k;return true
 }
 function wildSpecies(t){
@@ -116,14 +116,14 @@ function fieldDuel(t){
  if(raids[t.id])return;
  const k=wildSpecies(t);
  if(!k||S.wild.book[k].work)return;
- const row=S.wild.book[k],ally=activeWild(),i=S.look.buddy;
+ const row=S.wild.book[k],ally=activeWild();
  const phase=(row.wins+row.escaped+wildKeys.indexOf(k))%5;
  const fierce=phase===4&&wildCount()>0;
  const hp=fierce?19:14+min(phase,2);
- const aid=ally?wildPower(ally)+(fields[t.id]===wildDex[ally][2]?2:0):0;
- const power=buddyPower(buddyLevel(i));
- // A starter strikes three times and releases its charged move. Its partner
- // joins the second hit. The opening visitor always yields on the last hit.
+ // The trainer can catch a first companion alone. A specialist can
+ // subdue a fierce visitor even at level one.
+ const aid=ally&&fields[t.id]===wildDex[ally][2]?3:0;
+ const power=ally?wildPower(ally):1;
  const hits=[2+power,3+aid,3,5+2*power];
  const left=[hp];
  for(const hit of hits)left.push(max(0,left.at(-1)-hit));
@@ -136,8 +136,10 @@ function resolveWild(t,time,quiet,duel){
   wildWork(t,time);
   row.work=(row.work+1)%3;if(row.work!==1)return;
   if(duel.left[4]){
-   row.escaped++;trainBuddy(2,time);
-   record(wildName(k)+' escaped · +2 buddy XP',jobs[wildDex[k][0]].img,0,time);
+   row.escaped++;
+   const ally=activeWild();
+   if(ally)earnWild(ally,2,time);
+   record(wildName(k)+' escaped'+(ally?' · +2 buddy XP':''),jobs[wildDex[k][0]].img,0,time);
    return
   }
  }
@@ -154,7 +156,81 @@ function resolveWild(t,time,quiet,duel){
  // Small encounter XP is for companions only. Trainer XP still comes from
  // damage and the activity itself, and both are counted just once.
  const xp=hunt?8:duel.fierce?6:4;
- trainBuddy(xp,time);if(row.caught)earnWild(k,xp,time);
- record((caught?'Caught ':hunt?'Tracked ':'Outplayed ')+label+' · +'+xp+' buddy XP'+(drop?' · +1 '+goods[loot][0]:''),jobs[wildDex[k][0]].img,0,time)
+ const recipient=activeWild()||(row.caught&&!onDuty(k)?k:'');
+ if(recipient)earnWild(recipient,xp,time);
+ record((caught?'Caught ':hunt?'Tracked ':'Outplayed ')+label+(recipient?' · +'+xp+' '+wildName(recipient)+' XP':'')+(drop?' · +1 '+goods[loot][0]:''),jobs[wildDex[k][0]].img,0,time)
+}
+
+
+// Workers run on their own clock. A shift locks the recipe, stock and
+// duration at dispatch. There is no per-second or browser-driven payout.
+const denLimit=3,denFallback={bat:'mine',cobra:'pot',hydra:'fish',raven:'bonework'};
+const denDefault=k=>wildDex[k][1]||denFallback[k];
+const onDuty=k=>S.sanctuary.some(w=>w.k===k);
+function denEligible(k,id){
+ if(!wildKeys.includes(k)||!Object.hasOwn(jobs,id))return false;
+ const t=jobs[id];
+ return fields[id]===wildDex[k][2]&&!raids[id]&&!t.tool&&!!t.out&&!!goods[t.out]&&t.xp>0&&t.sec>0&&
+  ['wood','sap','mine','crystal','quarry','herb','lily','mushroom','fish','board','bar','food','pot','weave','bonework','brew','incense'].includes(siteKey(id))
+}
+function readSanctuary(data,wild){
+ const shifts=[];
+ if(Array.isArray(data))for(const w of data.slice(0,denLimit)){
+  if(!w||!denEligible(w.k,w.id)||!wild.book[w.k].caught||wild.active===w.k||shifts.some(b=>b.k===w.k))continue;
+  const {k,id,start,ms,total,done,paid}=w;
+  if([start,ms,total,done,paid].every(Number.isSafeInteger)&&start>=0&&ms>=jobs[id].sec*2000&&total>0&&total<=floor(day/ms)&&paid>=0&&paid<=done&&done<=total)
+   shifts.push({k,id,start,ms,total,done,paid})
+ }
+ return shifts
+}
+const denTime=(k,t)=>round(t.sec*1000*(3-floor(wildRank(k)/10)*.1));
+const denCap=(k,t)=>floor(day/denTime(k,t));
+function denStock(k,t){
+ let qty=denCap(k,t);
+ for(const [id,n] of Object.entries(t.needs))qty=min(qty,floor((S.bag[id]||0)/n));
+ return qty
+}
+const denXP=t=>max(1,floor(t.xp/3));
+const denUnits=w=>(w.done-w.paid)*((jobs[w.id].yield||1)+(jobs[w.id].side?1:0));
+const denReady=()=>S.sanctuary.reduce((n,w)=>n+denUnits(w),0);
+function settleDen(time){
+ let cycles=0;
+ for(const w of S.sanctuary){
+  const done=min(w.total,floor((time-w.start)/w.ms));
+  const count=done-w.done;if(count<=0)continue;
+  const t=jobs[w.id];w.done=done;cycles+=count;
+  earnWild(w.k,count*denXP(t),time);
+  if(done===w.total)record(wildName(w.k)+' · Sanctuary shift complete',t.img,0,time)
+ }
+ return cycles
+}
+function sanctuaryAction(op,key,time){
+ settleDen(time);
+ if(op==='den-send'){
+  const [k,id,batch,...rest]=key.split('|');
+  if(rest.length||!['1','10','max'].includes(batch)||!denEligible(k,id)||S.sanctuary.length>=denLimit||k===S.wild.active||!S.wild.book[k].caught||onDuty(k))return false;
+  const t=jobs[id],available=denStock(k,t),total=batch==='max'?available:+batch;
+  if(total<1||total>available||fieldLocked(t))return false;
+  for(const [id,n] of Object.entries(t.needs))S.bag[id]-=total*n;
+  S.sanctuary.push({k,id,start:time,ms:denTime(k,t),total,done:0,paid:0});
+  record(wildName(k)+' · Sanctuary · '+t.skill+' ×'+total,t.img,0,time);
+  return true
+ }
+ const cancel=op==='den-recall';
+ if(!cancel&&op!=='den-collect')return false;
+ const w=S.sanctuary.find(w=>w.k===key);
+ if(!w||(!cancel&&w.paid===w.done))return false;
+ const t=jobs[w.id],n=w.done-w.paid;
+ function deposit(id,qty){
+  if(qty){logFind('goods',id,qty);S.bag[id]=(S.bag[id]||0)+qty}
+ }
+ deposit(t.out,n*(t.yield||1));if(t.side)deposit(t.side,n);
+ w.paid=w.done;
+ if(cancel||w.done===w.total){
+  for(const [id,qty] of Object.entries(t.needs))S.bag[id]=(S.bag[id]||0)+(w.total-w.done)*qty;
+  S.sanctuary.splice(S.sanctuary.indexOf(w),1)
+ }
+ record(wildName(key)+(cancel?' recalled':' · Collected')+(n?' · +'+n*(t.yield||1)+' '+goods[t.out][0]:''),t.img,0,time);
+ return true
 }
 

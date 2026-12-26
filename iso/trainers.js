@@ -195,16 +195,14 @@ function trainerArms(a,i,shoulder,ph,m,reach){
 // Cache a single portrait of each outfit, rendered from the live models.
 // The picker must not create simulation actors or disturb the world camera.
 const teamPortraits=new Map();
-function teamSprite(kind,n,coat=0,previewStage){
- const person=kind==='trainer',d=person?0:previewStage??buddyStage(n),key=kind+n+'-'+(person?coat:d);
+function teamSprite(kind,n,coat=0){
+ const key=n+'-'+coat;
  if(teamPortraits.has(key))return teamPortraits.get(key);
- const stage=new T.Scene(),w=person?68:296,h=person?106:264;
- const mid=person?1.19:[.64,.81,1.02,1.23][d];
- const lens=person?84:[284,233,193,145][d];
+ const stage=new T.Scene(),w=68,h=106,mid=1.19,lens=84;
  const camera=new T.OrthographicCamera(-w/lens,w/lens,h/lens,-h/lens,.01,40);
  camera.position.set(0,mid+2.65,14);camera.lookAt(0,mid,0);camera.layers.set(1);
  let a;
- if(person){
+ {
   const look=appearance({...initialLook,trainer:n,coat},{});
   a=actor('hero',0,0,0,true);stage.add(a.g);
   Object.assign(a,{remote:true,look,face:.30,bend:0,recoil:0,guardLift:0,duration:1,combo:0,faces:new Map(),prints:new Map(),ink:drawFig(0),job:''});
@@ -212,12 +210,6 @@ function teamSprite(kind,n,coat=0,previewStage){
   a.ink.uniforms.palette.value=a.palette;
   rig(a);a.cape.geometry=a.cape.geometry.clone();a.cape.geometry.userData={shared:false};
   dressFigure(a,look,a.palette);animate(a,0);a.g.position.y=0
- }else if(d){
-  const p=makeEvolution(stage,n,d);
-  p.mount.rotation.y=[.52,.38,.57,.32][n];
- }else{
-  const p=buddyModel(stage,n);p.phase=0;p.mount.rotation.y=-.53;buddyPose(p,1,0,0);
-  p.tail.rotation.y=-.77
  }
  const target=renderer.getRenderTarget(),c=renderer.getClearColor(new T.Color()),alpha=renderer.getClearAlpha(),prev=grid.value.clone(),mode=spritePass.value;
  const rt=new T.WebGLRenderTarget(w,h),buf=new Uint8Array(w*h*4);

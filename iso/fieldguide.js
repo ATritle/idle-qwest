@@ -27,10 +27,10 @@ function wildBadge(){
 }
 function wildPanel(){
  const ally=activeWild(),n=wildCount(),ready=S.look.chosen&&!S.look.classic;
- const intro=!ready?'Save a trainer and starter to begin catching wild Idlemon.':!n?
+ const intro=!ready?'Save your trainer to begin catching wild Idlemon.':!n?
  'Your first catch joins your team automatically. Start a task below or hunt its wild Idlemon.':
- 'Bring one field partner alongside your starter. Both gain XP as you work. A partner adds damage on charged attacks and extra supplies in its specialty.';
- const head='<div class="wildIntro"><span class="wildTotal">'+n+' / '+wildKeys.length+'</span><div><b>'+(ally?'Field partner · '+wildName(ally):'Field guide')+'</b><p>'+intro+'</p></div>'+(!ready?action('Trainer','rename'):'')+'</div>';
+ 'Bring one buddy to earn XP, add charged damage and find extra supplies. Other Idlemon can work in the Sanctuary.';
+ const head='<div class="wildIntro"><span class="wildTotal">'+n+' / '+wildKeys.length+'</span><div><b>'+(ally?'Buddy · '+wildName(ally):'Field guide')+'</b><p>'+intro+'</p></div>'+(!ready?action('Trainer','rename'):'')+'</div>';
  const tabs='<div class="switch wildTabs">'+[['all','All'],['caught','Caught · '+n],['missing','Uncaught · '+(wildKeys.length-n)]].map(([k,title])=>'<button data-op="wild-filter" data-key="'+k+'" aria-pressed="'+(wildFilter===k)+'">'+title+'</button>').join('')+'</div>';
  const rows=wildKeys.filter(k=>wildFilter==='all'||S.wild.book[k].caught===(wildFilter==='caught'));
  const cards=rows.map(k=>{
@@ -50,8 +50,8 @@ function wildPanel(){
    '<div class="wildHead"><div class="wildFace">'+art(jobs[hunt].img)+'</div><div><small>'+status+'</small><h3>'+wildName(k)+(owned?' · Lv '+l:'')+'</h3>'+sub+'</div></div>'+
    '<div class="track"><i style="width:'+progress+'%"></i></div><div class="wildLine">'+info+'<span>'+fmt(v.wins)+(v.wins===1?' win':' wins')+'</span></div>'+
    '<div class="wildLine">25% · '+goods[drop][0]+'<span>'+fmt(v.drops)+' found</span></div>'+
-   '<footer>'+(owned?action(on?'Bench':'Bring','partner',on?'':k,!ready||S.rebirth):'')+(job?start(job,jobs[job].skill):'')+start(hunt,'Hunt · Lv '+foeStats[hunt].level)+'</footer></article>'
+   '<footer>'+(owned?onDuty(k)?action('On duty','den-open'):action(on?'Bench':'Bring','partner',on?'':k,!ready||S.rebirth):'')+(job?start(job,jobs[job].skill):'')+start(hunt,'Hunt · Lv '+foeStats[hunt].level)+'</footer></article>'
  }).join('');
- return head+'<p class="wildNote">Your buddy fights on the first matching task cycle and every third cycle after. A partner with the right specialty helps stop fierce visitors escaping. Hunts risk HP. Each win gives a catch attempt. Catches, XP and loot continue offline.</p>'+tabs+
+ return head+'<p class="wildNote">Wild visitors appear on the first matching cycle and every third cycle after. A buddy with the right specialty can stop fierce visitors escaping. Hunts risk HP. Each win gives a catch attempt. Catches, XP and loot continue offline.</p>'+tabs+
  '<div class="wildGrid">'+(cards||'<p>'+(n?'Every species collected!':'Your first catch will appear here.')+'</p>')+'</div>'
 }

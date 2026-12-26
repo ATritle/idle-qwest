@@ -101,7 +101,6 @@ function loadProgress(v){
 }
 function learn(t,points,time){
  const before=trained(),level=lv();
- trainBuddy(points,time);
  if(activeWild())earnWild(activeWild(),points,time);
  // Count each award once, before applying independent level caps. Combat
  // disciplines train in parallel and never multiply the adventurer award.
@@ -144,96 +143,16 @@ function combatOdds(id,time){
 }
 
 
-// Team progress belongs to the save, never to a wardrobe payload. Each
-// starter keeps its own charges, XP and per-resource progress while benched.
-// The saved identity is always the starter index. Forms are derived from XP
-// on both the server and the client, including offline progress and old saves.
-const buddyForms=[
- ['Cindlet','Flarejaw','Magmatusk','Caldrake'],
- ['Rillbit','Brookip','Tiderook','Veilfin'],
- ['Fernwhisk','Budbun','Thornlynx','Briarmane'],
- ['Sparkimp','Zipglide','Voltrush','Tempestrel']
-];
-const evolutionMoves=[
- ['Coal Bite','Cinder Fang','Lava Fault','Dragonfire'],
- ['Bubble Ward','Foam Burst','Tidal Wall','Crescent Tide'],
- ['Briar Bind','Seed Volley','Thorn Lance','Bloom Roar'],
- ['Static Pounce','Arc Disc','Twin Bolt','Skyfall']
-];
-const buddyStage=i=>buddyPower(buddyLevel(i))-1;
-const buddyName=i=>buddyForms[i][buddyStage(i)];
-const buddyMove=i=>evolutionMoves[i][buddyStage(i)];
-const buddyTrades=['Smelting','Fishing','Herbalism','Mining'];
+// Only the equipped, collected Idlemon assists in combat.
 const buddyBase=l=>base(l)/5;
-const buddyLevel=i=>rank(S.idlemon[i].xp*5);
-const buddyPower=l=>1+floor(l/25);
-const buddyInterval=l=>l>=50?4:5;
-const buddyRate=l=>10+floor(l/10);
-function buddyMeter(i){
- const l=buddyLevel(i),x=S.idlemon[i].xp-buddyBase(l),d=buddyBase(l+1)-buddyBase(l);
- return {level:l,width:d?100*x/d:100,text:d?fmt(x)+' / '+fmt(d)+' XP':'Max level'}
-}
-function buddyWork(t,i=S.look.buddy){
- if(t.tool||!t.xp||!t.out||raids[t.id])return false;
- const k=siteKey(t.id);
- return i===0?k==='bar':i===1?k==='fish':i===2?fields[t.id]==='Herbalism'&&t.id!=='plumes':fields[t.id]==='Mining'
-}
-function readBuddies(data){
- return buddyNames.map((name,i)=>{
-  const v=data?.[i],meter={};
-  const bounded=(n,cap)=>Number.isSafeInteger(n)?clamp(n,0,cap):0;
-  for(const [id,n] of Object.entries(v?.meter||{})){
-   if(Object.hasOwn(jobs,id)&&buddyWork(jobs[id],i))meter[id]=bounded(n,99)
-  }
-  return {xp:bounded(v?.xp,buddyBase(99)),charge:bounded(v?.charge,4),ward:i===1&&v?.ward===true,meter}
- })
-}
-function trainBuddy(points,time){
- if(S.look.classic||!points)return;
- const i=S.look.buddy,p=S.idlemon[i],before=buddyLevel(i);
- p.xp=min(buddyBase(99),p.xp+points);
- if(buddyPower(before)<buddyPower(buddyLevel(i)))record(buddyForms[i][buddyPower(before)-1]+' evolved into '+buddyName(i),'Sparkles',0,time);
- if(buddyLevel(i)>before)record(buddyName(i)+' reached level '+buddyLevel(i),'Sparkles',0,time)
-}
-function buddyGather(t,time){
- if(S.look.classic||!buddyWork(t))return;
- const i=S.look.buddy,p=S.idlemon[i];
- // Deterministic, so bonuses don't shift loot rolls. Never turn a copper
- // cycle into a rare ore, consume a second recipe or advance a queue twice.
- const n=(p.meter[t.id]||0)+buddyRate(buddyLevel(i));
- p.meter[t.id]=n%100;
- if(n<100)return;
- packItem('goods',t.out,1,buddyName(i));tally(t.id,'buddyItems');
- record(buddyName(i)+' · +1 '+goods[t.out][0],goods[t.out][1],0,time)
-}
 function elementalStrike(t,b,hit,cue){
- if(S.look.classic)return {burn:0,delay:false};
- const i=S.look.buddy,p=S.idlemon[i],level=buddyLevel(i);
- let burn=0,delay=false;
- if(i===0&&b.burn){
-  burn=min(b.hp-hit,buddyPower(level));
-  if(!--b.burn)delete b.burn;
-  if(burn){tally(t.id,'burn',burn);cue('element','Burn −'+burn)}
- }
- if(!hit)return {burn,delay};
- if(p.charge){p.charge--;return {burn,delay}}
- if(i===1&&p.ward)return {burn,delay};
- // Don't spend an offensive move on an enemy already defeated.
- if((i===0||i===3)&&b.hp<=hit+burn)return {burn,delay};
- p.charge=buddyInterval(level)-1;
- // Only a charged, landed move gets the evolution bonus. Overkill
- // must never count toward damage statistics or either XP pool.
- const support=activeWild();
- const extra=min(buddyPower(level)-1+(support?wildPower(support):0),b.hp-hit-burn);
- let label=buddyMove(i);
- if(i===0)b.burn=3;
- if(i===1)p.ward=true;
- if(i===2){
-  const heal=min(maxHealth()-S.hp,buddyPower(level)+1);
-  S.hp+=heal;
-  if(heal){label+=' +'+heal+' HP';tally(t.id,'restored',heal)}
- }
- if(i===3)delay=true;
- tally(t.id,'specials');cue('element',label);
- return {burn,delay,extra}
+ const k=activeWild();
+ const result={burn:0,delay:false};
+ if(!k||!hit||hit>=b.hp)return result;
+ const v=S.wild.book[k];
+ if(v.charge){v.charge--;return result}
+ v.charge=wildRank(k)>=50?3:4;
+ const extra=min(wildPower(k),b.hp-hit);
+ tally(t.id,'specials');cue('element',wildName(k)+' · +'+extra);
+ return {...result,extra}
 }

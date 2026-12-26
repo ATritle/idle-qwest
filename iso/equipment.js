@@ -9,10 +9,10 @@ const wardrobes={
 };
 // All team choices are appearance data. The realm validates these indices
 // through the same whitelist as equipment when joining or saving a look.
-const trainerNames=['Rook','Mira','Briar','Pax'],buddyNames=['Cindlet','Rillbit','Fernwhisk','Sparkimp'];
+const trainerNames=['Rook','Mira','Briar','Pax'];
 const coatColors=['ce3733','3679da','74a63b','f9b626','20b9ac','a367d5','ec6590'];
-Object.assign(wardrobes,{trainer:trainerNames,buddy:buddyNames,coat:coatColors,chosen:['Start','Saved'],classic:['Trainer','Classic']});
-const initialLook={trainer:0,buddy:0,coat:0,chosen:0,classic:0,primary:0,face:0,body:0,skin:0,hair:0,head:0,style:4,beard:4,weapon:0,armour:2,torso:0,pants:0,boots:0,gloves:1};
+Object.assign(wardrobes,{trainer:trainerNames,coat:coatColors,chosen:['Start','Saved'],classic:['Trainer','Classic']});
+const initialLook={trainer:0,coat:0,chosen:0,classic:0,primary:0,face:0,body:0,skin:0,hair:0,head:0,style:4,beard:4,weapon:0,armour:2,torso:0,pants:0,boots:0,gloves:1};
 const tiers=['Worn','Tempered','Runic','Mythic'],slotNames=['Weapon','Head','Armour','Torso','Pants','Boots','Gloves'];
 const pieces=['Staff','Helm','Cuirass','Tunic','Leggings','Boots','Gauntlets'],emblems=['Zap','Star','Shield','UserRound','ArrowUpRight','Wind','Flame'];
 function restoreGear(v){

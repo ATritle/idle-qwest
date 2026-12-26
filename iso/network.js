@@ -111,8 +111,8 @@ function applyRealm(data,command=false){
   if(caught)announceCatch(caught);
   if(data.message)toast(data.message);
   else if(ready.length&&!newReport)toast('Achievement · '+quests[ready[0]].title);
-  lastStored=saved;realmStatus='Server synced';statusAt=performance.now();
-  if(command||changed||delta||newReport||prev.hp!==S.hp||prev.waiting?.position!==S.waiting?.position||prev.trip?.deposited!==S.trip?.deposited||prev.idlemon[S.look.buddy].xp!==S.idlemon[S.look.buddy].xp||prev.xp!==S.xp||prev.slot!==S.slot||prev.bag[prev.slot]!==S.bag[S.slot])paint();
+  lastStored=saved;realmStatus='Server synced';statusAt=performance.now();denServerNow=data.now||Date.now();
+  if(command||changed||prev.sanctuary.some((w,i)=>w.done!==S.sanctuary[i]?.done)||delta||newReport||prev.hp!==S.hp||prev.waiting?.position!==S.waiting?.position||prev.trip?.deposited!==S.trip?.deposited||prev.wild.active!==S.wild.active||prev.xp!==S.xp||prev.slot!==S.slot||prev.bag[prev.slot]!==S.bag[S.slot])paint();
   else{updateTime();renderLine()}
   if(newReport&&!mod.open&&!S.rebirth){offlineMsg=report;openPage('offline');order('read')}
   realmBadge()

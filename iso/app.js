@@ -48,7 +48,7 @@ function jobList(){
  if(focused)document.querySelector('[data-task="'+focused+'"]')?.focus({preventScroll:true})
 }
 function updateTime(){
- brewClock();bondHud();wildBadge();
+ brewClock();wildBadge();sanctuaryHud();
  const t=current(),d=duration(t),shown=account&&S.mode==='running'&&!raids[t.id]&&statusAt?min(d,S.progress+min(1400,performance.now()-statusAt)):S.progress;
  energyUI();
  const camp=t.id==='rest';
@@ -89,7 +89,7 @@ function paint(){
  }
  $('pause').innerHTML=icon(active?'Pause':'Play')+(active?'Pause':S.mode==='paused'?'Resume':'Start');$('pause').title=active?'Pause':'Continue task';
  updateJournalBadge();updatePack();paintQueue();lessonHud();if(account)renderLine();$('stop').disabled=S.mode==='idle';updateTime();jobList();if(feed==='log')drawLog();communityUI();
- if($('modal').open&&!['planQty','stopGoal','routeName','jobSearch','forgeTier','dropLevel','relicPick','relicKind','jFilter','jSearch','jReport'].includes(document.activeElement?.id)&&['bag','pack','skills','market','map','kit','queue','recipes','supplies','journal','wild'].includes(page))drawPanel()
+ if($('modal').open&&!['planQty','stopGoal','routeName','jobSearch','forgeTier','dropLevel','relicPick','relicKind','jFilter','jSearch','jReport'].includes(document.activeElement?.id)&&['bag','pack','skills','market','map','kit','queue','recipes','supplies','journal','wild','den'].includes(page))drawPanel()
 }
 function drawLog(){
  $('stream').innerHTML='<div class="rows">'+S.log.map(ev=>'<div class="event"><time>'+new Date(ev.stamp).toTimeString().slice(0,8)+'</time>'+(typeof ev.img==='number'?art(ev.img):icon(ev.img))+'<span>'+esc(ev.text).replace(/^(Gathered|Crafted) (.+)$/,'$1 <b>$2</b>')+'</span>'+(ev.xp?'<span class="xp">+'+ev.xp+' XP</span>':'')+'</div>').join('')+'</div>'
@@ -121,11 +121,12 @@ function openPage(id){
  sync();if(id==='queue')routeLibrary=false;if(id==='play'){mod.close();return}
  mod.classList.toggle('ledger',id==='journal'||id==='offline');
  if(id==='wild')wildFilter='all';
- mod.classList.toggle('wildBook',id==='wild');
+ mod.classList.toggle('wildBook',id==='wild'||id==='den');
+ if(id==='den')denPicker='';
  if(id==='journal'){bookTab=S.journal.unread?'reports':unclaimed().length?'achievements':'collection';resetBookView()}
  if(id==='offline'||id==='journal'&&bookTab==='reports'){if(account&&id==='journal'&&S.journal.unread)order('read');S.journal.unread=false;reportIndex=0;updateJournalBadge()}
  mod.classList.toggle('armory',id==='kit');mod.classList.toggle('planner',id==='lesson'||id==='risk'||id==='queue'||id==='skills'||id==='recipes'||id==='supplies');if(id==='kit'){equipmentTab=S.finds.length?'bag':'worn';dropLevel=foeStats[S.task]?.level||trained();forgeTier=patterns.findLastIndex((r,i)=>rank(S.fields.Smithing)>=forgeLevel(i))}if(id==='rename'){draft={...S.look};over={...S.overlay}}mod.classList.toggle('creator',id==='rename');page=id;if(id==='map'){region=world.region();mapRanks={}}mod.classList.toggle('chart',id==='map');nav();
- const [im,text]=titles[id]||({lesson:['Compass','First expedition'],risk:['Shield','Hunt preview'],pack:['Backpack','Bag'],recipes:['Hammer','Crafting'],supplies:['ListChecks','Supply plan'],map:['Compass','Travel map'],guide:['BookOpen','How to play'],options:['Settings','Settings'],kit:['Shield','Equipment'],wild:['BookOpen','Wild Idlemon'],rename:['Pencil','Trainer & buddy'],offline:['Hourglass','Welcome back']})[id];
+ const [im,text]=titles[id]||({lesson:['Compass','First expedition'],risk:['Shield','Hunt preview'],pack:['Backpack','Bag'],recipes:['Hammer','Crafting'],supplies:['ListChecks','Supply plan'],map:['Compass','Travel map'],guide:['BookOpen','How to play'],options:['Settings','Settings'],kit:['Shield','Equipment'],wild:['BookOpen','Wild Idlemon'],den:['Flame','Sanctuary'],rename:['Pencil','Trainer'],offline:['Hourglass','Welcome back']})[id];
  $('modtitle').innerHTML=icon(im)+text;drawPanel();mod.showModal();mod.scrollTop=0
 }
 $('close').onclick=()=>mod.close();mod.onclose=()=>{if(mod.open)return;page='play';nav()};
@@ -138,7 +139,7 @@ function entry(i,title,desc,buttons=''){
 }
 function drawPanel(){
  let html='',focus=document.activeElement,previous=focus?.dataset?.op;
- if(page==='wild')html=wildPanel();else if(page==='lesson')html=lessonPanel();else if(page==='risk')html=riskPanel();else if(page==='pack')html=packPanel();else if(page==='recipes')html=recipePanel();else if(page==='supplies')html=supplyPlan();else if(page==='queue')html=queuePanel();else if(page==='kit')html=kitPanel();else if(page==='map')html=mapPanel();else if(page==='bag'||page==='market'){
+ if(page==='den')html=sanctuaryPanel();else if(page==='wild')html=wildPanel();else if(page==='lesson')html=lessonPanel();else if(page==='risk')html=riskPanel();else if(page==='pack')html=packPanel();else if(page==='recipes')html=recipePanel();else if(page==='supplies')html=supplyPlan();else if(page==='queue')html=queuePanel();else if(page==='kit')html=kitPanel();else if(page==='map')html=mapPanel();else if(page==='bag'||page==='market'){
   let market=page==='market';
   html='<div class="row"><h3 style="margin:0">'+(market?'The Quartermaster':'Coinhouse inventory')+'</h3><span class="amber">'+art(15)+' '+fmt(S.gold)+'</span></div>';
   if(market){
@@ -168,11 +169,12 @@ function drawPanel(){
  }else if(page==='guide'){
   html=action('First expedition','q-guide')+'<h3>Bag and Coinhouse</h3><p>Your equipped bag holds 15 stacks of up to 10 items. Open Bag below your vitals to inspect loot or deposit early. After a deposit your supplies are in Inventory, and gear and tools are in Equipment. Automatic trips preserve your task and queue. Travel costs no energy.</p><h3>Activity queue</h3><p>Choose a count, a skill level, a hunt relic or Until depleted. Use Routes to save a plan before starting. Start Queue travels between steps and keeps working offline. Blocked recipes are skipped. Choosing a different task keeps the remaining orders.</p><p>When energy runs out, a finite order waits for a refill. Put Keep Watch immediately after it to refill and resume automatically. An open-ended job ends when energy or ingredients run out.</p><h3>Alchemy</h3><p>Fill water vials at the Watchfire Camp moonwell and gather herbs. Activity → Craft → Alchemy lists recipes. Materials can queue all supplies and brewing. In Inventory, Drink starts an hour of real time. Auto uses and replaces that potion only during matching work. Effects on different skills coexist. A stronger dose can replace a weaker one. Boosts do not unlock levels.</p><h3>Gathering tools</h3><p>Open Equipment → Tools. Craft at the anvil or sawmill. Materials can plan an entire tool order. Make each tool once and switch freely. An axe, pickaxe and rod can stay equipped together. Each only affects its own gathering skill. A repeat harvest awards normal XP and consumes normal supplies. You can gather with basic implements at any level.</p><h3>Harvest and process</h3><p>Explore Blackvein for ore, Gloamwood for trees, bait and fishing ponds. Expand a group in Activity to see unlocks. Open Craft → Cooking or click Cook beside a raw catch in Inventory. Meals heal per serving. Braised Pyreshell also adds 2 Defense while stocked in your supply slot. The smelter makes bars, the sawmill cuts planks, and the cookfire prepares meals. Cooking can also yield oil, shell plates and hides for armour.</p><h3>Choose a task</h3><p>Click a resource, monster or station once. Work repeats until you stop, run out of materials or energy, or fall in combat. Pause preserves your progress. Click the ground to move or idle. Use portals for travel, drag to pan and click Centre to return.</p><h3>Keep Watch</h3><p>Only active tasks spend energy, one second per second online or offline. Keep Watch at any campfire for free. Every minute restores 24 minutes of energy and 1 HP. Your reserve holds 24 hours. Leave early to keep the time already earned.</p><h3>Supplies</h3><p>In Inventory, slot one food or tonic. It is used automatically while working at '+eatThreshold()+'% HP or lower, or at five minutes of energy or less. Click its icon beside your bars for manual use. An empty slot opens Inventory.</p><h3>Hunts</h3><p>Choose staff, sword or bow from your portrait. Try the level 1 Plague Rats in Gloamwood first. Foes fight you one at a time. Hit rates include the opponent’s chance to dodge after accuracy succeeds. Equipment → Drops shows recorded hits and successful rolls per hunt. Your weapon increases hit chance and damage. Armour improves your chance to evade hits. Activity → Hunt lists every hunt from level 1 to 99. Every point of damage earns XP immediately, even if you fall. The same award trains Defense and your weapon skills in parallel. Wave XP is the total for dealing all of the damage. Recorded XP shows awards before the level 99 cap. Combat level uses your strongest style and Defense. The level gap can make attacks deadly. Winning a wave heals 4 HP. On death, click Respawn in Stillbell Graveyard. You keep your gear.</p><h3>Forging</h3><p>Mine copper and tin to make bronze. Cut two Deadwood for each Timber. Use Equipment → Forge → Materials to plan a supply run. Iron unlocks at Mining and Smithing 15. Bind the sword from Inventory for +1 accuracy and +1 strength or sell it. Mire Slimes drop the seals for the Hollow King. Equipment → Forge offers seven pieces per Smithing tier. Equipment → Drops lists each encounter’s odds. Weapons adapt to your class and require its trained skill. Switching to a less trained style can leave the weapon inactive.</p>'
  }else if(page==='options'){
-  html=entry('UserRound',esc(S.name),'Trainer, buddy & training style',action('Edit','rename'))+soundOptions()+entry('Wind','Reduced motion','Limit animation and hide damage numbers',action(S.reduced?'On':'Off','motion'))+entry('BookOpen','Field guide','Tasks, rest, skills and crafting',action('Read','guide'))+'<p class="space">'+(canSave?'Progress is saved in this browser on this device.':'Storage is disabled in this browser.')+' The clock advances one realm hour per minute.</p>'+action('Download save','export')
+  html=entry('UserRound',esc(S.name),'Trainer & training style',action('Edit','rename'))+soundOptions()+entry('Wind','Reduced motion','Limit animation and hide damage numbers',action(S.reduced?'On':'Off','motion'))+entry('BookOpen','Field guide','Tasks, rest, skills and crafting',action('Read','guide'))+'<p class="space">'+(canSave?'Progress is saved in this browser on this device.':'Storage is disabled in this browser.')+' The clock advances one realm hour per minute.</p>'+action('Download save','export')
   }else if(page==='offline')html=returnPanel(offlineMsg,true);
  else if(page==='journal')html=journalPanel();
  if(page==='options'&&!account)html+='<div class="extra">'+action('Load save','import')+'<input type="file" id="restore" accept=".json,application/json"></div>';
  if(panel.innerHTML!==html)panel.innerHTML=html;
+ if(page==='den')denTimers();
  if(page==='rename')previewLook();
  if(previous&&page!=='journal'&&page!=='offline')panel.querySelector('[data-op="'+previous+'"][data-key="'+focus.dataset.key+'"]')?.focus({preventScroll:true})
 }
@@ -181,6 +183,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const {page:p,task,op,key:k}=b.dataset;
  if(p)return openPage(p);if(task)return select(task);if(b.id==='abort')return stop();if(op==='travel'){mod.close();return select(k,region)}if(op==='depart'){mod.close();world.travel(Number(k));return}if(!op)return;
+ if(op.startsWith('den-'))return denClick(op,k);
  if(account&&onlineClick(op,k))return;
  if(op==='wild-filter'){wildFilter=k;drawPanel();return}
  if(op==='partner'){sync();if(chooseWild(k)){save();paint();tone(540)}return}

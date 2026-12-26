@@ -67,10 +67,11 @@ function combatCue(type,b,value){
   if(target===h){e.strike=e.duration=.4;e.wind=0;if(steel)sfx('swish',.62)}
   else{
    e.hp=b.hp;
-   if(h.isTrainer&&h.buddy){
-    if(!h.buddy.cast||sim-h.buddy.cast.time>1)castBuddy(h,e,.28);
-    h.buddy.cast.hit=typeof value==='number';
-    if(h.buddy.cast.hit)burst(e,elements[h.buddy.k],9,h.buddy.cast.y)
+   if(h.isTrainer){
+    const caster=h.buddy||h;
+    if(!caster.cast||sim-caster.cast.time>1)castBuddy(h,e,.28);
+    caster.cast.hit=typeof value==='number';
+    if(caster.cast.hit)burst(e,elements[caster.k??1],9,caster.cast.y)
    }
   }
   numberAt(target,value,target===h);
@@ -128,7 +129,7 @@ function frame(now){
  const dt=last?min(.125,(now-last)/1000):fixedStep;last=now;
  
  if(now-ui>=65){sync();updateTime();ui=now}
- const live=S.mode!=='paused',renderNow=drawn<0||(live||visitors.size||peers.size)&&now-drawn>=(S.reduced?85:!destination&&S.mode==='idle'?32:0);
+ const live=S.mode!=='paused',renderNow=drawn<0||(hero.buddy?.shape||'')!==activeWild()||(live||visitors.size||peers.size)&&now-drawn>=(S.reduced?85:!destination&&S.mode==='idle'?32:0);
  if(live){
   acc+=dt;
   while(acc>=fixedStep){simulate(fixedStep);acc-=fixedStep}
@@ -189,5 +190,5 @@ document.addEventListener('visibilitychange',()=>{audio()});
  tool=hookLine=null;takeTool(activeSite);drawn=-1
  },reset:restore,cancel:()=>{clearEncounter();S.destination=null},dress,region:regionNow,jobs:regionJobs,atSite:(job,i)=>activeSite?.job===job&&activeSite.i===i&&S.mode==='running',
  go:travelOrder,move:p=>walkTo(null,p),size:()=>{resize();drawn=-1},
- stats:()=>({sparring:sparring?.shape||null,partner:hero.partner?.shape||null,buddy:hero.buddy?{name:buddyName(hero.buddy.k),stage:hero.buddy.d,move:buddyMove(hero.buddy.k),gait:hero.buddy.d?evoHabits[hero.buddy.key][0]:null,level:buddyLevel(hero.buddy.k),xp:S.idlemon[hero.buddy.k].xp,hop:hero.buddy.hop?.u??null,idle:hero.buddy.play?.trick||(hero.buddy.play?.walk?"wander":null),footHeights:hero.buddy.d?null:hero.buddy.feet.map(leg=>leg.parts[2].position.y),legAngles:hero.buddy.d?hero.buddy.feet.map(leg=>leg.rotation.x):null,casting:hero.buddy.cast&&drawTime-hero.buddy.cast.time<1.7*hero.buddy.cast.length?(drawTime-hero.buddy.cast.time)/hero.buddy.cast.length:null,x:hero.buddy.x,z:hero.buddy.z,attacks:hero.casts.buddy||0}:null,nearby:[...visitors.values()].map(a=>({user:a.label.textContent,partner:a.partner?.shape||null,buddy:a.buddy?buddyForms[a.buddy.k][a.buddy.d]:null,x:a.x,z:a.z,kind:a.kind,held:a.held?.userData.head||(a.held?.userData.flex?"rod":a.held?.userData.roasting?"skewer":null)})),bowDrawn:!!hero.bowDrawn,ember:hero.flame.world.toArray(),rodBend:tool?.userData.flex?.bend||0,heldTool:activeSite&&tool?selectedTool(toolCode(current()))?.id||null:null,hp:hero.hp,maxHP:maxHealth(),enemyForm:focus?.shape||focus?.type||null,rising,awaitingRespawn:S.rebirth&&!voyage,pan:!!browse,camera:[cameraAt.x,cameraAt.z],portals:gates.map(g=>[g.zone,g.x,g.z,...screen(g,1.26)]),travelling:voyage?.zone,look:appearance(),foes:foes.map(f=>[f.type,f.hp,f.x,f.z]),moving:!!destination||!!S.trip&&!S.trip.deposited,region:regionNow(),primary:armsNames[hero.kind],casts:hero.casts,sim,zoom,sites:sites.map(s=>[s.job,s.i,s.x,s.z,...screen(s,s.height/2)])})}
+ stats:()=>({sparring:sparring?.shape||null,partner:hero.buddy?.shape||null,buddy:hero.buddy?{name:wildName(hero.buddy.shape),level:wildRank(hero.buddy.shape),xp:S.wild.book[hero.buddy.shape].xp,x:hero.buddy.x,z:hero.buddy.z,attacks:hero.casts.buddy||0}:null,nearby:[...visitors.values()].map(a=>({user:a.label.textContent,partner:a.buddy?.shape||null,buddy:a.buddy?wildName(a.buddy.shape):null,x:a.x,z:a.z,kind:a.kind,held:a.held?.userData.head||(a.held?.userData.flex?"rod":a.held?.userData.roasting?"skewer":null)})),bowDrawn:!!hero.bowDrawn,ember:hero.flame.world.toArray(),rodBend:tool?.userData.flex?.bend||0,heldTool:activeSite&&tool?selectedTool(toolCode(current()))?.id||null:null,hp:hero.hp,maxHP:maxHealth(),enemyForm:focus?.shape||focus?.type||null,rising,awaitingRespawn:S.rebirth&&!voyage,pan:!!browse,camera:[cameraAt.x,cameraAt.z],portals:gates.map(g=>[g.zone,g.x,g.z,...screen(g,1.26)]),travelling:voyage?.zone,look:appearance(),foes:foes.map(f=>[f.type,f.hp,f.x,f.z]),moving:!!destination||!!S.trip&&!S.trip.deposited,region:regionNow(),primary:armsNames[hero.kind],casts:hero.casts,sim,zoom,sites:sites.map(s=>[s.job,s.i,s.x,s.z,...screen(s,s.height/2)])})}
 

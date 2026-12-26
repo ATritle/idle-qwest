@@ -30,7 +30,7 @@ function audit(){
  load(snapshot);
  for(let t=start+7919;t<end;t+=7919){advance(t,true);if(t%13===0)load(S)}
  advance(end,true);
- for(const key of ['wild','idlemon','pack','bag','xp','energy','tracking'])assert.deepEqual(S[key],away[key],key);
+ for(const key of ['wild','pack','bag','xp','energy','tracking'])assert.deepEqual(S[key],away[key],key);
  console.log('PASS three hours through deposits, reconnects and report',r.encounters,'encounters');
  reset(0,'mine');
  let rolls=0;wildRoll=()=>{rolls++;return .999};
@@ -40,7 +40,7 @@ function audit(){
  assert.equal(S.wild.book.scorpion.wins,1);assert.equal(rolls,2);
  assert.equal(activeWild(),'scorpion');
  assert.equal(elementalStrike(jobs.guard,{hp:10},1,()=>{}).extra,1);
- S.idlemon[0].charge=0;
+ S.wild.book.scorpion.charge=0;
  assert.equal(elementalStrike(jobs.guard,{hp:1},1,()=>{}).extra,undefined);
  assert.equal(chooseWild('hydra'),false);
  for(const k of wildKeys){
@@ -54,9 +54,9 @@ function audit(){
   assert.equal(S.wild.book[k].drops,0)
  }
  S.wild.book.scorpion.wins=2;S.wild.book.scorpion.work=0;
- assert.equal(fieldDuel(current()).left[4],2);
+ assert.equal(fieldDuel(current()).left[4],3);
  chooseWild('scorpion');assert.equal(fieldDuel(current()).left[4],0);
- chooseWild('');S.idlemon[0].xp=buddyBase(25);assert.equal(fieldDuel(current()).left[4],0);
+ chooseWild('lantern');S.wild.book.lantern.xp=buddyBase(75);assert.equal(fieldDuel(current()).left[4],0);
  S.look.classic=1;assert.equal(activeWild(),'');assert.equal(fieldDuel(current()),undefined);
  console.log('PASS all families, catch limits, single award on doubles, partner damage and fierce encounters');
  rewardRoll=savedRoll;reset(0,'wisp');S.battle=nextDuel(current());S.battle.stage=1;S.battle.hp=1;
@@ -64,5 +64,26 @@ function audit(){
  strikeResult=()=>null;
  advance(start+S.battle.wait,true);
  assert.equal(S.wins,1);assert.equal(activeWild(),'lantern');
- console.log('PASS capture from a real hunt victory')
+ console.log('PASS capture from a real hunt victory');
+ const act=(op,k,t=start)=>sanctuaryAction('den-'+op,k,t);
+ for(const k of ['imp','wolf','crab','stag'])Object.assign(S.wild.book[k],{caught:true,wins:1});
+ S.bag.fish=14;S.mode='idle';
+ assert(!act('send','lantern|herb|max'));assert(!act('send','imp|mine|max'));
+ assert(!act('send','imp|food|999'));assert(!act('send','crab|fish_70|max'));
+ assert(act('send','imp|food|10'));assert.equal(S.bag.fish,4);
+ assert(!act('send','imp|food|1'));assert(!chooseWild('imp'));
+ assert(act('send','wolf|wood|max'));assert(act('send','crab|fish|max'));
+ assert(!act('send','stag|board|max'));
+ const stock=structuredClone(S),now=start+2*78000,energy=S.energy;
+ settleDen(now);load(S);settleDen(now);
+ assert.equal(S.sanctuary[0].done,2);assert.equal(S.energy,energy);
+ assert(act('collect','imp',now));assert(!act('collect','imp',now));assert.equal(S.bag.food,2);
+ assert(act('recall','imp',now));assert.equal(S.bag.fish,12);assert.equal(S.bag.food,2);
+ assert(chooseWild('imp'));
+ load(stock);const report=startReport(2*day);settleDen(start+2*day);endReport(report,[]);
+ assert(report.den>0);assert.equal(report.den,denReady());
+ assert(S.sanctuary.every(w=>w.done===w.total&&w.ms*w.total<=day));
+ assert(act('collect','wolf',start+2*day));assert(!act('collect','wolf',start+2*day));
+ assert.equal(S.bag.log,floor(day/66000));
+ console.log('PASS sanctuary recipes, recalls, collection, XP, offline cap and reports')
 }
