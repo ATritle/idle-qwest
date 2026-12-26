@@ -13,7 +13,7 @@ module.exports=function clockwork(db,{clock=Date.now,cutoff=Number(process.env.O
  rules.restoreSerial(old?.serial||0);
  const dirty=new Set();
  for(const {payload} of db.prepare('SELECT payload FROM characters').all()){
-  const p=JSON.parse(payload);people.set(p.id,p)
+  const p=JSON.parse(payload);rules.migrateTeam(p.game);people.set(p.id,p)
  }
  const working=s=>!!(s.trip||s.mode==='running'||s.ticket||s.travelEnd);
  function flush(){

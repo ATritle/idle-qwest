@@ -654,7 +654,7 @@ function portraitInk(kind,index,flip,flash,peer){
  if(!faces.has(key))faces.set(key,peer?headTile(index,peer.look):portraitMap(kind,index));
  let face=faces.get(key);
  let mat=new T.ShaderMaterial({uniforms:{face:{value:face},mode:spritePass,grid,
- span:{value:new T.Vector2(face.image.width,face.image.height)},flip:{value:flip?-1:1},hurt:{value:flash?1:0},magnify:{value:kind=='king'?1.64:1}},
+ span:{value:new T.Vector2(face.image.width,face.image.height)},flip:{value:flip?-1:1},hurt:{value:flash?1:0},magnify:{value:kind=='king'?1.64:kind==='hero'&&!(peer?.look||S.look).classic?1.24:1}},
  vertexShader:`
  uniform vec2 grid,span; uniform float magnify,flip;uniform int mode;varying vec2 st;
  void main(){
@@ -688,6 +688,7 @@ function celPose(a){
  let m=new T.Mesh(flat,mat);
  m.layers.set(a.ally?4+a.i:1);m.frustumCulled=false;
  a.head.add(m);a.portrait=m;m.position.set(0,a.rat?.018:a.boss?.203:a.type=='hero'?.079:a.ally?.182:.145,a.rat?.074:.022)}
+ if(kind==='hero')a.portrait.position.y=a.isTrainer?.176:.079;
  a.portrait.material=mat;
  a.portrait.visible=!a.roll;
  if(!a.roll)a.head.layers.set(a.ally?10:2)

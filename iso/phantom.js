@@ -491,7 +491,7 @@ function stepVapor(dt){
  }}
 function paintSpellPixels(point){
 // A small rotating spiral winds up around the actual casting hand, then opens out.
-if(hero.strike&&!hero.roll&&!hero.kind&&(!activeSite||raids[S.task])){
+if(!hero.isTrainer&&hero.strike&&!hero.roll&&!hero.kind&&(!activeSite||raids[S.task])){
  const stage=1-hero.strike/hero.duration;
  const hand=hero.magic.getWorldPosition(axisV);
  const kind=hero.spell==='fire'?0:hero.spell==='lightning'?1:2;

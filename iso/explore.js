@@ -116,6 +116,7 @@ function clearEncounter(){
  if(tool?.userData.roasting)tool.userData.roasting.rack.visible=true;
  if(tool)dispose(tool);if(hookLine)dispose(hookLine);tool=hookLine=waterBob=null;
  for(const b of arrows)b.g.removeFromParent();arrows.length=0;hero.swing=null;hero.launch=0;hero.dx=hero.dz=hero.vx=hero.vz=hero.stun=hero.roll=hero.strike=hero.cool=hero.wantBolt=hero.wantSpirit=hero.wantFire=0;hero.incant=null;hero.speed=0;hero.hp=S.hp;hero.route=null;
+ if(hero.buddy)hero.buddy.cast=null;
  phase='play';nextWave=venom=0;activeSite=null;destination=null;trail=[];ringMark.visible=false;S.target=null;updateHands();
 }
 function walkTo(site,point){

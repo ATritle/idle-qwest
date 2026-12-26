@@ -42,6 +42,10 @@ function combatCue(type,b,value){
  if(type==='attack'){
   h.combo=h.combo%3+1;h.strike=h.duration=[.58,.67,.82][h.kind];
   h.spell=['fire','slash','draw'][h.kind];h.aimAt=e;
+  if(h.isTrainer){
+   h.strike=h.duration=[.51,.305,.69][h.kind];
+   castBuddy(h,e,h.duration);return
+  }
   if(h.kind===1){sfx('swish',1,.065);lastSword=ac?.currentTime??-10;h.casts.slashes=(h.casts.slashes||0)+1}
   else h.launch=h.kind===2?.49:.235
  }else if(type==='counter'){
@@ -49,7 +53,14 @@ function combatCue(type,b,value){
  }else{
   const target=type==='strike'?e:h;
   if(target===h){e.strike=e.duration=.4;e.wind=0;if(steel)sfx('swish',.62)}
-  else e.hp=b.hp;
+  else{
+   e.hp=b.hp;
+   if(h.isTrainer&&h.buddy){
+    if(!h.buddy.cast||sim-h.buddy.cast.time>1)castBuddy(h,e,.28);
+    h.buddy.cast.hit=typeof value==='number';
+    if(h.buddy.cast.hit)burst(e,elements[h.buddy.k],9,h.buddy.cast.y)
+   }
+  }
   numberAt(target,value,target===h);
   if(typeof value==='number'){
    target.flash=.103;target.stun=.126;
@@ -59,7 +70,7 @@ function combatCue(type,b,value){
    if(target===h){
     sfx('pain');if(steel)sfx('clang',.76,delay)
    }else{
-    if(h.kind===1&&steel)sfx('clang',.95,delay);
+    if(!h.isTrainer&&h.kind===1&&steel)sfx('clang',.95,delay);
     else if(!skeletal)sfx('hit');
     if(skeletal)sfx(e.hp?'bone':'collapse',1,delay+.035)
    }
@@ -127,7 +138,7 @@ $('sound').addEventListener('click',audio);
 document.addEventListener('visibilitychange',()=>{audio()});
 
  paintBestiary();startWorld();
- return {frame,audio,reconcile:()=>{
+ return {frame,audio,teamSprite,reconcile:()=>{
   voyage=null;$('curtain').hidden=true;
   if(S.station&&!S.trip&&!S.rebirth&&!S.travelEnd){
    const same=rooms[0].i===S.zone;
@@ -166,5 +177,5 @@ document.addEventListener('visibilitychange',()=>{audio()});
  tool=hookLine=null;takeTool(activeSite);drawn=-1
  },reset:restore,cancel:()=>{clearEncounter();S.destination=null},dress,region:regionNow,jobs:regionJobs,atSite:(job,i)=>activeSite?.job===job&&activeSite.i===i&&S.mode==='running',
  go:travelOrder,move:p=>walkTo(null,p),size:()=>{resize();drawn=-1},
- stats:()=>({nearby:[...visitors.values()].map(a=>({user:a.label.textContent,x:a.x,z:a.z,kind:a.kind,held:a.held?.userData.head||(a.held?.userData.flex?"rod":a.held?.userData.roasting?"skewer":null)})),bowDrawn:!!hero.bowDrawn,ember:hero.flame.world.toArray(),rodBend:tool?.userData.flex?.bend||0,heldTool:activeSite&&tool?selectedTool(toolCode(current()))?.id||null:null,hp:hero.hp,maxHP:maxHealth(),enemyForm:focus?.shape||focus?.type||null,rising,awaitingRespawn:S.rebirth&&!voyage,pan:!!browse,camera:[cameraAt.x,cameraAt.z],portals:gates.map(g=>[g.zone,g.x,g.z,...screen(g,1.26)]),travelling:voyage?.zone,look:appearance(),foes:foes.map(f=>[f.type,f.hp,f.x,f.z]),moving:!!destination||!!S.trip&&!S.trip.deposited,region:regionNow(),primary:armsNames[hero.kind],casts:hero.casts,sim,zoom,sites:sites.map(s=>[s.job,s.i,s.x,s.z,...screen(s,s.height/2)])})}
+ stats:()=>({buddy:hero.buddy?{name:buddyNames[hero.buddy.k],casting:hero.buddy.cast?(drawTime-hero.buddy.cast.time)/hero.buddy.cast.length:null,x:hero.buddy.x,z:hero.buddy.z,attacks:hero.casts.buddy||0}:null,nearby:[...visitors.values()].map(a=>({user:a.label.textContent,buddy:a.buddy?buddyNames[a.buddy.k]:null,x:a.x,z:a.z,kind:a.kind,held:a.held?.userData.head||(a.held?.userData.flex?"rod":a.held?.userData.roasting?"skewer":null)})),bowDrawn:!!hero.bowDrawn,ember:hero.flame.world.toArray(),rodBend:tool?.userData.flex?.bend||0,heldTool:activeSite&&tool?selectedTool(toolCode(current()))?.id||null:null,hp:hero.hp,maxHP:maxHealth(),enemyForm:focus?.shape||focus?.type||null,rising,awaitingRespawn:S.rebirth&&!voyage,pan:!!browse,camera:[cameraAt.x,cameraAt.z],portals:gates.map(g=>[g.zone,g.x,g.z,...screen(g,1.26)]),travelling:voyage?.zone,look:appearance(),foes:foes.map(f=>[f.type,f.hp,f.x,f.z]),moving:!!destination||!!S.trip&&!S.trip.deposited,region:regionNow(),primary:armsNames[hero.kind],casts:hero.casts,sim,zoom,sites:sites.map(s=>[s.job,s.i,s.x,s.z,...screen(s,s.height/2)])})}
 

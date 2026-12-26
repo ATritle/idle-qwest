@@ -165,6 +165,7 @@ function headTile(turn,l=appearance()){
   if(h===3)for(let j=5;j<=17;j+=3){run(j,8,gold);run(j,7,glint);run(j,6,gold)}
   run(11,9,glint)
  }
+ if(!l.classic)trainerHat(l.trainer,turn,run,stamp,cloth,hair);
  const tex=new T.DataTexture(data,W,H);tex.needsUpdate=true;return tex
 }
 function dress(){
@@ -175,6 +176,12 @@ function dress(){
 }
 function dressFigure(hero,l,inkTable){
  const b=l.body;
+ hero.isTrainer=!l.classic;
+ hero.cape.visible=!hero.isTrainer;
+ hero.hem.visible=!hero.isTrainer;
+ hero.tunic.visible=!hero.isTrainer;
+ hero.trainerId=l.trainer;
+ if(!hero.remote)syncBuddy(hero,l);
  hero.body.scale.x=b?.84:1.06;hero.hem.scale.x=b?.89:1;
  hero.cape.scale.y=l.torso===2?1:.9;hero.scale=b?1.05:1.13;hero.root.scale.setScalar(hero.scale);
  for(const [i,partName] of ['torso','pants','boots','gloves','armour'].entries()){
@@ -220,6 +227,7 @@ function dressFigure(hero,l,inkTable){
   f.ball(.449,.107,.083,.021,.042,.045,0xffc45a,1);
   f.ball(.326,.089,.184,.033,.038,.019,0xf6b248,1)
  });
+ if(hero.isTrainer)trainerStyle(hero,l,attach);
  const style=l.armour;
  if(style&&style!==5)attach(hero.body,'chest'+style,f=>{
   for(let j=0;j<(style===6?5:3);j++){

@@ -112,6 +112,11 @@ function armHero(l,attach,h=hero){
   if(h.trail){h.trail.visible=false;h.pathTrail.length=0}
  }
  h.kind=p;h.finish=finish;
+ if(h.isTrainer){
+  h.launch=0;
+  if(h.trail){h.trail.visible=false;h.pathTrail.length=0}
+  updateHands(h);return
+ }
  const hand=h.arms[0][2],left=h.arms[1][2];
  if(p===0){
   attach(h.brand,'staff'+finish,f=>staffForm(f,w,c,tier,plus))
@@ -175,6 +180,12 @@ function bowInUse(){
  return !!(activeSite&&raids[S.task]&&focus&&!focus.dead&&S.mode==='running'&&!S.rebirth&&!voyage)
 }
 function updateHands(h=hero){
+ if(h.isTrainer){
+  h.brand.visible=h.armed=h.bowDrawn=false;
+  if(h.string)for(const mesh of [...h.string,h.nock])mesh.visible=false;
+  if(h.magic)h.handGlow.visible=h.magic.visible=false;
+  return
+ }
  const p=h.kind,busy=h.remote?h.working:!!activeSite&&!raids[S.task];
  h.brand.visible=!p&&!(busy&&['fish','food'].includes(siteKey(h.remote?h.job:S.task)));
  if(!h.remote)h.handGlow.visible=h.magic.visible=!p&&!busy;

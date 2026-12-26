@@ -215,7 +215,7 @@ function cloakPanel(f,H){
 }
 function rig(a){
  let H=a.type=='hero',B=a.boss,s=H?'H':B?'B':'S',t=a.body;
- a.rig=s;part(t,s+'torso',f=>H?mageTunic(f):skeletonBody(f,B));
+ a.rig=s;a.tunic=part(t,s+'torso',f=>H?mageTunic(f):skeletonBody(f,B));
  let helmet=a.temper>.49;
  a.head=part(t,s+'head'+helmet,f=>H?mageHead(f):skeletonHead(f,B,helmet),0,.614,.018);
  if(H||B)a.cape=part(t,s+'cape',f=>H?mageMantle(f):cloakPanel(f,H),0,.534,-.035);
@@ -277,7 +277,9 @@ function humanMotion(a,dt){
  foot[2].rotation.set(.52*raise+.35*curl-.061,-.143*k,.007*k);
  }
  let shoulder=new V(.24*k,.494,0),pos;
- if(H&&a.armed){physicalPose(a,i,arm,shoulder,m,ph,attack,reach,curl)}else if(H&&a.kind===2&&(a.remote?!a.working:!activeSite||raids[S.task])){
+ if(H&&a.isTrainer&&!(a.remote?a.working:activeSite&&!raids[S.task])){
+  trainerArms(a,i,shoulder,ph,m,reach)
+ }else if(H&&a.armed){physicalPose(a,i,arm,shoulder,m,ph,attack,reach,curl)}else if(H&&a.kind===2&&(a.remote?!a.working:!activeSite||raids[S.task])){
  // Swing the empty hand opposite its foot while the bow is slung.
  const wrist=new V(k*.323,-.104+.046*m,.076+k*.232*cos(ph)*m);
  jointPose(arm,shoulder,wrist,new V(k*.41,-1,-.42),.344,.321);

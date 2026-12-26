@@ -115,7 +115,7 @@ function healHP(n){S.hp=min(maxHealth(),S.hp+n);world?.health();lifeUI()}
 function lifeUI(){
  const f=$('hpFill'),ratio=clamp(S.hp/maxHealth(),0,1);
  f.style.width=ratio*100+'%';f.style.background=ratio<.3?'#ff5244':'linear-gradient(90deg,#a42d3e,#f57965)';
- $('hpText').textContent=S.hp+' / '+maxHealth();$('combatRank').textContent=classes[S.look.primary]+' · Combat '+trained()
+ $('hpText').textContent=S.hp+' / '+maxHealth();$('combatRank').textContent=(S.look.classic?classes[S.look.primary]:'Trainer')+' · Combat '+trained()
 }
 function fall(when=Date.now()){
  S.queueOn=false;S.queueEnded=0;S.deaths++;S.hp=0;S.rebirth=true;S.mode='idle';S.progress=0;S.destination=null;S.target=null;S.battle=null;

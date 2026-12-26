@@ -1,0 +1,269 @@
+// Companion rigs share the dungeon's Form cache and pixel/depth pass.
+// They live outside the encounter arrays and never award extra combat rolls.
+const elements=[0xff6925,0x56caff,0x8bdb50,0xffdb32];
+function buddyModel(parent,k){
+ const mount=group(parent),body=group(mount),neck=group(body,0,k===1?.37:.415,.164);
+ const p={mount,body,neck,k,feet:[],ears:[]};
+ const fire=k===0,water=k===1,grass=k===2,volt=k===3;
+ const main=[0xef6a1c,0x318bec,0x9cdb6c,0xffb718][k];
+ const soft=[0xffdda0,0xbbf6ff,0xd4f68d,0xffe064][k];
+ const dark=[0x773119,0x1756ae,0x307032,0x472536][k];
+ const ink=0x201623,white=0xfff6d1;
+ function limb(at,name,fn,x=0,y=0,z=0){
+  const m=part(at,'buddy'+k+name,fn,x,y,z);
+  m.material=strongInk;m.layers.set(1);return m
+ }
+ limb(body,'belly',f=>{
+  f.ball(0,0,0,.275,.277,.35,main,24);
+  f.ball(0,-.056,.123,.218,.211,.274,soft,24);
+  if(water){
+   f.ball(0,.278,-.236,.292,.299,.295,0x176cc5,24);
+   f.ball(0,.317,-.241,.265,.267,.28,0x40b4f3,24);
+   f.ball(-.105,.505,-.275,.105,.044,.098,0xc2f6ff,5);
+   f.ball(.068,.545,-.283,.041,.044,.04,white,5)
+  }
+  if(grass||water){
+   for(let j=0;j<9;j++){
+    const a=tau*j/9;
+    f.ball(.255*sin(a),.178,.1+.21*cos(a),.103,.106,.157,water?0xcff9ff:j%2?0x429036:0x63b72f,24,.43,a,0)
+   }
+   if(grass){
+    for(let j=0;j<5;j++)f.ball(.063*cos(j*tau/5),.156+.056*sin(j*tau/5),.435,.043,.051,.037,0xff8979,24);
+    f.ball(0,.15,.472,.039,.041,.024,0xffcc43,5)
+   }
+  }
+  if(volt)for(let d of [-1,1]){
+   f.stick([d*.20,.127,.22],[0,-.098,.365],.076,white,24,.15);
+   f.stick([d*.24,.061,-.125],[d*.275,-.048,.05],.06,dark,24,.04)
+  }
+ });
+ const eyes=group(neck);
+ p.eyes=eyes;
+ limb(neck,'head',f=>{
+  f.ball(0,0,0,.366,water?.21:.3,.308,main,24);
+  f.ball(0,-.097,.112,.327,.168,.264,soft,24);
+  for(const s of [-1,1]){
+   if(water)f.ball(.196*s,.142,.07,.18,.204,.18,main,24);
+   if(grass)f.stick([.18*s,-.11,0],[.438*s,-.056,-.019],.137,soft,24,.03);
+   if(fire)f.ball(.229*s,.068,-.179,.111,.136,.123,dark,24);
+   f.ball(.214*s,-.091,.303,.05,.019,.038,fire?0xff963e:water?0x4daced:grass?0x74bf53:0xff8b14,24)
+  }
+  f.ball(0,-.08,.371,.039,.024,.015,ink,24);
+  f.curve([[-.08,-.128,.367],[0,-.15,.365],[.08,-.117,.367]],.012,ink,24);
+  if(fire){
+   for(let j=0;j<4;j++){
+    f.ball(0,.23-j*.03,.088-j*.113,.123,.105,.117,0x472b31,24);
+    f.stick([0,.257-j*.026,.111-j*.11],[0,.364-j*.029,.042-j*.116],.067,j===0?0xffb11e:ink,24,.03)
+   }
+  }
+  if(volt||grass){
+   const c=volt?white:0x367d32;
+   f.stick([-.035,.269,.108],[.074,.187,.254],.069,c,24,.8);
+   f.stick([.074,.195,.253],[-.029,.063,.318],.068,c,24,.08)
+  }
+ });
+ limb(eyes,'eyes',f=>{
+  for(const s of [-1,1]){
+   const y=water?.169:.031,x=s*(water?.192:.156),z=water?.205:.277,w=water?.14:.094;
+   const slope=volt?.44*s:0;
+   const h=water?.168:volt?.069:.119;
+   const iris=water?0xfbc335:grass?0xa13846:volt?0xf5731d:0xbd4518;
+   f.ball(x,y,z,w,h,.058,ink,24,0,0,slope);
+   f.ball(x,y,z+.025,w*.86,h*.86,.049,water?0xffe376:white,5,0,0,slope);
+   f.ball(x-.012*s,y,z+.052,w*.59,h*.775,.036,iris,24);
+   f.ball(x-.014*s,y+.008,z+.078,w*.42,h*.646,.023,ink,24);
+   f.ball(x-.031,y+h*.32,z+.098,.022,.022,.015,0xffffff,5);
+   if(volt)f.stick([.045*s,.041,.36],[.29*s,.137,.30],.033,ink,24,.58)
+  }
+ });
+ if(grass||volt)for(const s of [-1,1]){
+  const ear=limb(neck,'ear'+s,f=>{
+   f.loft([[-.06,.153,.12],[.11,.141,.091],[.247,.093,.064],[.381,.012,.009]],volt?dark:0x226b35,24,10);
+   f.loft([[-.02,.142,.056,0,.063],[.123,.105,.041,0,.05],[.29,.018,.014,0,.039]],main,24,9);
+   f.ball(0,.103,.094,.061,.128,.018,volt?0x683729:0xffd28a,24);
+  },s*.236,.121,-.044);ear.rotation.z=-s*(volt?.89:.55);p.ears.push(ear)
+ }
+ const tail=group(body,0,-.051,-.209);p.tail=tail;
+ if(!water)limb(tail,'tail',f=>{
+  if(fire){
+   f.curve([[0,0,0],[0,-.084,-.273],[.044,.028,-.522],[.052,.344,-.63]],.082,main,24);
+   f.ball(.055,.405,-.63,.111,.15,.113,0xf55110,5);
+   f.stick([.048,.414,-.61],[.103,.683,-.69],.097,0xffb81f,5,.01);
+   f.ball(.062,.426,-.582,.072,.11,.085,0xffe55c,5)
+  }else if(grass){
+   f.curve([[0,0,0],[0,.05,-.28],[.025,.369,-.551],[.046,.557,-.439],[.035,.411,-.337]],.086,0x529638,24);
+   f.ball(.04,.407,-.331,.065,.088,.042,0xacf855,24);
+   for(const s of [-1,1])f.ball(s*.092,.206,-.479,.071,.191,.063,main,24,-.63,0,-s*.74)
+  }else{
+   const v=[[0,0,0],[0,.06,-.379],[0,.236,-.28],[0,.343,-.617],[0,.486,-.446],[0,.70,-.752]];
+   for(let j=1;j<v.length;j++){
+    f.stick(v[j-1],v[j],.074,dark,24,j===5?.07:1,5);
+    for(const s of [-1,1])f.stick([s*.045,...v[j-1].slice(1)],[s*.045,...v[j].slice(1)],.052,0xffd032,5,j===5?.03:1,4)
+   }
+  }
+ });
+ for(let j=0;j<4;j++){
+  const s=j%2?1:-1,front=j<2,paw=volt?ink:soft;
+  const leg=limb(body,'limb'+j,f=>{
+   if(water&&!front)f.ball(s*.071,-.096,-.06,.14,.152,.209,0x327bdb,24);
+   f.stick([0,0,0],[s*.041,-.261,.041],.088,main,24,.76);
+   f.ball(.043*s,-.271,.076,.089,.068,.127,paw,24);
+   for(let v=-1;v<=1;v++)f.ball(.042*s+v*.05,-.284,.16-abs(v)*.023,.032,.041,water?.111:.047,water?0xc4f5fa:paw,24)
+  },s*(front?.164:.18),-.005,front?.191:-.176);
+  p.feet.push(leg)
+ }
+ return p
+}
+function syncBuddy(a,l){
+ if(a.buddy&&(l.classic||l.buddy!==a.buddy.k)){
+  dispose(a.buddy.mount);a.buddy=null
+ }
+ if(l.classic||a.buddy)return;
+ const p=a.buddy=buddyModel(level,l.buddy);
+ p.shadow=contact(p.mount,0,0,1.39,1.06);
+ Object.assign(p,{r:.204,phase:0,face:.48,goal:{x:0,z:0},step:0})
+}
+function buddyPose(p,t,pace,attack){
+ const hop=abs(sin(p.phase)),cycle=sin(p.phase);
+ const breath=sin(t*3.6+p.k);
+ const leap=[.13,.20,.09,.29][p.k],lunge=[.31,.08,.12,.46][p.k];
+ p.body.position.set(0,.344+.017*breath+pace*hop*(p.k===1?.288:.122)+attack*leap,attack*lunge);
+ p.body.rotation.set(.08*pace-.09*breath-.15*attack,0,cycle*.076*pace);
+ p.neck.rotation.x=-.27+.052*sin(t*2.9)+.31*attack;
+ p.neck.rotation.y=.13*sin(t*2.1)*(1-pace);
+ p.eyes.scale.y=t%4.31<.105?.09:1;
+ p.tail.rotation.y=.65+.41*sin(t*4.5+p.phase*.21);
+ p.tail.rotation.x=.18*sin(t*4.3)+attack*.4;
+ p.ears.forEach((ear,j)=>ear.rotation.x=.2*sin(t*3.4+j)+.48*attack);
+ p.feet.forEach((leg,j)=>leg.rotation.x=(p.k===1?(j<2?-1:1)*hop:cycle*(j===0||j===3?1:-1))*.82*pace+(j<2?-1:1)*attack*.97)
+}
+function buddyTarget(a,p,foe){
+ const goal=p.goal;
+ // Prefer a clear spot beside the trainer, then try the opposite side
+ // and the space behind. Only recompute on movement or a new encounter.
+ if(p.origin&&dist(p.origin,a)<.48&&p.foe===foe)return goal;
+ p.foe=foe;p.origin={x:a.x,z:a.z};
+ const forward=foe?angle(a,foe):a.face;
+ const side=sin(forward-PI/4)>0?-1:1;
+ let best=-Infinity;
+ for(let j=0;j<12;j++){
+  const d=PI*.75+j*PI/6,dx=sin(d),dz=cos(d),radius=foe?1.61:1.25;
+  const q={x:a.x+radius*dx,z:a.z+radius*dz};
+  if(!free(q.x,q.z,p.r)||!clear(a,q,p.r)||foe&&dist(foe,q)<1.16)continue;
+  if(a.remote&&dist(q,hero)<1.03)continue;
+  const lateral=(dx-dz)*.707;
+  const score=abs(lateral)*1.8+side*lateral*.35+(foe?1.6:-.39)*cos(d-forward)
+   -(foe&&abs((q.x-foe.x)-(q.z-foe.z))<1.15?3:0)
+   -(p.x==null?0:min(1,dist(p,q))*.23);
+  if(score>best){best=score;Object.assign(goal,q)}
+ }
+ if(best===-Infinity){goal.x=a.x;goal.z=a.z}
+ return goal
+}
+function paintBuddy(a,dt,site=null){
+ const p=a.buddy;if(!p)return;
+ p.mount.visible=a.g.visible&&(a.remote||!S.rebirth&&rising<.65);
+ if(!p.mount.visible&&(S.rebirth||rising>0))return;
+ const foe=a.remote?(a.fighting?site:null):focus&&!focus.dead?focus:null;
+ const q=buddyTarget(a,p,foe);
+ if(p.x==null){p.x=q.x;p.z=q.z}
+ const d=dist(p,q),step=min(d,min(dt,.1)*min(7.9,d*6.5));
+ let pace=0;
+ if(d>.026){
+  const dir=clear(p,q,p.r)?angle(p,q):head(p,q);
+  const x=p.x+step*sin(dir),z=p.z+step*cos(dir);
+  if(free(x,z,p.r)&&clear(p,{x,z},p.r)){
+   p.x=x;p.z=z;pace=min(1,d*2.9);p.phase+=step*4.1;p.step=dir
+  }
+ }
+ const t=drawTime;
+ let facing=foe?angle(p,foe):pace>.24?p.step:site?angle(p,site):a.face;
+ if(!foe&&pace<=.24&&!site)facing=PI*.25+(p.x-p.z>a.x-a.z?-.54:.54);
+ p.face+=wrap(facing-p.face)*(1-Math.exp(-dt*13));
+ const attack=a.remote?(foe?sin(PI*a.strike):0):p.cast?sin(PI*clamp((t-p.cast.time)/p.cast.length,0,1)):0;
+ p.mount.position.set(p.x,tiles.get(id(p.x,p.z))?.h||0,p.z);p.mount.rotation.y=p.face;
+ buddyPose(p,t,pace,attack);
+ if(a.remote&&foe&&p.lastStrike<a.strike)castBuddy(a,foe,.64);
+ p.lastStrike=a.strike
+}
+function castBuddy(a,e,length){
+ const p=a.buddy;if(!p)return;
+ p.cast={time:sim,length,x:e.x,z:e.z,y:e.rat||e.slime?.44:e.boss?1.29:.97};
+ if(!a.remote){a.casts.buddy=(a.casts.buddy||0)+1;sfx(['flare','cast','leaf','bolt'][p.k],.55)}
+}
+function teamParticles(point){
+ for(const a of [hero,...visitors.values()]){
+  const p=a.buddy;if(!p?.mount.visible||p.x==null)continue;
+  const s=p.cast,t=drawTime;
+  if(!p.k){
+   const f=p.tail.localToWorld(new V(.055,.51,-.63));
+   for(let j=0;j<6;j++){
+    const v=(t*2+j*.166)%1;
+    point(f.x+.06*sin(j*3+t*6),f.y+.26*v,f.z+.05*cos(5*j),1,.83-v*.56,.04,1+floor((1-v)*3))
+   }
+  }
+  if(!s)continue;
+  const u=(t-s.time)/s.length;if(u<0||u>1.7)continue;
+  const x=p.x+.26*sin(p.face),z=p.z+.26*cos(p.face),dx=s.x-x,dz=s.z-z;
+  const base=color(elements[p.k]),progress=clamp((u-.16)/.84,0,1);
+  const put=(v,offset,h,c,w)=>point(x+v*dx+offset,lerp(.80,s.y,v)+h,z+v*dz-offset,...c,-w);
+  if(u<.83&&!S.reduced){
+   // A short elemental command sigil on the actual wrist joint.
+   const hand=a.arms[0][2].getWorldPosition(axisV);
+   const r=.07+.106*sin(PI*u);
+   for(let j=0;j<12;j++){
+    const yaw=j*tau/12+t*6;
+    point(hand.x+r*cos(yaw),hand.y+.1+r*sin(yaw),hand.z-r*cos(yaw),...base,j%3?-2:-4)
+   }
+  }
+  if(u<.13)continue;
+  if(S.reduced){
+   if(u<1.02)put(progress,0,.33*sin(PI*progress),base,7);
+   continue
+  }
+  if(u<1.02){
+   if(p.k===3){
+    let old=0;
+    for(let j=1;j<=9;j++){
+     const wobble=j===9?0:.167*sin(j*5+floor(t*26)*7);
+     const n=min(1,progress*2.2);
+     for(let r=0;r<6;r++){
+      const v=r/6;
+      put((j-1+v)*n/9,lerp(old,wobble,v),.52*sin((j-1+v)*n*PI/9)+.067*sin(j*2),r%3?[1,.91,.13]:[1,1,.88],r%3?3:5)
+     }
+     old=wobble
+    }
+   }else for(let j=0;j<24;j++){
+    const v=progress-j*.019;if(v<0)break;
+    const h=.69*sin(v*PI),w=sin(v*15+t*15)*.1;
+    if(p.k===0){
+     put(v,.05*sin(7*j+t),h+.07*sin(t*54+j),[1,.27+.49*(1-j/24),.05],j<4?8:4);
+     if(j<7)put(v,0,h,[1,1,.71],4)
+    }else if(p.k===1){
+     const r=j*.86;
+     put(v,.057*sin(r),h+.09*cos(r),j%4?base:[.83,1,1],j<4?6:3)
+    }else{
+     put(v,w,h+.12*cos(v*15+t*15),j%2?base:[.86,1,.48],j%5?3:6);
+     put(v,-w,h-.12*cos(v*15+t*15),[.22,.76,.23],3)
+    }
+   }
+  }
+  if(p.k===1&&u<1.25){
+   for(let j=0;j<28;j++){
+    const a=j*tau/28,r=.21+.3*sin(PI*min(1,u));
+    put(0,cos(a)*r*.7,sin(a)*r,j%6?base:[.91,1,1],j%7?2:4)
+   }
+  }
+  if(u>=1&&s.hit!==false){
+   const r=(u-1)*.92;
+   if(p.k===2)for(let j=0;j<24;j++){
+    const angle=j*.53+t*9;
+    put(1,cos(angle)*.257,j*.054-.72+sin(angle)*.1,j%3?base:[.31,.73,.19],j%4?3:5)
+   }
+   for(let j=0;j<19;j++){
+    const q=tau*j/19;
+    put(1,cos(q)*r*.74,sin(q)*r,j%4?base:[1,1,.84],r<.3?4:2)
+   }
+  }
+ }
+}

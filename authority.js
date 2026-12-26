@@ -274,6 +274,9 @@ function inspection(p,detail=false){
   gear:[...s.worn.filter(Boolean),...s.finds].map(a=>name(a)+(a.plus?' +'+a.plus:'')+(s.worn.includes(a)?' · equipped':'')),
   queue:s.queue.map(step=>jobs[step.id]?.title||step.id)}
 }
-return {inspection,tripLength,spawn,advancePerson,command,promote,wake,sessionState,stationFor,stationList,
+function migrateTeam(game){
+ game.look={...initialLook,...game.look}
+}
+return {inspection,migrateTeam,tripLength,spawn,advancePerson,command,promote,wake,sessionState,stationFor,stationList,
  restoreSerial:n=>serial=max(serial,n),getSerial:()=>serial};
 

@@ -122,6 +122,12 @@ function avatar(c,l,portrait=false,turn=0){
 const outfitSlots=['weapon',...parts];
 function appearance(look=S.look,mask=S.overlay){
  const out={...look},trim={},metal={};
+ if(!look.classic){
+  const n=look.trainer;
+  return {...look,body:n===1||n===2?1:0,face:n===1||n===2?1:0,beard:0,
+   head:0,style:4,skin:[2,1,0,3][n],hair:[1,1,0,5][n],armour:0,boots:0,pants:0,gloves:1,
+   trim,metal:{head:coatColors[look.coat],torso:coatColors[look.coat],pants:'353243',boots:'794328',gloves:'60382b'}}
+ }
  if(S.enchanted&&!mask.weapon)out.weapon=2;
  outfitSlots.forEach((k,i)=>{
   const a=S.worn[i];if(!a||mask[k])return;
@@ -142,15 +148,17 @@ function appearance(look=S.look,mask=S.overlay){
  return {...out,trim,metal}
 }
 function editorPanel(){
+ if(!draft.classic)return starterPanel();
  function field(k){
   const name=({style:'Hairstyle',hair:'Hair colour',beard:'Facial hair'})[k]||k;
   const i=outfitSlots.indexOf(k),a=S.worn[i];
   let options=(k==='weapon'?weaponLooks[draft.primary]:wardrobes[k]).map((label,n)=>'<option value="'+n+'" '+(draft[k]===n?'selected ':'')+(n===3&&parts.includes(k)&&!S.unlocks.includes(k)?'disabled>'+label+' · Locked':'>'+label)+'</option>').join('');
   return '<div class="choice"><label for="opt-'+k+'">'+name+'</label><select id="opt-'+k+'" data-part="'+k+'">'+options+'</select>'+(i<0?'':'<label class="mask"><input type="checkbox" data-mask="'+k+'" '+(over[k]?'checked':'')+'>Override</label><small id="wear-'+k+'"></small>')+'</div>'
  }
- return '<form id="renameform"><div class="atelier"><div class="preview"><canvas width="54" height="84" id="doll"></canvas><span id="visage"></span></div><div class="fitting"><label>Adventurer name<input name="hero" id="newname" value="'+esc(S.name)+'" required maxlength="14" autocomplete="off"></label><fieldset class="classpick"><legend>Primary weapon</legend>'+classes.map((s,i)=>'<label><input type="radio" name="primary" value="'+i+'" '+(draft.primary===i?'checked':'')+'><strong>'+armsNames[i]+'</strong><small>'+s+'</small></label>').join('')+'</fieldset><div id="specialty"></div><div class="features">'+['body','face','skin','hair','style','beard'].map(field).join('')+'</div><h3>Wardrobe</h3><p>Equipped gear shows by default. Check Override to keep your chosen style in that slot. Only equipment grants stats.</p>'+outfitSlots.map(field).join('')+'</div></div><button class="btn save">Save character</button></form>'
+ return '<form id="renameform"><button type="button" class="btn" data-team-mode="0">Choose a trainer and Idlemon</button><div class="atelier"><div class="preview"><canvas width="54" height="84" id="doll"></canvas><span id="visage"></span></div><div class="fitting"><label>Adventurer name<input name="hero" id="newname" value="'+esc(S.name)+'" required maxlength="14" autocomplete="off"></label><fieldset class="classpick"><legend>Primary weapon</legend>'+classes.map((s,i)=>'<label><input type="radio" name="primary" value="'+i+'" '+(draft.primary===i?'checked':'')+'><strong>'+armsNames[i]+'</strong><small>'+s+'</small></label>').join('')+'</fieldset><div id="specialty"></div><div class="features">'+['body','face','skin','hair','style','beard'].map(field).join('')+'</div><h3>Wardrobe</h3><p>Equipped gear shows by default. Check Override to keep your chosen style in that slot. Only equipment grants stats.</p>'+outfitSlots.map(field).join('')+'</div></div><button class="btn save">Save character</button></form>'
 }
 function previewLook(){
+ if(!draft.classic)return paintTeam();
  $('specialty').textContent=['Automatic fire spells','Automatic sword swings','Automatic bow shots'][draft.primary];
  [...$('opt-weapon').options].forEach((opt,i)=>opt.textContent=weaponLooks[draft.primary][i]);
  const l=appearance(draft,over);avatar($('doll'),l);

@@ -514,6 +514,38 @@ dialog.planner{width:min(730px,96vw)}
 .mixRow output{text-align:right;color:#f2c57a;font-variant-numeric:tabular-nums}
 #panel .mixRow input[type=range]{width:100%;min-width:0;height:32px;cursor:pointer;accent-color:#efbf70;margin:0;padding:0;background:none;border:none;box-shadow:none}
 #panel .mixRow input:focus-visible{outline:2px solid #efbf70;outline-offset:1px}
+
+#face.trainerFace{transform:none}
+#teamBadge button{display:flex;align-items:center;justify-content:space-between;width:100%;gap:5px;color:#ffda94;font-weight:bold;font-size:12px;margin-top:8px;padding:3px 5px;border:1px solid #544338;background:linear-gradient(120deg,#34272b,#201c22);border-radius:5px}
+#teamBadge button:hover{border-color:#ffc379}
+#teamBadge canvas{width:35px;vertical-align:middle;image-rendering:pixelated}
+#teamBadge span{margin-left:auto;font-size:11px;filter:brightness(1.35)}
+#teamBadge .firstTeam canvas{width:25px}
+.teamForm .teamRow,.teamForm .dyes{display:flex;align-items:center;gap:10px}
+.teamForm .teamRow{margin:13px 0 9px;font-size:14px;color:#d9c5ab}
+.teamForm .teamRow:first-child{margin-top:0}
+.teamRow strong{font:700 18px var(--serif);color:#ffe6bb}
+.teamRow [data-team-mode],#teamMove,.teamRow .dyes{margin-left:auto;color:#edbf74;font-size:13px}
+.teamForm input#newname{width:40%;margin:0;padding:6px 9px}
+.teamForm .lineup{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.lineup button{position:relative;border:1px solid #534748;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 0 9px;color:#f6dfbd;font-size:15px;background:radial-gradient(ellipse at center,#433742,#1b1920 78%)}
+.lineup.buddy button{background:radial-gradient(ellipse at 50% 55%,color-mix(in srgb,var(--hue) 24%,#242027),#18181e 80%)}
+.lineup button:hover{border-color:#d2a766}
+.lineup button[aria-pressed=true]{border-color:#f6b759;box-shadow:0 0 0 1px #f3b864,inset 0 -20px 34px #ce73251c;color:#ffce7b}
+.lineup button[aria-pressed=true]::after{content:"✓";color:#2d1f16;font-size:13px;font-weight:bold;position:absolute;right:5px;top:5px;background:#ffc566;border-radius:50%;width:17px;line-height:17px}
+.lineup canvas{image-rendering:pixelated;max-width:100%;filter:drop-shadow(0 4px 3px #0806119e)}
+.lineup.trainer canvas{height:clamp(106px,17vh,158px);object-fit:contain}
+.lineup.buddy canvas{height:clamp(66px,10vh,99px);object-fit:contain}
+.lineup small{color:var(--hue);filter:brightness(1.45);font-size:12px}
+.teamForm .dyes button{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 2px #fff4,inset 0 -3px #0003}
+.dyes button[aria-pressed=true]{outline:2px solid #ffda93;outline-offset:2px}
+.teamForm .skillPick{gap:18px;flex-wrap:wrap}
+.skillPick label{display:flex;align-items:center;gap:5px;cursor:pointer}
+.skillPick input{width:auto;accent-color:#fbb450;margin:0}
+.teamForm>small{color:#baada0;font-size:12px}
+.teamForm button.save{display:block;width:100%;margin-top:13px}
+@media(max-width:900px){#teamBadge .firstTeam canvas{width:17px}#teamBadge button{font-size:11px;gap:1px}#teamBadge .firstTeam{flex-wrap:wrap}}
+@media(max-width:550px){.teamForm .teamRow{font-size:12px;gap:7px}.teamForm .dyes{gap:7px}.teamForm .lineup{gap:5px}.lineup button{font-size:12px}.teamForm .dyes button{width:16px;height:16px}.teamRow strong{font-size:16px}.lineup button[aria-pressed=true]::after{top:1px;right:1px;font-size:10px;width:13px;line-height:13px}.teamRow [data-team-mode]{font-size:11px}}
 </style></head>
 <body>
 <header><div class="wrap top">
@@ -541,6 +573,7 @@ dialog.planner{width:min(730px,96vw)}
  <div class="identity"><button class="portrait" id="portrait" title="Edit character"><canvas width="54" height="54" id="face"></canvas></button>
  <div class="grow"><div class="row"><button id="player"></button><span id="level"></span></div><div class="track experience"><i id="xpbar"></i></div><div id="xp"></div></div></div>
  <div class="vitals"><div><div class="health"><b>♥ HP</b><small id="combatRank"></small><span id="hpText"></span></div><div class="track"><i id="hpFill"></i></div><div class="row energy"><span id="enlabel"></span><span id="energy"></span></div><div class="track energybar"><i id="enbar"></i></div></div><button id="quickUse" type="button"></button></div>
+ <div id="teamBadge"></div>
  <button id="boosts" hidden data-page="bag" aria-label="View potion effects"></button>
  <button id="watch" title="Walk to a campfire. One hour fills a 24-hour bank. Stop early to keep time earned.">Keep Watch</button>
 <button type="button" data-page="pack" id="satchel" aria-label="Open equipped bag"><span id="bagIcon"></span>Bag <b id="slotCount"></b></button>
@@ -1288,7 +1321,7 @@ function healHP(n){S.hp=min(maxHealth(),S.hp+n);world?.health();lifeUI()}
 function lifeUI(){
  const f=$('hpFill'),ratio=clamp(S.hp/maxHealth(),0,1);
  f.style.width=ratio*100+'%';f.style.background=ratio<.3?'#ff5244':'linear-gradient(90deg,#a42d3e,#f57965)';
- $('hpText').textContent=S.hp+' / '+maxHealth();$('combatRank').textContent=classes[S.look.primary]+' · Combat '+trained()
+ $('hpText').textContent=S.hp+' / '+maxHealth();$('combatRank').textContent=(S.look.classic?classes[S.look.primary]:'Trainer')+' · Combat '+trained()
 }
 function fall(when=Date.now()){
  S.queueOn=false;S.queueEnded=0;S.deaths++;S.hp=0;S.rebirth=true;S.mode='idle';S.progress=0;S.destination=null;S.target=null;S.battle=null;
@@ -3349,7 +3382,12 @@ const wardrobes={
  face:['Male','Female'],body:['Male','Female'],skin:['Honey','Umber','Ivory','Chestnut'],hair:['Copper','Raven','Ash','Wheat','Auburn','Silver'],style:['Bald','Cropped','Long','High knot','Swept','Braids'],beard:['Clean shaven','Stubble','Moustache','Goatee','Full beard','Braided beard'],weapon:['Firebrand','Crook','Sun spear','Star scepter','Moon crescent'],
  head:['No cowl','Crimson hood','Ash cowl','Sun crown','Winged helm','Iron visor','Ranger band'],armour:['None','Hide pads','Steel mantle','Royal plate','Spiked mail','Single spaulder','Scale coat','Thorn guard'],torso:['Red tunic','Fir vest','Dusk robe','Ember silk'],pants:['Charcoal','Tan','Indigo','Runewoven'],boots:['Leather','Black hide','Iron greaves','Gilt sabatons'],gloves:['Linen','Hide','Iron cuffs','King’s grasp']
 };
-const initialLook={primary:0,face:0,body:0,skin:0,hair:0,head:0,style:4,beard:4,weapon:0,armour:2,torso:0,pants:0,boots:0,gloves:1};
+// All team choices are appearance data. The realm validates these indices
+// through the same whitelist as equipment when joining or saving a look.
+const trainerNames=['Rook','Mira','Briar','Pax'],buddyNames=['Cindlet','Rillbit','Fernwhisk','Sparkimp'];
+const coatColors=['ce3733','3679da','74a63b','f9b626','20b9ac','a367d5','ec6590'];
+Object.assign(wardrobes,{trainer:trainerNames,buddy:buddyNames,coat:coatColors,chosen:['Start','Saved'],classic:['Trainer','Classic']});
+const initialLook={trainer:0,buddy:0,coat:0,chosen:0,classic:0,primary:0,face:0,body:0,skin:0,hair:0,head:0,style:4,beard:4,weapon:0,armour:2,torso:0,pants:0,boots:0,gloves:1};
 const tiers=['Worn','Tempered','Runic','Mythic'],slotNames=['Weapon','Head','Armour','Torso','Pants','Boots','Gloves'];
 const pieces=['Staff','Helm','Cuirass','Tunic','Leggings','Boots','Gauntlets'],emblems=['Zap','Star','Shield','UserRound','ArrowUpRight','Wind','Flame'];
 function restoreGear(v){
@@ -3636,7 +3674,7 @@ function paint(){
  
  $('place').innerHTML=travelLabel(world.region());
  $('kit').innerHTML=icon('Shield')+'<span>Equipment</span>'+(S.finds.length?'<b>'+S.finds.length+'</b>':'');
- avatar($('face'),appearance(),true);lifeUI();
+ teamHud();lifeUI();
  $('explainer').hidden=S.mode!=='idle';document.querySelector('.job').hidden=S.mode==='idle';
  $('explainer').innerHTML=S.destination?icon('MapPin')+'Walking'+(S.destination.portal!=null?' · '+realmNames[S.destination.portal]:S.target==null?'':' · '+t.skill)+'<button id="abort">Cancel</button>':S.reason?icon('Info')+esc(S.reason):icon('Compass')+'Click to travel <em>◆</em> Drag to pan';
  $('tool').innerHTML=art(t.img);$('doing').textContent=t.title;$('tag').textContent=active?(S.queueOn?'Queued':'Active'):S.reason||S.mode;
@@ -3691,7 +3729,7 @@ function openPage(id){
  if(id==='journal'){bookTab=S.journal.unread?'reports':unclaimed().length?'achievements':'collection';resetBookView()}
  if(id==='offline'||id==='journal'&&bookTab==='reports'){if(account&&id==='journal'&&S.journal.unread)order('read');S.journal.unread=false;reportIndex=0;updateJournalBadge()}
  mod.classList.toggle('armory',id==='kit');mod.classList.toggle('planner',id==='lesson'||id==='risk'||id==='queue'||id==='skills'||id==='recipes'||id==='supplies');if(id==='kit'){equipmentTab=S.finds.length?'bag':'worn';dropLevel=foeStats[S.task]?.level||trained();forgeTier=patterns.findLastIndex((r,i)=>rank(S.fields.Smithing)>=forgeLevel(i))}if(id==='rename'){draft={...S.look};over={...S.overlay}}mod.classList.toggle('creator',id==='rename');page=id;if(id==='map'){region=world.region();mapRanks={}}mod.classList.toggle('chart',id==='map');nav();
- const [im,text]=titles[id]||({lesson:['Compass','First expedition'],risk:['Shield','Hunt preview'],pack:['Backpack','Bag'],recipes:['Hammer','Crafting'],supplies:['ListChecks','Supply plan'],map:['Compass','Travel map'],guide:['BookOpen','How to play'],options:['Settings','Settings'],kit:['Shield','Equipment'],rename:['Pencil','Create your character'],offline:['Hourglass','Welcome back']})[id];
+ const [im,text]=titles[id]||({lesson:['Compass','First expedition'],risk:['Shield','Hunt preview'],pack:['Backpack','Bag'],recipes:['Hammer','Crafting'],supplies:['ListChecks','Supply plan'],map:['Compass','Travel map'],guide:['BookOpen','How to play'],options:['Settings','Settings'],kit:['Shield','Equipment'],rename:['Pencil','Trainer & buddy'],offline:['Hourglass','Welcome back']})[id];
  $('modtitle').innerHTML=icon(im)+text;drawPanel();mod.showModal();mod.scrollTop=0
 }
 $('close').onclick=()=>mod.close();mod.onclose=()=>{if(mod.open)return;page='play';nav()};
@@ -3734,7 +3772,7 @@ function drawPanel(){
  }else if(page==='guide'){
   html=action('First expedition','q-guide')+'<h3>Bag and Coinhouse</h3><p>Your equipped bag holds 15 stacks of up to 10 items. Open Bag below your vitals to inspect loot or deposit early. After a deposit your supplies are in Inventory, and gear and tools are in Equipment. Automatic trips preserve your task and queue. Travel costs no energy.</p><h3>Activity queue</h3><p>Choose a count, a skill level, a hunt relic or Until depleted. Use Routes to save a plan before starting. Start Queue travels between steps and keeps working offline. Blocked recipes are skipped. Choosing a different task keeps the remaining orders.</p><p>When energy runs out, a finite order waits for a refill. Put Keep Watch immediately after it to refill and resume automatically. An open-ended job ends when energy or ingredients run out.</p><h3>Alchemy</h3><p>Fill water vials at the Watchfire Camp moonwell and gather herbs. Activity → Craft → Alchemy lists recipes. Materials can queue all supplies and brewing. In Inventory, Drink starts an hour of real time. Auto uses and replaces that potion only during matching work. Effects on different skills coexist. A stronger dose can replace a weaker one. Boosts do not unlock levels.</p><h3>Gathering tools</h3><p>Open Equipment → Tools. Craft at the anvil or sawmill. Materials can plan an entire tool order. Make each tool once and switch freely. An axe, pickaxe and rod can stay equipped together. Each only affects its own gathering skill. A repeat harvest awards normal XP and consumes normal supplies. You can gather with basic implements at any level.</p><h3>Harvest and process</h3><p>Explore Blackvein for ore, Gloamwood for trees, bait and fishing ponds. Expand a group in Activity to see unlocks. Open Craft → Cooking or click Cook beside a raw catch in Inventory. Meals heal per serving. Braised Pyreshell also adds 2 Defense while stocked in your supply slot. The smelter makes bars, the sawmill cuts planks, and the cookfire prepares meals. Cooking can also yield oil, shell plates and hides for armour.</p><h3>Choose a task</h3><p>Click a resource, monster or station once. Work repeats until you stop, run out of materials or energy, or fall in combat. Pause preserves your progress. Click the ground to move or idle. Use portals for travel, drag to pan and click Centre to return.</p><h3>Keep Watch</h3><p>Only active tasks spend energy, one second per second online or offline. Keep Watch at any campfire for free. Every minute restores 24 minutes of energy and 1 HP. Your reserve holds 24 hours. Leave early to keep the time already earned.</p><h3>Supplies</h3><p>In Inventory, slot one food or tonic. It is used automatically while working at '+eatThreshold()+'% HP or lower, or at five minutes of energy or less. Click its icon beside your bars for manual use. An empty slot opens Inventory.</p><h3>Hunts</h3><p>Choose staff, sword or bow from your portrait. Try the level 1 Plague Rats in Gloamwood first. Foes fight you one at a time. Hit rates include the opponent’s chance to dodge after accuracy succeeds. Equipment → Drops shows recorded hits and successful rolls per hunt. Your weapon increases hit chance and damage. Armour improves your chance to evade hits. Activity → Hunt lists every hunt from level 1 to 99. Every point of damage earns XP immediately, even if you fall. The same award trains Defense and your weapon skills in parallel. Wave XP is the total for dealing all of the damage. Recorded XP shows awards before the level 99 cap. Combat level uses your strongest style and Defense. The level gap can make attacks deadly. Winning a wave heals 4 HP. On death, click Respawn in Stillbell Graveyard. You keep your gear.</p><h3>Forging</h3><p>Mine copper and tin to make bronze. Cut two Deadwood for each Timber. Use Equipment → Forge → Materials to plan a supply run. Iron unlocks at Mining and Smithing 15. Bind the sword from Inventory for +1 accuracy and +1 strength or sell it. Mire Slimes drop the seals for the Hollow King. Equipment → Forge offers seven pieces per Smithing tier. Equipment → Drops lists each encounter’s odds. Weapons adapt to your class and require its trained skill. Switching to a less trained style can leave the weapon inactive.</p>'
  }else if(page==='options'){
-  html=entry('UserRound',esc(S.name),'Character & primary weapon',action('Edit','rename'))+soundOptions()+entry('Wind','Reduced motion','Limit animation and hide damage numbers',action(S.reduced?'On':'Off','motion'))+entry('BookOpen','Field guide','Tasks, rest, skills and crafting',action('Read','guide'))+'<p class="space">'+(canSave?'Progress is saved in this browser on this device.':'Storage is disabled in this browser.')+' The clock advances one realm hour per minute.</p>'+action('Download save','export')
+  html=entry('UserRound',esc(S.name),'Trainer, buddy & training style',action('Edit','rename'))+soundOptions()+entry('Wind','Reduced motion','Limit animation and hide damage numbers',action(S.reduced?'On':'Off','motion'))+entry('BookOpen','Field guide','Tasks, rest, skills and crafting',action('Read','guide'))+'<p class="space">'+(canSave?'Progress is saved in this browser on this device.':'Storage is disabled in this browser.')+' The clock advances one realm hour per minute.</p>'+action('Download save','export')
   }else if(page==='offline')html=returnPanel(offlineMsg,true);
  else if(page==='journal')html=journalPanel();
  if(page==='options'&&!account)html+='<div class="extra">'+action('Load save','import')+'<input type="file" id="restore" accept=".json,application/json"></div>';
@@ -3742,7 +3780,7 @@ function drawPanel(){
  if(page==='rename')previewLook();
  if(previous&&page!=='journal'&&page!=='offline')panel.querySelector('[data-op="'+previous+'"][data-key="'+focus.dataset.key+'"]')?.focus({preventScroll:true})
 }
-panel.onsubmit=e=>{e.preventDefault();const nm=e.target.querySelector('input').value.trim();if(nm){if(account){order('look','',{name:nm,look:draft,overlay:over});mod.close();return}S.name=nm;S.look={...draft};S.overlay={...over};world.dress();save();paint();mod.close()}};
+panel.onsubmit=e=>{e.preventDefault();const nm=e.target.querySelector('input').value.trim();if(nm){draft.chosen=1;if(account){order('look','',{name:nm,look:{...draft},overlay:over}).then(ok=>{if(ok&&page==='rename')mod.close()});return}S.name=nm;S.look={...draft};S.overlay={...over};world.dress();save();paint();mod.close()}};
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const {page:p,task,op,key:k}=b.dataset;
@@ -4039,6 +4077,12 @@ function avatar(c,l,portrait=false,turn=0){
 const outfitSlots=['weapon',...parts];
 function appearance(look=S.look,mask=S.overlay){
  const out={...look},trim={},metal={};
+ if(!look.classic){
+  const n=look.trainer;
+  return {...look,body:n===1||n===2?1:0,face:n===1||n===2?1:0,beard:0,
+   head:0,style:4,skin:[2,1,0,3][n],hair:[1,1,0,5][n],armour:0,boots:0,pants:0,gloves:1,
+   trim,metal:{head:coatColors[look.coat],torso:coatColors[look.coat],pants:'353243',boots:'794328',gloves:'60382b'}}
+ }
  if(S.enchanted&&!mask.weapon)out.weapon=2;
  outfitSlots.forEach((k,i)=>{
   const a=S.worn[i];if(!a||mask[k])return;
@@ -4059,15 +4103,17 @@ function appearance(look=S.look,mask=S.overlay){
  return {...out,trim,metal}
 }
 function editorPanel(){
+ if(!draft.classic)return starterPanel();
  function field(k){
   const name=({style:'Hairstyle',hair:'Hair colour',beard:'Facial hair'})[k]||k;
   const i=outfitSlots.indexOf(k),a=S.worn[i];
   let options=(k==='weapon'?weaponLooks[draft.primary]:wardrobes[k]).map((label,n)=>'<option value="'+n+'" '+(draft[k]===n?'selected ':'')+(n===3&&parts.includes(k)&&!S.unlocks.includes(k)?'disabled>'+label+' · Locked':'>'+label)+'</option>').join('');
   return '<div class="choice"><label for="opt-'+k+'">'+name+'</label><select id="opt-'+k+'" data-part="'+k+'">'+options+'</select>'+(i<0?'':'<label class="mask"><input type="checkbox" data-mask="'+k+'" '+(over[k]?'checked':'')+'>Override</label><small id="wear-'+k+'"></small>')+'</div>'
  }
- return '<form id="renameform"><div class="atelier"><div class="preview"><canvas width="54" height="84" id="doll"></canvas><span id="visage"></span></div><div class="fitting"><label>Adventurer name<input name="hero" id="newname" value="'+esc(S.name)+'" required maxlength="14" autocomplete="off"></label><fieldset class="classpick"><legend>Primary weapon</legend>'+classes.map((s,i)=>'<label><input type="radio" name="primary" value="'+i+'" '+(draft.primary===i?'checked':'')+'><strong>'+armsNames[i]+'</strong><small>'+s+'</small></label>').join('')+'</fieldset><div id="specialty"></div><div class="features">'+['body','face','skin','hair','style','beard'].map(field).join('')+'</div><h3>Wardrobe</h3><p>Equipped gear shows by default. Check Override to keep your chosen style in that slot. Only equipment grants stats.</p>'+outfitSlots.map(field).join('')+'</div></div><button class="btn save">Save character</button></form>'
+ return '<form id="renameform"><button type="button" class="btn" data-team-mode="0">Choose a trainer and Idlemon</button><div class="atelier"><div class="preview"><canvas width="54" height="84" id="doll"></canvas><span id="visage"></span></div><div class="fitting"><label>Adventurer name<input name="hero" id="newname" value="'+esc(S.name)+'" required maxlength="14" autocomplete="off"></label><fieldset class="classpick"><legend>Primary weapon</legend>'+classes.map((s,i)=>'<label><input type="radio" name="primary" value="'+i+'" '+(draft.primary===i?'checked':'')+'><strong>'+armsNames[i]+'</strong><small>'+s+'</small></label>').join('')+'</fieldset><div id="specialty"></div><div class="features">'+['body','face','skin','hair','style','beard'].map(field).join('')+'</div><h3>Wardrobe</h3><p>Equipped gear shows by default. Check Override to keep your chosen style in that slot. Only equipment grants stats.</p>'+outfitSlots.map(field).join('')+'</div></div><button class="btn save">Save character</button></form>'
 }
 function previewLook(){
+ if(!draft.classic)return paintTeam();
  $('specialty').textContent=['Automatic fire spells','Automatic sword swings','Automatic bow shots'][draft.primary];
  [...$('opt-weapon').options].forEach((opt,i)=>opt.textContent=weaponLooks[draft.primary][i]);
  const l=appearance(draft,over);avatar($('doll'),l);
@@ -4093,6 +4139,62 @@ for(let id of ['history','board'])$(id).addEventListener('click',()=>document.bo
 $('help').title='Field guide';
 
 
+
+const buddyTypes=['Fire','Water','Grass','Electric'],buddyMoves=['Coal Bite','Bubble Ward','Briar Bind','Static Pounce'];
+const teamHues=['Ember','Sapphire','Moss','Amber','Teal','Plum','Rose'];
+function starterPanel(){
+ const cards=(key,names)=>'<div class="lineup '+key+'">'+names.map((name,i)=>
+  '<button type="button" data-pick="'+key+'" data-index="'+i+'" style="--hue:#'+coatColors[i]+'"><canvas></canvas><b>'+name+'</b>'+
+  (key==='buddy'?'<small>'+buddyTypes[i]+'</small>':'')+'</button>').join('')+'</div>';
+ return '<form id="renameform" class="teamForm"><div class="teamRow"><label for="newname">Name</label><input name="hero" id="newname" required maxlength="14" autocomplete="off" value="'+esc(S.name)+'"><button type="button" data-team-mode="1">Classic character</button></div>'+
+  '<div class="teamRow"><strong>Trainer</strong><div class="dyes">'+teamHues.map((label,i)=>'<button type="button" title="'+label+'" aria-label="'+label+'" data-pick="coat" data-index="'+i+'" style="background:#'+coatColors[i]+'"></button>').join('')+'</div></div>'+
+  cards('trainer',trainerNames)+'<div class="teamRow"><strong>Starter Idlemon</strong><span id="teamMove"></span></div>'+cards('buddy',buddyNames)+
+  '<div class="teamRow skillPick">Training '+['Magic','Melee','Ranged'].map((name,i)=>'<label><input name="primary" type="radio" value="'+i+'" '+(draft.primary===i?'checked ':'')+(S.battle?'disabled':'')+'>'+name+'</label>').join('')+'</div>'+
+  '<small>Gear still sets your stats. Your Idlemon attacks automatically on hunts.</small>'+
+  '<button class="btn save">'+(S.look.chosen?'Save team':'Start together')+'</button></form>'
+}
+function drawTeamCanvas(c,k,i,coat){
+ const art=world.teamSprite(k,i,coat);
+ c.width=art.width;c.height=art.height;c.getContext('2d').drawImage(art,0,0)
+}
+function paintTeam(){
+ if(!$('teamMove'))return;
+ for(const button of panel.querySelectorAll('[data-pick]')){
+  const k=button.dataset.pick,i=+button.dataset.index;
+  button.setAttribute('aria-pressed',draft[k]===i);
+  if(k!=='coat')drawTeamCanvas(button.querySelector('canvas'),k,i,k==='trainer'&&draft.trainer===i?draft.coat:i)
+ }
+ $('teamMove').textContent=buddyMoves[draft.buddy]
+}
+panel.addEventListener('click',e=>{
+ const b=e.target.closest('[data-team-mode],[data-pick]');if(!b)return;
+ if(b.dataset.teamMode!=null){
+  const name=$('newname').value;draft.classic=+b.dataset.teamMode;
+  drawPanel();$('newname').value=name;mod.scrollTop=0;return
+ }
+ const k=b.dataset.pick,i=+b.dataset.index;
+ if(k==='trainer'&&draft.trainer!==i)draft.coat=i;
+ draft[k]=i;paintTeam()
+});
+let teamSignature;
+function teamHud(){
+ if(!world)return;
+ const l=appearance(),signature=JSON.stringify(l);
+ if(teamSignature===signature)return;
+ const c=$('face'),box=$('teamBadge'),i=l.buddy;
+ c.classList.toggle('trainerFace',!l.classic);
+ if(l.classic){
+  avatar(c,l,true);box.innerHTML='<button data-page="rename">Choose a trainer &amp; buddy ›</button>'
+ }else{
+  const ctx=c.getContext('2d'),art=world.teamSprite('trainer',l.trainer,l.coat);
+  ctx.clearRect(0,0,54,54);ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(art,7,4,54,54,0,0,54,54);
+  box.innerHTML=l.chosen?'<button data-page="rename" title="Edit trainer and Idlemon"><canvas></canvas><b>'+buddyNames[i]+'</b><span style="color:#'+coatColors[i]+'">'+buddyTypes[i]+'</span> ›</button>':
+   '<button data-page="rename" class="firstTeam">Choose your team ›<span><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas></span></button>';
+  box.querySelectorAll('canvas').forEach((canvas,j)=>drawTeamCanvas(canvas,'buddy',l.chosen?i:j))
+ }
+ teamSignature=signature
+}
 
 let craftSite,plannedGear,selectedArea,planned='wood',amount='10',book='gather',expanded='';
 const groupOf=id=>id==='rest'?'camp':category(jobs[id]);
@@ -5932,7 +6034,7 @@ function cloakPanel(f,H){
 }
 function rig(a){
  let H=a.type=='hero',B=a.boss,s=H?'H':B?'B':'S',t=a.body;
- a.rig=s;part(t,s+'torso',f=>H?mageTunic(f):skeletonBody(f,B));
+ a.rig=s;a.tunic=part(t,s+'torso',f=>H?mageTunic(f):skeletonBody(f,B));
  let helmet=a.temper>.49;
  a.head=part(t,s+'head'+helmet,f=>H?mageHead(f):skeletonHead(f,B,helmet),0,.614,.018);
  if(H||B)a.cape=part(t,s+'cape',f=>H?mageMantle(f):cloakPanel(f,H),0,.534,-.035);
@@ -5994,7 +6096,9 @@ function humanMotion(a,dt){
  foot[2].rotation.set(.52*raise+.35*curl-.061,-.143*k,.007*k);
  }
  let shoulder=new V(.24*k,.494,0),pos;
- if(H&&a.armed){physicalPose(a,i,arm,shoulder,m,ph,attack,reach,curl)}else if(H&&a.kind===2&&(a.remote?!a.working:!activeSite||raids[S.task])){
+ if(H&&a.isTrainer&&!(a.remote?a.working:activeSite&&!raids[S.task])){
+  trainerArms(a,i,shoulder,ph,m,reach)
+ }else if(H&&a.armed){physicalPose(a,i,arm,shoulder,m,ph,attack,reach,curl)}else if(H&&a.kind===2&&(a.remote?!a.working:!activeSite||raids[S.task])){
  // Swing the empty hand opposite its foot while the bow is slung.
  const wrist=new V(k*.323,-.104+.046*m,.076+k*.232*cos(ph)*m);
  jointPose(arm,shoulder,wrist,new V(k*.41,-1,-.42),.344,.321);
@@ -6787,7 +6891,7 @@ function portraitInk(kind,index,flip,flash,peer){
  if(!faces.has(key))faces.set(key,peer?headTile(index,peer.look):portraitMap(kind,index));
  let face=faces.get(key);
  let mat=new T.ShaderMaterial({uniforms:{face:{value:face},mode:spritePass,grid,
- span:{value:new T.Vector2(face.image.width,face.image.height)},flip:{value:flip?-1:1},hurt:{value:flash?1:0},magnify:{value:kind=='king'?1.64:1}},
+ span:{value:new T.Vector2(face.image.width,face.image.height)},flip:{value:flip?-1:1},hurt:{value:flash?1:0},magnify:{value:kind=='king'?1.64:kind==='hero'&&!(peer?.look||S.look).classic?1.24:1}},
  vertexShader:`
  uniform vec2 grid,span; uniform float magnify,flip;uniform int mode;varying vec2 st;
  void main(){
@@ -6821,6 +6925,7 @@ function celPose(a){
  let m=new T.Mesh(flat,mat);
  m.layers.set(a.ally?4+a.i:1);m.frustumCulled=false;
  a.head.add(m);a.portrait=m;m.position.set(0,a.rat?.018:a.boss?.203:a.type=='hero'?.079:a.ally?.182:.145,a.rat?.074:.022)}
+ if(kind==='hero')a.portrait.position.y=a.isTrainer?.176:.079;
  a.portrait.material=mat;
  a.portrait.visible=!a.roll;
  if(!a.roll)a.head.layers.set(a.ally?10:2)
@@ -7114,7 +7219,7 @@ function head(a,b){
  if(dist(a,b)<.03)return null;
  if(dist(a,b)<7&&clear(a,b,a.r)&&free(b.x,b.z,a.r))return angle(a,b);
  if(!a.route||a.dest!==b||sim>a.until){
- a.route=path(a,b);a.dest=b;a.until=sim+.53+rnd()*.22}
+ a.route=path(a,b);a.dest=b;a.until=sim+.53+(a.mount ? .5 : rnd())*.22}
  while(a.route.length&&(dist(a,a.route[0])<.24||(a.route.length>1&&clear(a,a.route[1],a.r))))a.route.shift();
  return angle(a,a.route[0]||b)}
 function nearest(a,arr,keep=()=>true){
@@ -7707,7 +7812,7 @@ function stepVapor(dt){
  }}
 function paintSpellPixels(point){
 // A small rotating spiral winds up around the actual casting hand, then opens out.
-if(hero.strike&&!hero.roll&&!hero.kind&&(!activeSite||raids[S.task])){
+if(!hero.isTrainer&&hero.strike&&!hero.roll&&!hero.kind&&(!activeSite||raids[S.task])){
  const stage=1-hero.strike/hero.duration;
  const hand=hero.magic.getWorldPosition(axisV);
  const kind=hero.spell==='fire'?0:hero.spell==='lightning'?1:2;
@@ -8639,6 +8744,7 @@ function flamesAndLight(){
  let n=0;
  function point(x,y,z,r,g,b,glyph=0){if(n>=sparkSize.length)return;sparkSize[n]=glyph;let i=3*n++;dustPos[i]=x;dustPos[i+1]=y;dustPos[i+2]=z;dustCol[i]=r;dustCol[i+1]=g;dustCol[i+2]=b}
  let x=hero.x,z=hero.z;
+ teamParticles(point);
  for(let f of flames){
  let g=f.g,t=drawTime+f.t;g.getWorldPosition(f.world);
  if(!f.isHero&&dist(f.world,browse||hero)>zoom*1.4)continue;
@@ -8836,16 +8942,21 @@ function poseAt(a,dt,t){
 function render(dt){
  const blend=phase!="play"?1:clamp(acc/fixedStep,0,1);
  drawTime=max(0,sim-(1-blend)*fixedStep);
- if(hero.kind===2&&hero.bowDrawn!==bowInUse())updateHands();
+ if(!hero.isTrainer&&hero.kind===2&&hero.bowDrawn!==bowInUse())updateHands();
  for(let a of actors)if(!a.dead){
  a.g.visible=!(a===hero&&S.rebirth)&&dist(a,browse||hero)<zoom*1.57;
  if(a.g.visible)poseAt(a,dt,blend)}
+ paintBuddy(hero,dt);
  for(let o of props){
  let center=browse||hero,x=o.x-center.x,z=o.z-center.z;
  o.g.visible=hypot(x,z)<zoom*1.84;
  if(o.cut){
  let cut=o.coversGate||(abs(x-z)<2.21&&x+z>.25&&x+z<6.85);
  if(o.cut===2&&gate.open&&o.z===gate.z&&o.x>gate.x&&o.x<gate.x+5)cut=true;
+ if(!cut&&hero.buddy?.mount.visible){
+  const u=o.x-hero.buddy.x,v=o.z-hero.buddy.z;
+  cut=abs(u-v)<1.92&&u+v>.21&&u+v<7.9
+ }
  if(o.cut===1&&!cut)cut=foes.some(a=>!a.dead&&dist(a,hero)<4.1&&abs(o.x-a.x-o.z+a.z)<1.68&&o.x+o.z>a.x+a.z&&o.x+o.z<a.x+a.z+4.73);
  o.g.scale.y=lerp(o.g.scale.y,cut?.156:1,1-Math.exp(-dt*18))}}
  paintMagic(blend);flamesAndLight();packDebris();
@@ -10299,6 +10410,7 @@ function clearEncounter(){
  if(tool?.userData.roasting)tool.userData.roasting.rack.visible=true;
  if(tool)dispose(tool);if(hookLine)dispose(hookLine);tool=hookLine=waterBob=null;
  for(const b of arrows)b.g.removeFromParent();arrows.length=0;hero.swing=null;hero.launch=0;hero.dx=hero.dz=hero.vx=hero.vz=hero.stun=hero.roll=hero.strike=hero.cool=hero.wantBolt=hero.wantSpirit=hero.wantFire=0;hero.incant=null;hero.speed=0;hero.hp=S.hp;hero.route=null;
+ if(hero.buddy)hero.buddy.cast=null;
  phase='play';nextWave=venom=0;activeSite=null;destination=null;trail=[];ringMark.visible=false;S.target=null;updateHands();
 }
 function walkTo(site,point){
@@ -10661,6 +10773,7 @@ function headTile(turn,l=appearance()){
   if(h===3)for(let j=5;j<=17;j+=3){run(j,8,gold);run(j,7,glint);run(j,6,gold)}
   run(11,9,glint)
  }
+ if(!l.classic)trainerHat(l.trainer,turn,run,stamp,cloth,hair);
  const tex=new T.DataTexture(data,W,H);tex.needsUpdate=true;return tex
 }
 function dress(){
@@ -10671,6 +10784,12 @@ function dress(){
 }
 function dressFigure(hero,l,inkTable){
  const b=l.body;
+ hero.isTrainer=!l.classic;
+ hero.cape.visible=!hero.isTrainer;
+ hero.hem.visible=!hero.isTrainer;
+ hero.tunic.visible=!hero.isTrainer;
+ hero.trainerId=l.trainer;
+ if(!hero.remote)syncBuddy(hero,l);
  hero.body.scale.x=b?.84:1.06;hero.hem.scale.x=b?.89:1;
  hero.cape.scale.y=l.torso===2?1:.9;hero.scale=b?1.05:1.13;hero.root.scale.setScalar(hero.scale);
  for(const [i,partName] of ['torso','pants','boots','gloves','armour'].entries()){
@@ -10716,6 +10835,7 @@ function dressFigure(hero,l,inkTable){
   f.ball(.449,.107,.083,.021,.042,.045,0xffc45a,1);
   f.ball(.326,.089,.184,.033,.038,.019,0xf6b248,1)
  });
+ if(hero.isTrainer)trainerStyle(hero,l,attach);
  const style=l.armour;
  if(style&&style!==5)attach(hero.body,'chest'+style,f=>{
   for(let j=0;j<(style===6?5:3);j++){
@@ -10854,6 +10974,11 @@ function armHero(l,attach,h=hero){
   if(h.trail){h.trail.visible=false;h.pathTrail.length=0}
  }
  h.kind=p;h.finish=finish;
+ if(h.isTrainer){
+  h.launch=0;
+  if(h.trail){h.trail.visible=false;h.pathTrail.length=0}
+  updateHands(h);return
+ }
  const hand=h.arms[0][2],left=h.arms[1][2];
  if(p===0){
   attach(h.brand,'staff'+finish,f=>staffForm(f,w,c,tier,plus))
@@ -10917,6 +11042,12 @@ function bowInUse(){
  return !!(activeSite&&raids[S.task]&&focus&&!focus.dead&&S.mode==='running'&&!S.rebirth&&!voyage)
 }
 function updateHands(h=hero){
+ if(h.isTrainer){
+  h.brand.visible=h.armed=h.bowDrawn=false;
+  if(h.string)for(const mesh of [...h.string,h.nock])mesh.visible=false;
+  if(h.magic)h.handGlow.visible=h.magic.visible=false;
+  return
+ }
  const p=h.kind,busy=h.remote?h.working:!!activeSite&&!raids[S.task];
  h.brand.visible=!p&&!(busy&&['fish','food'].includes(siteKey(h.remote?h.job:S.task)));
  if(!h.remote)h.handGlow.visible=h.magic.visible=!p&&!busy;
@@ -10993,6 +11124,460 @@ function advanceArrows(dt){
   b.g.position.set(b.x,y,b.z);b.g.rotation.set(.22*cos(PI*q),b.dir,0,'YXZ');
   if(d>e.r+.18&&b.age<.7&&!e.dead)continue;
   b.g.removeFromParent();arrows.splice(i,1)
+ }
+}
+
+// Extra cel layers on the same five directional heads as the classic rig.
+// The silhouette is closed at the back so no facial features bleed through.
+function trainerHat(n,turn,run,stamp,cloth,hair){
+ const back=turn>=3,side=turn===2,x=turn===0?11:turn===1?13:16;
+ const gold=0xffc260,edge=0x221725,light=0xffefbb;
+ const pal={...cloth,k:edge,g:gold,w:light};
+ if(n===0||n===2){
+  for(let y=0;y<9;y++){
+   const r=[3,6,7,8,9,9,9,9,8][y],shift=n===2?Math.floor((y-7)*.36):0;
+   const start=11-r+shift;
+   run(start,y,cloth[0],r*2+1);
+   run(start+1,y,cloth[y===8?1:2],r*2-1);
+   run(start+1,y,cloth[y===8?2:3],r+1);
+   if(y<6)run(start+2,y,cloth[4],min(r,4));
+   if(y===1)run(start+3,y,cloth[5],4)
+  }
+  if(!n){
+   run(10,0,gold,3);
+   for(let i=0;i<6;i++)run(10-floor(i*.52),i+1,cloth[2]);
+   if(back){stamp(turn===4?8:5,6,['kkkkkkk','k121g1k','kkkgkgk'],pal)}
+   else{
+    const w=side?5:7;
+    for(let j=-w;j<=w;j++){
+     const y=7+floor(abs(j)*.4);
+     run(x+j,y-1,cloth[3]);run(x+j,y,cloth[4]);run(x+j,y+1,cloth[1]);run(x+j,y+2,edge)
+    }
+    stamp(x-2,3,['.ggg.','g101g','g1w1g','.ggg.'],pal)
+   }
+  }else{
+   run(4,8,0x3e241e,15);run(6,9,gold,10);
+   if(!back)stamp(turn?1:0,0,['.wwg..','.gwwg.','..gwg.','...wwg','...ggg','....g1','...gkg','....g.'],pal)
+  }
+ }else if(n===1){
+  for(let j=0;j<3;j++)run(3,5+j,cloth[4-j],17);
+  if(!back){
+   const lens=['.kkkg.','kgwwgk','gw432g','g3210g','kg10gk','.gggg.'];
+   stamp(side?12:turn?7:4,3,lens,pal);
+   if(!side)stamp(turn?14:12,3,lens,pal);
+   run(turn?13:10,5,gold,2)
+  }
+  stamp(2,6,['.32.','3432','123.','02..'],pal)
+ }else{
+  // Swept silver locks with a dark undercut.
+  const silver={x:edge,a:0x645572,b:0xa89ba9,c:0xe4d7cd,d:0xfff5dc};
+  stamp(1,0,['........xx..xx.....','....xx.xdcxxbcx....','..xxdcxcdcccbdcxx..','.xcdccdccdcbccbdcx.','xabddccbddccbccbcxx','.xabcbcdccbbccbaax.','..xaaabbbccbbaaax..','..xabccbccbbaabx...','..xabbbabbaaaax....','...xaaaxxaaaax.....'],silver)
+ }
+ // Sideburns and the little lock below the hat.
+ if(!back){
+  for(let j=0;j<5;j++){
+   const u=side?10:turn?6:4;
+   run(u,j+9,hair[1],3);run(u+1,j+9,hair[3],j===4?1:2)
+  }
+ }
+}
+function trainerStyle(h,l,attach){
+ const n=l.trainer,cloth=0x4574ab,trim=0xeeb05e,coal=0x2b2731,boots=0x673221;
+ h.body.scale.x=n===1||n===2?.9:1;
+ h.scale=1.12;h.root.scale.setScalar(h.scale);
+ attach(h.body,'trainerCoat'+n,f=>{
+  f.loft([[-.09,.198,.145],[.04,.187,.142],[.23,.167,.128],[.42,.245,.158],[.5,.247,.136],[.56,.139,.11]],n===2?0x86402a:cloth,n===2?24:13);
+  f.stick([0,.49,0],[0,.68,0],.088,skin,15);
+  for(const s of [-1,1]){
+   f.curve([[s*.18,.517,.087],[s*.10,.41,.159],[s*.063,.26,.14],[s*.072,.035,.137]],.023,trim,24);
+   f.ball(.10*s,.44,.159,.022,.021,.02,0xffecac,5)
+  }
+  f.loft([[.06,.074,.021,0,.141],[.33,.07,.028,0,.141],[.46,.105,.02,0,.149]],n===1?0xffe9c2:coal,24);
+  f.ring(0,.042,0,.192,.15,.035,boots,24);
+  f.ball(0,.048,.157,.066,.05,.024,trim,24);f.ball(0,.048,.178,.034,.023,.014,coal,24);
+  if(n===3)f.loft([[.445,.218,.175],[.524,.268,.193],[.586,.172,.155]],cloth,13,16,(u,v)=>1+.062*sin(u*6+4*v));
+  if(!n){
+   for(const k of [-1,1]){
+    f.stick([k*.08,.41,.162],[k*.187,.562,.10],.063,cloth,13,.88,5);
+    f.ball(k*.128,.459,.19,.022,.022,.016,trim,24)
+   }
+   // The satchel strap wraps around to meet the buckle over the shoulder.
+   f.curve([[-.21,.50,.116],[-.209,.543,-.032],[-.163,.48,-.143],[.036,.253,-.154],[.24,.11,-.083]],.041,boots,24);
+   f.ball(-.046,.346,-.191,.046,.041,.014,trim,24);
+   f.ball(-.046,.346,-.201,.019,.017,.01,coal,24)
+  }
+  if(n===3){
+   f.ball(0,.276,-.208,.222,.302,.164,0x9f6130,24);
+   f.ball(0,.21,-.311,.181,.17,.08,0x6c3d26,24);
+   f.ball(0,.292,-.367,.158,.082,.055,0xc97a39,24);
+   f.stick([0,.318,-.406],[0,.145,-.386],.036,boots,24);
+   f.ball(0,.21,-.42,.042,.027,.015,trim,24);
+   f.stick([-.32,.537,-.21],[.32,.537,-.21],.115,0xd4a269,24);
+   for(let k of [-1,1]){
+    f.stick([k*.13,.537,-.21],[k*.183,.537,-.21],.123,boots,24);
+    f.ball(k*.32,.537,-.21,.013,.074,.075,boots,24);
+    f.ball(k*.325,.537,-.21,.015,.048,.045,0xe8b476,24)
+   }
+   f.curve([[.098,.54,-.168],[.24,.37,-.276],[.336,.19,-.314]],.074,cloth,13)
+  }
+  if(n===1)for(const k of [-1,1]){
+   // Leave the coat open over a cream shirt. The split panels frame the legs.
+   const fall=(u,v)=>new V(k*(.105+.117*v+u*.114),.088-v*(.43+.083*u),.127-.204*u+.056*sin(PI*u)+v*.037);
+   f.patch(8,6,fall,cloth,13,true,true);
+   f.curve([[0,0],[0,.98],[.55,.98],[1,.98]].map(([u,v])=>fall(u,v).toArray()),.017,trim,24)
+  }
+  if(n===2){
+   f.loft([[.287,.338,.204,0,-.055],[.447,.347,.20,0,-.036],[.59,.19,.161]],cloth,13,20,(u,v)=>1+.045*sin(9*u));
+   f.ring(0,.30,-.055,.339,.21,.015,trim,24);
+   f.ball(0,.45,.189,.056,.065,.034,trim,24);
+   f.ball(0,.45,.219,.033,.044,.024,0x67e1ac,5)
+  }
+ });
+ if(n===1||n===2)attach(h.body,'coatTail'+n,f=>{
+  const len=n===1?.665:.54;
+  const hem=(u,v)=>new V((u-.5)*(.404+.264*v),.50-len*v-(n===1?.29:.08)*v,-.14-.17*v-.049*cos(u*5-2.5)+.027*sin(21*u));
+  f.patch(22,7,hem,cloth,13,true,true);
+  f.curve([0,.25,.5,.75,1].map(u=>hem(u,.975).toArray()),.014,trim,24)
+ });
+ if(n===1||n===2)attach(h.body,'tresses'+n,f=>{
+  if(n===1){
+   for(let i=0;i<7;i++){
+    const y=.92-i*.086;
+    f.ball((i%2?-.09:.035),y,-.218-.018*i,.14-i*.007,.157,.14,0x362335,24);
+    f.ball(-.101,y+.02,-.315-.017*i,.06,.07,.065,0x58404a,24)
+   }
+   f.ball(0,.88,-.205,.166,.056,.112,cloth,13)
+  }else{
+   for(let j=0;j<8;j++)f.ball(-.18+.024*(j%2),.74-j*.052,.055+min(.115,j*.026),.054,.067,.057,j%2?0xd15b19:0x9e3519,24);
+   f.ball(-.162,.339,.174,.047,.034,.046,trim,24)
+  }
+ })
+}
+function trainerArms(a,i,shoulder,ph,m,reach){
+ const arm=a.arms[i],k=i?1:-1;
+ const hand=new V(.326*k,-.083+.058*m,.097+k*.27*cos(ph)*m);
+ // At rest Rook holds the strap, Mira and Briar rest a hand on a hip.
+ if(a.trainerId===0&&!i)hand.lerp(new V(-.112,.361,.225),1-m);
+ if((a.trainerId===1||a.trainerId===2)&&i)hand.lerp(new V(.218,.079,.175),1-m);
+ if(a.trainerId===3)hand.z+=.036*(1-m);
+ if(i===0)hand.lerp(new V(-.187,.618,.635),reach);
+ else hand.lerp(new V(.28,.26,.24),reach);
+ jointPose(arm,shoulder,hand,new V(.5*k,-1,-.18),.344,.321);
+ arm[2].rotation.set(.18+reach,.103*k,0)
+}
+
+// Cache a single portrait of each outfit, rendered from the live models.
+// The picker must not create simulation actors or disturb the world camera.
+const teamPortraits=new Map();
+function teamSprite(kind,n,coat=0){
+ const person=kind==='trainer',key=kind+n+'-'+(person?coat:0);
+ if(teamPortraits.has(key))return teamPortraits.get(key);
+ const stage=new T.Scene(),w=person?68:74,h=person?106:66,mid=person?1.15:.61;
+ const camera=new T.OrthographicCamera(-w/84,w/84,h/84,-h/84,.01,40);
+ camera.position.set(0,mid+2.65,14);camera.lookAt(0,mid,0);camera.layers.set(1);
+ let a;
+ if(person){
+  const look=appearance({...initialLook,trainer:n,coat},{});
+  a=actor('hero',0,0,0,true);stage.add(a.g);
+  Object.assign(a,{remote:true,look,face:.52,bend:0,recoil:0,guardLift:0,duration:1,combo:0,faces:new Map(),prints:new Map(),ink:drawFig(0),job:''});
+  a.palette=new T.DataTexture(inkTable.image.data.slice(),inkTable.image.width,inkTable.image.height);
+  a.ink.uniforms.palette.value=a.palette;
+  rig(a);a.cape.geometry=a.cape.geometry.clone();a.cape.geometry.userData={shared:false};
+  dressFigure(a,look,a.palette);animate(a,0);a.g.position.y=0
+ }else{
+  const p=buddyModel(stage,n);p.phase=0;p.mount.rotation.y=-.53;buddyPose(p,1,0,0);
+  p.tail.rotation.y=-.77
+ }
+ const target=renderer.getRenderTarget(),c=renderer.getClearColor(new T.Color()),alpha=renderer.getClearAlpha(),prev=grid.value.clone(),mode=spritePass.value;
+ const rt=new T.WebGLRenderTarget(w,h),buf=new Uint8Array(w*h*4);
+ try{
+  grid.value.set(w,h);spritePass.value=1;renderer.setClearColor(0,0);renderer.setRenderTarget(rt);
+  renderer.clear();renderer.render(stage,camera);renderer.readRenderTargetPixels(rt,0,0,w,h,buf)
+ }finally{
+  renderer.setRenderTarget(target);renderer.setClearColor(c,alpha);spritePass.value=mode;grid.value.copy(prev);
+  rt.dispose();dispose(stage);
+  if(a){
+   a.ink.dispose();a.palette.dispose();
+   for(const cache of [a.prints,a.faces])for(const item of cache.values())item.dispose()
+  }
+ }
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+ const ctx=canvas.getContext('2d'),pic=ctx.createImageData(w,h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=4*(x+(h-y-1)*w),j=4*(x+y*w);
+  if(buf[i+3])pic.data.set(buf.subarray(i,i+4),j);
+  else if(buf[i+7]||buf[i-1]||buf[i+3-4*w]||buf[i+3+4*w])pic.data.set([16,12,24,255],j)
+ }
+ ctx.putImageData(pic,0,0);teamPortraits.set(key,canvas);return canvas
+}
+
+// Companion rigs share the dungeon's Form cache and pixel/depth pass.
+// They live outside the encounter arrays and never award extra combat rolls.
+const elements=[0xff6925,0x56caff,0x8bdb50,0xffdb32];
+function buddyModel(parent,k){
+ const mount=group(parent),body=group(mount),neck=group(body,0,k===1?.37:.415,.164);
+ const p={mount,body,neck,k,feet:[],ears:[]};
+ const fire=k===0,water=k===1,grass=k===2,volt=k===3;
+ const main=[0xef6a1c,0x318bec,0x9cdb6c,0xffb718][k];
+ const soft=[0xffdda0,0xbbf6ff,0xd4f68d,0xffe064][k];
+ const dark=[0x773119,0x1756ae,0x307032,0x472536][k];
+ const ink=0x201623,white=0xfff6d1;
+ function limb(at,name,fn,x=0,y=0,z=0){
+  const m=part(at,'buddy'+k+name,fn,x,y,z);
+  m.material=strongInk;m.layers.set(1);return m
+ }
+ limb(body,'belly',f=>{
+  f.ball(0,0,0,.275,.277,.35,main,24);
+  f.ball(0,-.056,.123,.218,.211,.274,soft,24);
+  if(water){
+   f.ball(0,.278,-.236,.292,.299,.295,0x176cc5,24);
+   f.ball(0,.317,-.241,.265,.267,.28,0x40b4f3,24);
+   f.ball(-.105,.505,-.275,.105,.044,.098,0xc2f6ff,5);
+   f.ball(.068,.545,-.283,.041,.044,.04,white,5)
+  }
+  if(grass||water){
+   for(let j=0;j<9;j++){
+    const a=tau*j/9;
+    f.ball(.255*sin(a),.178,.1+.21*cos(a),.103,.106,.157,water?0xcff9ff:j%2?0x429036:0x63b72f,24,.43,a,0)
+   }
+   if(grass){
+    for(let j=0;j<5;j++)f.ball(.063*cos(j*tau/5),.156+.056*sin(j*tau/5),.435,.043,.051,.037,0xff8979,24);
+    f.ball(0,.15,.472,.039,.041,.024,0xffcc43,5)
+   }
+  }
+  if(volt)for(let d of [-1,1]){
+   f.stick([d*.20,.127,.22],[0,-.098,.365],.076,white,24,.15);
+   f.stick([d*.24,.061,-.125],[d*.275,-.048,.05],.06,dark,24,.04)
+  }
+ });
+ const eyes=group(neck);
+ p.eyes=eyes;
+ limb(neck,'head',f=>{
+  f.ball(0,0,0,.366,water?.21:.3,.308,main,24);
+  f.ball(0,-.097,.112,.327,.168,.264,soft,24);
+  for(const s of [-1,1]){
+   if(water)f.ball(.196*s,.142,.07,.18,.204,.18,main,24);
+   if(grass)f.stick([.18*s,-.11,0],[.438*s,-.056,-.019],.137,soft,24,.03);
+   if(fire)f.ball(.229*s,.068,-.179,.111,.136,.123,dark,24);
+   f.ball(.214*s,-.091,.303,.05,.019,.038,fire?0xff963e:water?0x4daced:grass?0x74bf53:0xff8b14,24)
+  }
+  f.ball(0,-.08,.371,.039,.024,.015,ink,24);
+  f.curve([[-.08,-.128,.367],[0,-.15,.365],[.08,-.117,.367]],.012,ink,24);
+  if(fire){
+   for(let j=0;j<4;j++){
+    f.ball(0,.23-j*.03,.088-j*.113,.123,.105,.117,0x472b31,24);
+    f.stick([0,.257-j*.026,.111-j*.11],[0,.364-j*.029,.042-j*.116],.067,j===0?0xffb11e:ink,24,.03)
+   }
+  }
+  if(volt||grass){
+   const c=volt?white:0x367d32;
+   f.stick([-.035,.269,.108],[.074,.187,.254],.069,c,24,.8);
+   f.stick([.074,.195,.253],[-.029,.063,.318],.068,c,24,.08)
+  }
+ });
+ limb(eyes,'eyes',f=>{
+  for(const s of [-1,1]){
+   const y=water?.169:.031,x=s*(water?.192:.156),z=water?.205:.277,w=water?.14:.094;
+   const slope=volt?.44*s:0;
+   const h=water?.168:volt?.069:.119;
+   const iris=water?0xfbc335:grass?0xa13846:volt?0xf5731d:0xbd4518;
+   f.ball(x,y,z,w,h,.058,ink,24,0,0,slope);
+   f.ball(x,y,z+.025,w*.86,h*.86,.049,water?0xffe376:white,5,0,0,slope);
+   f.ball(x-.012*s,y,z+.052,w*.59,h*.775,.036,iris,24);
+   f.ball(x-.014*s,y+.008,z+.078,w*.42,h*.646,.023,ink,24);
+   f.ball(x-.031,y+h*.32,z+.098,.022,.022,.015,0xffffff,5);
+   if(volt)f.stick([.045*s,.041,.36],[.29*s,.137,.30],.033,ink,24,.58)
+  }
+ });
+ if(grass||volt)for(const s of [-1,1]){
+  const ear=limb(neck,'ear'+s,f=>{
+   f.loft([[-.06,.153,.12],[.11,.141,.091],[.247,.093,.064],[.381,.012,.009]],volt?dark:0x226b35,24,10);
+   f.loft([[-.02,.142,.056,0,.063],[.123,.105,.041,0,.05],[.29,.018,.014,0,.039]],main,24,9);
+   f.ball(0,.103,.094,.061,.128,.018,volt?0x683729:0xffd28a,24);
+  },s*.236,.121,-.044);ear.rotation.z=-s*(volt?.89:.55);p.ears.push(ear)
+ }
+ const tail=group(body,0,-.051,-.209);p.tail=tail;
+ if(!water)limb(tail,'tail',f=>{
+  if(fire){
+   f.curve([[0,0,0],[0,-.084,-.273],[.044,.028,-.522],[.052,.344,-.63]],.082,main,24);
+   f.ball(.055,.405,-.63,.111,.15,.113,0xf55110,5);
+   f.stick([.048,.414,-.61],[.103,.683,-.69],.097,0xffb81f,5,.01);
+   f.ball(.062,.426,-.582,.072,.11,.085,0xffe55c,5)
+  }else if(grass){
+   f.curve([[0,0,0],[0,.05,-.28],[.025,.369,-.551],[.046,.557,-.439],[.035,.411,-.337]],.086,0x529638,24);
+   f.ball(.04,.407,-.331,.065,.088,.042,0xacf855,24);
+   for(const s of [-1,1])f.ball(s*.092,.206,-.479,.071,.191,.063,main,24,-.63,0,-s*.74)
+  }else{
+   const v=[[0,0,0],[0,.06,-.379],[0,.236,-.28],[0,.343,-.617],[0,.486,-.446],[0,.70,-.752]];
+   for(let j=1;j<v.length;j++){
+    f.stick(v[j-1],v[j],.074,dark,24,j===5?.07:1,5);
+    for(const s of [-1,1])f.stick([s*.045,...v[j-1].slice(1)],[s*.045,...v[j].slice(1)],.052,0xffd032,5,j===5?.03:1,4)
+   }
+  }
+ });
+ for(let j=0;j<4;j++){
+  const s=j%2?1:-1,front=j<2,paw=volt?ink:soft;
+  const leg=limb(body,'limb'+j,f=>{
+   if(water&&!front)f.ball(s*.071,-.096,-.06,.14,.152,.209,0x327bdb,24);
+   f.stick([0,0,0],[s*.041,-.261,.041],.088,main,24,.76);
+   f.ball(.043*s,-.271,.076,.089,.068,.127,paw,24);
+   for(let v=-1;v<=1;v++)f.ball(.042*s+v*.05,-.284,.16-abs(v)*.023,.032,.041,water?.111:.047,water?0xc4f5fa:paw,24)
+  },s*(front?.164:.18),-.005,front?.191:-.176);
+  p.feet.push(leg)
+ }
+ return p
+}
+function syncBuddy(a,l){
+ if(a.buddy&&(l.classic||l.buddy!==a.buddy.k)){
+  dispose(a.buddy.mount);a.buddy=null
+ }
+ if(l.classic||a.buddy)return;
+ const p=a.buddy=buddyModel(level,l.buddy);
+ p.shadow=contact(p.mount,0,0,1.39,1.06);
+ Object.assign(p,{r:.204,phase:0,face:.48,goal:{x:0,z:0},step:0})
+}
+function buddyPose(p,t,pace,attack){
+ const hop=abs(sin(p.phase)),cycle=sin(p.phase);
+ const breath=sin(t*3.6+p.k);
+ const leap=[.13,.20,.09,.29][p.k],lunge=[.31,.08,.12,.46][p.k];
+ p.body.position.set(0,.344+.017*breath+pace*hop*(p.k===1?.288:.122)+attack*leap,attack*lunge);
+ p.body.rotation.set(.08*pace-.09*breath-.15*attack,0,cycle*.076*pace);
+ p.neck.rotation.x=-.27+.052*sin(t*2.9)+.31*attack;
+ p.neck.rotation.y=.13*sin(t*2.1)*(1-pace);
+ p.eyes.scale.y=t%4.31<.105?.09:1;
+ p.tail.rotation.y=.65+.41*sin(t*4.5+p.phase*.21);
+ p.tail.rotation.x=.18*sin(t*4.3)+attack*.4;
+ p.ears.forEach((ear,j)=>ear.rotation.x=.2*sin(t*3.4+j)+.48*attack);
+ p.feet.forEach((leg,j)=>leg.rotation.x=(p.k===1?(j<2?-1:1)*hop:cycle*(j===0||j===3?1:-1))*.82*pace+(j<2?-1:1)*attack*.97)
+}
+function buddyTarget(a,p,foe){
+ const goal=p.goal;
+ // Prefer a clear spot beside the trainer, then try the opposite side
+ // and the space behind. Only recompute on movement or a new encounter.
+ if(p.origin&&dist(p.origin,a)<.48&&p.foe===foe)return goal;
+ p.foe=foe;p.origin={x:a.x,z:a.z};
+ const forward=foe?angle(a,foe):a.face;
+ const side=sin(forward-PI/4)>0?-1:1;
+ let best=-Infinity;
+ for(let j=0;j<12;j++){
+  const d=PI*.75+j*PI/6,dx=sin(d),dz=cos(d),radius=foe?1.61:1.25;
+  const q={x:a.x+radius*dx,z:a.z+radius*dz};
+  if(!free(q.x,q.z,p.r)||!clear(a,q,p.r)||foe&&dist(foe,q)<1.16)continue;
+  if(a.remote&&dist(q,hero)<1.03)continue;
+  const lateral=(dx-dz)*.707;
+  const score=abs(lateral)*1.8+side*lateral*.35+(foe?1.6:-.39)*cos(d-forward)
+   -(foe&&abs((q.x-foe.x)-(q.z-foe.z))<1.15?3:0)
+   -(p.x==null?0:min(1,dist(p,q))*.23);
+  if(score>best){best=score;Object.assign(goal,q)}
+ }
+ if(best===-Infinity){goal.x=a.x;goal.z=a.z}
+ return goal
+}
+function paintBuddy(a,dt,site=null){
+ const p=a.buddy;if(!p)return;
+ p.mount.visible=a.g.visible&&(a.remote||!S.rebirth&&rising<.65);
+ if(!p.mount.visible&&(S.rebirth||rising>0))return;
+ const foe=a.remote?(a.fighting?site:null):focus&&!focus.dead?focus:null;
+ const q=buddyTarget(a,p,foe);
+ if(p.x==null){p.x=q.x;p.z=q.z}
+ const d=dist(p,q),step=min(d,min(dt,.1)*min(7.9,d*6.5));
+ let pace=0;
+ if(d>.026){
+  const dir=clear(p,q,p.r)?angle(p,q):head(p,q);
+  const x=p.x+step*sin(dir),z=p.z+step*cos(dir);
+  if(free(x,z,p.r)&&clear(p,{x,z},p.r)){
+   p.x=x;p.z=z;pace=min(1,d*2.9);p.phase+=step*4.1;p.step=dir
+  }
+ }
+ const t=drawTime;
+ let facing=foe?angle(p,foe):pace>.24?p.step:site?angle(p,site):a.face;
+ if(!foe&&pace<=.24&&!site)facing=PI*.25+(p.x-p.z>a.x-a.z?-.54:.54);
+ p.face+=wrap(facing-p.face)*(1-Math.exp(-dt*13));
+ const attack=a.remote?(foe?sin(PI*a.strike):0):p.cast?sin(PI*clamp((t-p.cast.time)/p.cast.length,0,1)):0;
+ p.mount.position.set(p.x,tiles.get(id(p.x,p.z))?.h||0,p.z);p.mount.rotation.y=p.face;
+ buddyPose(p,t,pace,attack);
+ if(a.remote&&foe&&p.lastStrike<a.strike)castBuddy(a,foe,.64);
+ p.lastStrike=a.strike
+}
+function castBuddy(a,e,length){
+ const p=a.buddy;if(!p)return;
+ p.cast={time:sim,length,x:e.x,z:e.z,y:e.rat||e.slime?.44:e.boss?1.29:.97};
+ if(!a.remote){a.casts.buddy=(a.casts.buddy||0)+1;sfx(['flare','cast','leaf','bolt'][p.k],.55)}
+}
+function teamParticles(point){
+ for(const a of [hero,...visitors.values()]){
+  const p=a.buddy;if(!p?.mount.visible||p.x==null)continue;
+  const s=p.cast,t=drawTime;
+  if(!p.k){
+   const f=p.tail.localToWorld(new V(.055,.51,-.63));
+   for(let j=0;j<6;j++){
+    const v=(t*2+j*.166)%1;
+    point(f.x+.06*sin(j*3+t*6),f.y+.26*v,f.z+.05*cos(5*j),1,.83-v*.56,.04,1+floor((1-v)*3))
+   }
+  }
+  if(!s)continue;
+  const u=(t-s.time)/s.length;if(u<0||u>1.7)continue;
+  const x=p.x+.26*sin(p.face),z=p.z+.26*cos(p.face),dx=s.x-x,dz=s.z-z;
+  const base=color(elements[p.k]),progress=clamp((u-.16)/.84,0,1);
+  const put=(v,offset,h,c,w)=>point(x+v*dx+offset,lerp(.80,s.y,v)+h,z+v*dz-offset,...c,-w);
+  if(u<.83&&!S.reduced){
+   // A short elemental command sigil on the actual wrist joint.
+   const hand=a.arms[0][2].getWorldPosition(axisV);
+   const r=.07+.106*sin(PI*u);
+   for(let j=0;j<12;j++){
+    const yaw=j*tau/12+t*6;
+    point(hand.x+r*cos(yaw),hand.y+.1+r*sin(yaw),hand.z-r*cos(yaw),...base,j%3?-2:-4)
+   }
+  }
+  if(u<.13)continue;
+  if(S.reduced){
+   if(u<1.02)put(progress,0,.33*sin(PI*progress),base,7);
+   continue
+  }
+  if(u<1.02){
+   if(p.k===3){
+    let old=0;
+    for(let j=1;j<=9;j++){
+     const wobble=j===9?0:.167*sin(j*5+floor(t*26)*7);
+     const n=min(1,progress*2.2);
+     for(let r=0;r<6;r++){
+      const v=r/6;
+      put((j-1+v)*n/9,lerp(old,wobble,v),.52*sin((j-1+v)*n*PI/9)+.067*sin(j*2),r%3?[1,.91,.13]:[1,1,.88],r%3?3:5)
+     }
+     old=wobble
+    }
+   }else for(let j=0;j<24;j++){
+    const v=progress-j*.019;if(v<0)break;
+    const h=.69*sin(v*PI),w=sin(v*15+t*15)*.1;
+    if(p.k===0){
+     put(v,.05*sin(7*j+t),h+.07*sin(t*54+j),[1,.27+.49*(1-j/24),.05],j<4?8:4);
+     if(j<7)put(v,0,h,[1,1,.71],4)
+    }else if(p.k===1){
+     const r=j*.86;
+     put(v,.057*sin(r),h+.09*cos(r),j%4?base:[.83,1,1],j<4?6:3)
+    }else{
+     put(v,w,h+.12*cos(v*15+t*15),j%2?base:[.86,1,.48],j%5?3:6);
+     put(v,-w,h-.12*cos(v*15+t*15),[.22,.76,.23],3)
+    }
+   }
+  }
+  if(p.k===1&&u<1.25){
+   for(let j=0;j<28;j++){
+    const a=j*tau/28,r=.21+.3*sin(PI*min(1,u));
+    put(0,cos(a)*r*.7,sin(a)*r,j%6?base:[.91,1,1],j%7?2:4)
+   }
+  }
+  if(u>=1&&s.hit!==false){
+   const r=(u-1)*.92;
+   if(p.k===2)for(let j=0;j<24;j++){
+    const angle=j*.53+t*9;
+    put(1,cos(angle)*.257,j*.054-.72+sin(angle)*.1,j%3?base:[.31,.73,.19],j%4?3:5)
+   }
+   for(let j=0;j<19;j++){
+    const q=tau*j/19;
+    put(1,cos(q)*r*.74,sin(q)*r,j%4?base:[1,1,.84],r<.3?4:2)
+   }
+  }
  }
 }
 
@@ -11264,6 +11849,7 @@ mini.onclick=e=>{
 // RNG consumption or extra lights are attached to somebody else's avatar.
 const visitors=new Map();
 function removeVisitor(a){
+ if(a.buddy)dispose(a.buddy.mount);
  a.label.remove();if(a.line)dispose(a.line);dispose(a.g);a.ink.dispose();a.palette.dispose();
  for(const cache of [a.prints,a.faces])for(const item of cache.values())item.dispose();
  visitors.delete(a.uid)
@@ -11278,7 +11864,7 @@ function makeVisitor(p,style){
  a.cape.geometry=a.cape.geometry.clone();a.cape.geometry.userData={shared:false};
  a.job=Object.hasOwn(jobs,p.job)?p.job:'';
  a.fighting=Object.hasOwn(raids,a.job);a.working=!!a.job&&!a.fighting;
- dressFigure(a,a.look,a.palette);
+ dressFigure(a,a.look,a.palette);syncBuddy(a,a.look);
  if(a.working)visitorTools(a,p);
  a.label.className='peerTag';$('view').append(a.label);
  visitors.set(p.id,a);
@@ -11325,7 +11911,7 @@ function paintVisitors(dt){
   a.gait+=a.speed*dt*3.5;
   const working=!!a.job&&a.job!=='rest'&&a.speed<.3;
   a.strike=working?(.999-(drawTime*.62)%1):0;
-  animate(a,dt);
+  animate(a,dt);paintBuddy(a,dt,sites[p.site]);
   if(a.held?.userData.flex){
    if(p.seconds>a.remaining+1)a.held.userData.flex.caught=sim;
    a.remaining=p.seconds;positionRod(a,a.held,a.line,a.site.bob,p.seconds)
@@ -11409,6 +11995,10 @@ function combatCue(type,b,value){
  if(type==='attack'){
   h.combo=h.combo%3+1;h.strike=h.duration=[.58,.67,.82][h.kind];
   h.spell=['fire','slash','draw'][h.kind];h.aimAt=e;
+  if(h.isTrainer){
+   h.strike=h.duration=[.51,.305,.69][h.kind];
+   castBuddy(h,e,h.duration);return
+  }
   if(h.kind===1){sfx('swish',1,.065);lastSword=ac?.currentTime??-10;h.casts.slashes=(h.casts.slashes||0)+1}
   else h.launch=h.kind===2?.49:.235
  }else if(type==='counter'){
@@ -11416,7 +12006,14 @@ function combatCue(type,b,value){
  }else{
   const target=type==='strike'?e:h;
   if(target===h){e.strike=e.duration=.4;e.wind=0;if(steel)sfx('swish',.62)}
-  else e.hp=b.hp;
+  else{
+   e.hp=b.hp;
+   if(h.isTrainer&&h.buddy){
+    if(!h.buddy.cast||sim-h.buddy.cast.time>1)castBuddy(h,e,.28);
+    h.buddy.cast.hit=typeof value==='number';
+    if(h.buddy.cast.hit)burst(e,elements[h.buddy.k],9,h.buddy.cast.y)
+   }
+  }
   numberAt(target,value,target===h);
   if(typeof value==='number'){
    target.flash=.103;target.stun=.126;
@@ -11426,7 +12023,7 @@ function combatCue(type,b,value){
    if(target===h){
     sfx('pain');if(steel)sfx('clang',.76,delay)
    }else{
-    if(h.kind===1&&steel)sfx('clang',.95,delay);
+    if(!h.isTrainer&&h.kind===1&&steel)sfx('clang',.95,delay);
     else if(!skeletal)sfx('hit');
     if(skeletal)sfx(e.hp?'bone':'collapse',1,delay+.035)
    }
@@ -11494,7 +12091,7 @@ $('sound').addEventListener('click',audio);
 document.addEventListener('visibilitychange',()=>{audio()});
 
  paintBestiary();startWorld();
- return {frame,audio,reconcile:()=>{
+ return {frame,audio,teamSprite,reconcile:()=>{
   voyage=null;$('curtain').hidden=true;
   if(S.station&&!S.trip&&!S.rebirth&&!S.travelEnd){
    const same=rooms[0].i===S.zone;
@@ -11533,7 +12130,7 @@ document.addEventListener('visibilitychange',()=>{audio()});
  tool=hookLine=null;takeTool(activeSite);drawn=-1
  },reset:restore,cancel:()=>{clearEncounter();S.destination=null},dress,region:regionNow,jobs:regionJobs,atSite:(job,i)=>activeSite?.job===job&&activeSite.i===i&&S.mode==='running',
  go:travelOrder,move:p=>walkTo(null,p),size:()=>{resize();drawn=-1},
- stats:()=>({nearby:[...visitors.values()].map(a=>({user:a.label.textContent,x:a.x,z:a.z,kind:a.kind,held:a.held?.userData.head||(a.held?.userData.flex?"rod":a.held?.userData.roasting?"skewer":null)})),bowDrawn:!!hero.bowDrawn,ember:hero.flame.world.toArray(),rodBend:tool?.userData.flex?.bend||0,heldTool:activeSite&&tool?selectedTool(toolCode(current()))?.id||null:null,hp:hero.hp,maxHP:maxHealth(),enemyForm:focus?.shape||focus?.type||null,rising,awaitingRespawn:S.rebirth&&!voyage,pan:!!browse,camera:[cameraAt.x,cameraAt.z],portals:gates.map(g=>[g.zone,g.x,g.z,...screen(g,1.26)]),travelling:voyage?.zone,look:appearance(),foes:foes.map(f=>[f.type,f.hp,f.x,f.z]),moving:!!destination||!!S.trip&&!S.trip.deposited,region:regionNow(),primary:armsNames[hero.kind],casts:hero.casts,sim,zoom,sites:sites.map(s=>[s.job,s.i,s.x,s.z,...screen(s,s.height/2)])})}
+ stats:()=>({buddy:hero.buddy?{name:buddyNames[hero.buddy.k],casting:hero.buddy.cast?(drawTime-hero.buddy.cast.time)/hero.buddy.cast.length:null,x:hero.buddy.x,z:hero.buddy.z,attacks:hero.casts.buddy||0}:null,nearby:[...visitors.values()].map(a=>({user:a.label.textContent,buddy:a.buddy?buddyNames[a.buddy.k]:null,x:a.x,z:a.z,kind:a.kind,held:a.held?.userData.head||(a.held?.userData.flex?"rod":a.held?.userData.roasting?"skewer":null)})),bowDrawn:!!hero.bowDrawn,ember:hero.flame.world.toArray(),rodBend:tool?.userData.flex?.bend||0,heldTool:activeSite&&tool?selectedTool(toolCode(current()))?.id||null:null,hp:hero.hp,maxHP:maxHealth(),enemyForm:focus?.shape||focus?.type||null,rising,awaitingRespawn:S.rebirth&&!voyage,pan:!!browse,camera:[cameraAt.x,cameraAt.z],portals:gates.map(g=>[g.zone,g.x,g.z,...screen(g,1.26)]),travelling:voyage?.zone,look:appearance(),foes:foes.map(f=>[f.type,f.hp,f.x,f.z]),moving:!!destination||!!S.trip&&!S.trip.deposited,region:regionNow(),primary:armsNames[hero.kind],casts:hero.casts,sim,zoom,sites:sites.map(s=>[s.job,s.i,s.x,s.z,...screen(s,s.height/2)])})}
 
 
 }

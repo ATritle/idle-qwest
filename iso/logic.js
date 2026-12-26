@@ -48,7 +48,7 @@ function head(a,b){
  if(dist(a,b)<.03)return null;
  if(dist(a,b)<7&&clear(a,b,a.r)&&free(b.x,b.z,a.r))return angle(a,b);
  if(!a.route||a.dest!==b||sim>a.until){
- a.route=path(a,b);a.dest=b;a.until=sim+.53+rnd()*.22}
+ a.route=path(a,b);a.dest=b;a.until=sim+.53+(a.mount ? .5 : rnd())*.22}
  while(a.route.length&&(dist(a,a.route[0])<.24||(a.route.length>1&&clear(a,a.route[1],a.r))))a.route.shift();
  return angle(a,a.route[0]||b)}
 function nearest(a,arr,keep=()=>true){

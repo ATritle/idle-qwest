@@ -2,6 +2,7 @@
 // RNG consumption or extra lights are attached to somebody else's avatar.
 const visitors=new Map();
 function removeVisitor(a){
+ if(a.buddy)dispose(a.buddy.mount);
  a.label.remove();if(a.line)dispose(a.line);dispose(a.g);a.ink.dispose();a.palette.dispose();
  for(const cache of [a.prints,a.faces])for(const item of cache.values())item.dispose();
  visitors.delete(a.uid)
@@ -16,7 +17,7 @@ function makeVisitor(p,style){
  a.cape.geometry=a.cape.geometry.clone();a.cape.geometry.userData={shared:false};
  a.job=Object.hasOwn(jobs,p.job)?p.job:'';
  a.fighting=Object.hasOwn(raids,a.job);a.working=!!a.job&&!a.fighting;
- dressFigure(a,a.look,a.palette);
+ dressFigure(a,a.look,a.palette);syncBuddy(a,a.look);
  if(a.working)visitorTools(a,p);
  a.label.className='peerTag';$('view').append(a.label);
  visitors.set(p.id,a);
@@ -63,7 +64,7 @@ function paintVisitors(dt){
   a.gait+=a.speed*dt*3.5;
   const working=!!a.job&&a.job!=='rest'&&a.speed<.3;
   a.strike=working?(.999-(drawTime*.62)%1):0;
-  animate(a,dt);
+  animate(a,dt);paintBuddy(a,dt,sites[p.site]);
   if(a.held?.userData.flex){
    if(p.seconds>a.remaining+1)a.held.userData.flex.caught=sim;
    a.remaining=p.seconds;positionRod(a,a.held,a.line,a.site.bob,p.seconds)

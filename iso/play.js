@@ -266,6 +266,7 @@ function flamesAndLight(){
  let n=0;
  function point(x,y,z,r,g,b,glyph=0){if(n>=sparkSize.length)return;sparkSize[n]=glyph;let i=3*n++;dustPos[i]=x;dustPos[i+1]=y;dustPos[i+2]=z;dustCol[i]=r;dustCol[i+1]=g;dustCol[i+2]=b}
  let x=hero.x,z=hero.z;
+ teamParticles(point);
  for(let f of flames){
  let g=f.g,t=drawTime+f.t;g.getWorldPosition(f.world);
  if(!f.isHero&&dist(f.world,browse||hero)>zoom*1.4)continue;
@@ -463,16 +464,21 @@ function poseAt(a,dt,t){
 function render(dt){
  const blend=phase!="play"?1:clamp(acc/fixedStep,0,1);
  drawTime=max(0,sim-(1-blend)*fixedStep);
- if(hero.kind===2&&hero.bowDrawn!==bowInUse())updateHands();
+ if(!hero.isTrainer&&hero.kind===2&&hero.bowDrawn!==bowInUse())updateHands();
  for(let a of actors)if(!a.dead){
  a.g.visible=!(a===hero&&S.rebirth)&&dist(a,browse||hero)<zoom*1.57;
  if(a.g.visible)poseAt(a,dt,blend)}
+ paintBuddy(hero,dt);
  for(let o of props){
  let center=browse||hero,x=o.x-center.x,z=o.z-center.z;
  o.g.visible=hypot(x,z)<zoom*1.84;
  if(o.cut){
  let cut=o.coversGate||(abs(x-z)<2.21&&x+z>.25&&x+z<6.85);
  if(o.cut===2&&gate.open&&o.z===gate.z&&o.x>gate.x&&o.x<gate.x+5)cut=true;
+ if(!cut&&hero.buddy?.mount.visible){
+  const u=o.x-hero.buddy.x,v=o.z-hero.buddy.z;
+  cut=abs(u-v)<1.92&&u+v>.21&&u+v<7.9
+ }
  if(o.cut===1&&!cut)cut=foes.some(a=>!a.dead&&dist(a,hero)<4.1&&abs(o.x-a.x-o.z+a.z)<1.68&&o.x+o.z>a.x+a.z&&o.x+o.z<a.x+a.z+4.73);
  o.g.scale.y=lerp(o.g.scale.y,cut?.156:1,1-Math.exp(-dt*18))}}
  paintMagic(blend);flamesAndLight();packDebris();

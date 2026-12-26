@@ -52,9 +52,9 @@ const offsets=Object.fromEntries(Object.entries(require('../iso/audio/cues.json'
   console.log('PASS pickaxe, moving boots and herbalism');
   await scene('netShrimp',9,{progress:22000});await heard('cast');await heard('catch');
   console.log('PASS cast and catch');
-  await scene('guard',0,{look:{...base.look,primary:1},training:{...base.training,Attack:100000,Strength:100000},battle:{id:'guard',index:0,hp:1,stage:0,wait:1800},rng:1});
+  await scene('guard',0,{look:{...base.look,classic:1,primary:1},training:{...base.training,Attack:100000,Strength:100000},battle:{id:'guard',index:0,hp:1,stage:0,wait:1800},rng:1});
   await heard('swish');await heard('clang');await heard('collapse');
-  await scene('guard',0,{look:{...base.look,primary:1},battle:{id:'guard',index:0,hp:1,stage:0,wait:3000},rng:1971});
+  await scene('guard',0,{look:{...base.look,classic:1,primary:1},battle:{id:'guard',index:0,hp:1,stage:0,wait:3000},rng:1971});
   await heard('swish');await p.waitForTimeout(750);
   assert(!(await read()).some(c=>c.key==='clang'||c.key==='collapse'),'A miss should have no impact');
   await scene('guard',0,{battle:{id:'guard',index:0,hp:1,stage:2,wait:1500}});

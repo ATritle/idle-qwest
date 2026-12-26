@@ -4,6 +4,23 @@
 
 A dark fantasy multiplayer idle RPG for the browser. [View the repository](https://github.com/ATritle/idle-qwest).
 
+## Beta 0.7.0 · Trainers and Idlemon
+
+Select **Choose your team** on the player card or click your portrait. Pair Rook, Mira, Briar or Pax with any starter and choose a coat color. Use **Classic character** in the same panel to return to the old wardrobe and weapon animations. The two appearances share your name, combat training, gear, inventory and progress.
+
+| Starter | Element | Attack animation |
+| --- | --- | --- |
+| Cindlet | Fire | Coal Bite |
+| Rillbit | Water | Bubble Ward |
+| Fernwhisk | Grass | Briar Bind |
+| Sparkimp | Electric | Static Pounce |
+
+The trainer directs each attack and the Idlemon delivers it. Equipment and the selected training style still determine the existing combat roll. This first pass adds no extra damage, statuses or gathering bonuses. Nearby players see your team. Their animations are estimated locally from the activity reported by the realm.
+
+The models are built in code in `iso/trainers.js` and `iso/companions.js`. The picker in `iso/starter.js` renders those same rigs. Run `node build-iso.cjs`, then `node tests/idlemon.cjs` and `node tests/realm.cjs` with Playwright and Chrome to check team selection, combat and multiplayer.
+
+The last build before this experiment is tagged **pre-idlemon-v0.6.8** at `6d4c8a0`. To run the previous source separately, use `git worktree add --detach ../IdleQwest-classic pre-idlemon-v0.6.8`. Open its `outputs/IdleQwest3D.html` for standalone play. Back up the active realm before switching server versions.
+
 ## Beta 0.6.8 · Crafting sounds
 
 Food sizzles as the skewer turns. The forge, sawmill, loom, apothecary and gem bench each have three distinct recordings. Carving and incense blending use quieter bone and leaf sounds. Forging and tempering equipment also play a short anvil strike on success.
