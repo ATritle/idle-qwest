@@ -94,12 +94,14 @@ function cleanReport(o){
  const r={};
  for(const k of ['at','away','work','watch','xp','waves','kills','bonus','gold','deposits','energy','cycles','salvage','energyBefore','recovered'])r[k]=bookCount(o[k]);
  r.status=typeof o.status==='string'?o.status.slice(0,200):'';
+ r.buddyXP=cleanCounts(o.buddyXP,k=>buddyNames.includes(k));
+ r.buddyItems=bookCount(o.buddyItems);
  r.mastery=cleanCounts(o.mastery,k=>!!relicBook[k]);
  r.gains=cleanCounts(o.gains,k=>!!catalogue[k]);
  r.used=cleanCounts(o.used,k=>Object.hasOwn(goods,k));
  r.tasks=cleanCounts(o.tasks,k=>Object.hasOwn(jobs,k));
  r.skillXP=cleanCounts(o.skillXP,k=>bookSkills.includes(k));
- r.levels=cleanCounts(o.levels,k=>bookSkills.includes(k)||['Combat','Adventurer'].includes(k));
+ r.levels=cleanCounts(o.levels,k=>bookSkills.includes(k)||['Combat','Adventurer',...buddyNames].includes(k));
  r.before=cleanCounts(o.before,k=>Object.hasOwn(r.levels,k));
  r.first=Array.isArray(o.first)?o.first.filter(k=>typeof k==='string'&&r.gains[k]).slice(0,itemKeys.length):[];
  r.achieved=Array.isArray(o.achieved)?o.achieved.filter(k=>typeof k==='string'&&quests[k]).slice(0,Object.keys(quests).length):[];
@@ -146,7 +148,7 @@ function collectAwards(){
 }
 function startReport(away){
  return {at:Date.now(),away,work:0,watch:0,used:{},salvage:0,shards:0,skips:[],prev:{
-  xp:S.tracking.earned,items:{...S.journal.items},deposits:S.pack.deposits,energy:S.energy,gold:S.gold,wins:S.wins,
+  buddies:S.idlemon.map(p=>p.xp),xp:S.tracking.earned,items:{...S.journal.items},deposits:S.pack.deposits,energy:S.energy,gold:S.gold,wins:S.wins,
   levels:bookLevels(),mastery:Object.fromEntries(Object.entries(S.relics.found).map(([key,e])=>[key,e.ms])),tasks:structuredClone(S.tracking.tasks)}}
 }
 function spendItem(key,n=1){
@@ -161,10 +163,16 @@ function endReport(r,added){
  for(const [id,n] of Object.entries(S.journal.items)){
   const diff=n-(p.items[id]||0);if(diff>0){r.gains[id]=diff;if(!p.items[id])r.first.push(id)}
  }
+ r.buddyXP={};r.buddyItems=0;
+ if(p.buddies)buddyNames.forEach((name,i)=>{
+  const gain=S.idlemon[i].xp-p.buddies[i],was=rank(p.buddies[i]*5);
+  if(gain)r.buddyXP[name]=gain;
+  if(buddyLevel(i)>was){r.levels[name]=buddyLevel(i);r.before[name]=was}
+ });
  for(const [k,n] of Object.entries(bookLevels()))if(n>p.levels[k]){r.levels[k]=n;r.before[k]=p.levels[k]}
  for(const [id,v] of Object.entries(S.tracking.tasks)){
   const diff=k=>(v[k]||0)-(p.tasks[id]?.[k]||0);
-  r.kills+=diff('kills');r.bonus+=diff('bonus');r.cycles+=diff('cycles');
+  r.buddyItems+=diff('buddyItems');r.kills+=diff('kills');r.bonus+=diff('bonus');r.cycles+=diff('cycles');
   if(diff('cycles'))r.tasks[id]=diff('cycles');
   const skills=raids[id]?['Defense',...([['Magic'],['Attack','Strength'],['Ranged']][S.look.primary])]:[fields[id]];
   if(diff('xp'))for(const k of skills)r.skillXP[k]=(r.skillXP[k]||0)+diff('xp')
@@ -271,6 +279,9 @@ function returnPanel(r,live){
   (relic?action('Relic','r-view',item.key):action('Inspect','j-inspect',top))+'</div>'
  }
  out+='<div class="jTotals">'+bookMetric('+'+fmt(r.xp),'XP earned')+(r.gold?bookMetric('+'+fmt(r.gold),'Gold'):bookMetric(fmt(Object.values(r.gains).reduce((a,n)=>a+n,0)),'Items earned'))+bookMetric(fmt(r.cycles),'Cycles')+(r.kills?bookMetric(fmt(r.kills),'Enemies slain'):bookMetric(fmt(r.bonus),'Double Ups'))+'</div>';
+ if(Object.keys(r.buddyXP||{}).length||r.buddyItems){
+  out+='<div class="jLevels">'+Object.entries(r.buddyXP||{}).map(([name,gain])=>'<span>'+esc(name)+' <b>+'+fmt(gain)+' XP</b></span>').join('')+(r.buddyItems?'<span>Idlemon finds <b>+'+fmt(r.buddyItems)+'</b></span>':'')+'</div>'
+ }
  if(levels.length)out+=bookHeading('Level ups',levels.length+' advanced')+'<div class="jLevels">'+levels.map(k=>'<span>'+k+' <b>'+r.before[k]+' → '+r.levels[k]+'</b></span>').join('')+'</div>';
  out+=trainingHighlights(r);
  if(ach.length)out+='<div class="jAwards">'+icon('Trophy')+'<div><b>'+ach.length+' achievement'+(ach.length===1?'':'s')+' earned</b><small>'+ach.slice(0,6).map(questName).join(' · ')+(ach.length>6?' · +'+(ach.length-6)+' more':'')+'</small></div>'+action('View','j-tab','achievements')+'</div>';

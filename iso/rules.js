@@ -48,7 +48,7 @@ function loadTracking(v){
  for(const [id,old] of Object.entries(v.tracking?.tasks||{})){
   if(!Object.hasOwn(jobs,id)||!old)continue;
   const row=tasks[id]={};
-  for(const key of ['cycles','xp','bonus','attempts','hits','evaded','incoming','wounds','dodges','deaths','damage','lostHP','kills']){
+  for(const key of ['cycles','xp','bonus','attempts','hits','evaded','incoming','wounds','dodges','deaths','damage','lostHP','kills','burn','specials','absorbed','restored','buddyItems']){
    if(valid(old[key]))row[key]=old[key]
   }
   earned+=row.xp||0;

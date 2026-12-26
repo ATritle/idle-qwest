@@ -101,6 +101,7 @@ function loadProgress(v){
 }
 function learn(t,points,time){
  const before=trained(),level=lv();
+ trainBuddy(points,time);
  // Count each award once, before applying independent level caps. Combat
  // disciplines train in parallel and never multiply the adventurer award.
  tally(t.id,'xp',points);S.tracking.earned+=points;
@@ -141,3 +142,76 @@ function combatOdds(id,time){
  }
 }
 
+
+// Team progress belongs to the save, never to a wardrobe payload. Each
+// starter keeps its own charges, XP and per-resource progress while benched.
+const buddyMoves=['Coal Bite','Bubble Ward','Briar Bind','Static Pounce'];
+const buddyTrades=['Smelting','Fishing','Herbalism','Mining'];
+const buddyBase=l=>base(l)/5;
+const buddyLevel=i=>rank(S.idlemon[i].xp*5);
+const buddyPower=l=>1+floor(l/25);
+const buddyInterval=l=>l>=50?4:5;
+const buddyRate=l=>10+floor(l/10);
+function buddyMeter(i){
+ const l=buddyLevel(i),x=S.idlemon[i].xp-buddyBase(l),d=buddyBase(l+1)-buddyBase(l);
+ return {level:l,width:d?100*x/d:100,text:d?fmt(x)+' / '+fmt(d)+' XP':'Max level'}
+}
+function buddyWork(t,i=S.look.buddy){
+ if(t.tool||!t.xp||!t.out||raids[t.id])return false;
+ const k=siteKey(t.id);
+ return i===0?k==='bar':i===1?k==='fish':i===2?fields[t.id]==='Herbalism'&&t.id!=='plumes':fields[t.id]==='Mining'
+}
+function readBuddies(data){
+ return buddyNames.map((name,i)=>{
+  const v=data?.[i],meter={};
+  const bounded=(n,cap)=>Number.isSafeInteger(n)?clamp(n,0,cap):0;
+  for(const [id,n] of Object.entries(v?.meter||{})){
+   if(Object.hasOwn(jobs,id)&&buddyWork(jobs[id],i))meter[id]=bounded(n,99)
+  }
+  return {xp:bounded(v?.xp,buddyBase(99)),charge:bounded(v?.charge,4),ward:i===1&&v?.ward===true,meter}
+ })
+}
+function trainBuddy(points,time){
+ if(S.look.classic||!points)return;
+ const i=S.look.buddy,p=S.idlemon[i],before=buddyLevel(i);
+ p.xp=min(buddyBase(99),p.xp+points);
+ if(buddyLevel(i)>before)record(buddyNames[i]+' reached level '+buddyLevel(i),'Sparkles',0,time)
+}
+function buddyGather(t,time){
+ if(S.look.classic||!buddyWork(t))return;
+ const i=S.look.buddy,p=S.idlemon[i];
+ // Deterministic, so bonuses don't shift loot rolls. Never turn a copper
+ // cycle into a rare ore, consume a second recipe or advance a queue twice.
+ const n=(p.meter[t.id]||0)+buddyRate(buddyLevel(i));
+ p.meter[t.id]=n%100;
+ if(n<100)return;
+ packItem('goods',t.out,1,buddyNames[i]);tally(t.id,'buddyItems');
+ record(buddyNames[i]+' · +1 '+goods[t.out][0],goods[t.out][1],0,time)
+}
+function elementalStrike(t,b,hit,cue){
+ if(S.look.classic)return {burn:0,delay:false};
+ const i=S.look.buddy,p=S.idlemon[i],level=buddyLevel(i);
+ let burn=0,delay=false;
+ if(i===0&&b.burn){
+  burn=min(b.hp-hit,buddyPower(level));
+  if(!--b.burn)delete b.burn;
+  if(burn){tally(t.id,'burn',burn);cue('element','Burn −'+burn)}
+ }
+ if(!hit)return {burn,delay};
+ if(p.charge){p.charge--;return {burn,delay}}
+ if(i===1&&p.ward)return {burn,delay};
+ // Don't spend an offensive move on an enemy already defeated.
+ if((i===0||i===3)&&b.hp<=hit+burn)return {burn,delay};
+ p.charge=buddyInterval(level)-1;
+ let label=buddyMoves[i];
+ if(i===0)b.burn=3;
+ if(i===1)p.ward=true;
+ if(i===2){
+  const heal=min(maxHealth()-S.hp,buddyPower(level)+1);
+  S.hp+=heal;
+  if(heal){label+=' +'+heal+' HP';tally(t.id,'restored',heal)}
+ }
+ if(i===3)delay=true;
+ tally(t.id,'specials');cue('element',label);
+ return {burn,delay}
+}

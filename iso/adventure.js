@@ -33,6 +33,18 @@ function showDuel(b){
 }
 function combatCue(type,b,value){
  if(type==='smith'){sfx('anvil');return}
+ if(type==='element'){
+  const p=hero.buddy;if(!p)return;
+  const burn=value.startsWith('Burn'),at=burn&&focus?focus:hero;
+  p.effect={time:sim,x:at.x,z:at.z,kind:value};
+  if(!S.reduced){
+   const [x,y]=screen(at,burn?2.82:2.53),n=document.createElement('span');
+   n.className='buddyCall';n.style.left=round(x)+'px';n.style.top=round(y)+'px';
+   n.style.borderColor='#'+coatColors[p.k];n.textContent=value;
+   $('floats').append(n);setTimeout(()=>n.remove(),1050)
+  }
+  return
+ }
  if(!activeSite||!activeSite.npc)return;
  if(!focus||focus.dead)showDuel(b);
  const e=focus,h=hero;if(!e)return;
@@ -177,5 +189,5 @@ document.addEventListener('visibilitychange',()=>{audio()});
  tool=hookLine=null;takeTool(activeSite);drawn=-1
  },reset:restore,cancel:()=>{clearEncounter();S.destination=null},dress,region:regionNow,jobs:regionJobs,atSite:(job,i)=>activeSite?.job===job&&activeSite.i===i&&S.mode==='running',
  go:travelOrder,move:p=>walkTo(null,p),size:()=>{resize();drawn=-1},
- stats:()=>({buddy:hero.buddy?{name:buddyNames[hero.buddy.k],casting:hero.buddy.cast?(drawTime-hero.buddy.cast.time)/hero.buddy.cast.length:null,x:hero.buddy.x,z:hero.buddy.z,attacks:hero.casts.buddy||0}:null,nearby:[...visitors.values()].map(a=>({user:a.label.textContent,buddy:a.buddy?buddyNames[a.buddy.k]:null,x:a.x,z:a.z,kind:a.kind,held:a.held?.userData.head||(a.held?.userData.flex?"rod":a.held?.userData.roasting?"skewer":null)})),bowDrawn:!!hero.bowDrawn,ember:hero.flame.world.toArray(),rodBend:tool?.userData.flex?.bend||0,heldTool:activeSite&&tool?selectedTool(toolCode(current()))?.id||null:null,hp:hero.hp,maxHP:maxHealth(),enemyForm:focus?.shape||focus?.type||null,rising,awaitingRespawn:S.rebirth&&!voyage,pan:!!browse,camera:[cameraAt.x,cameraAt.z],portals:gates.map(g=>[g.zone,g.x,g.z,...screen(g,1.26)]),travelling:voyage?.zone,look:appearance(),foes:foes.map(f=>[f.type,f.hp,f.x,f.z]),moving:!!destination||!!S.trip&&!S.trip.deposited,region:regionNow(),primary:armsNames[hero.kind],casts:hero.casts,sim,zoom,sites:sites.map(s=>[s.job,s.i,s.x,s.z,...screen(s,s.height/2)])})}
+ stats:()=>({buddy:hero.buddy?{name:buddyNames[hero.buddy.k],level:buddyLevel(hero.buddy.k),xp:S.idlemon[hero.buddy.k].xp,casting:hero.buddy.cast&&drawTime-hero.buddy.cast.time<1.7*hero.buddy.cast.length?(drawTime-hero.buddy.cast.time)/hero.buddy.cast.length:null,x:hero.buddy.x,z:hero.buddy.z,attacks:hero.casts.buddy||0}:null,nearby:[...visitors.values()].map(a=>({user:a.label.textContent,buddy:a.buddy?buddyNames[a.buddy.k]:null,x:a.x,z:a.z,kind:a.kind,held:a.held?.userData.head||(a.held?.userData.flex?"rod":a.held?.userData.roasting?"skewer":null)})),bowDrawn:!!hero.bowDrawn,ember:hero.flame.world.toArray(),rodBend:tool?.userData.flex?.bend||0,heldTool:activeSite&&tool?selectedTool(toolCode(current()))?.id||null:null,hp:hero.hp,maxHP:maxHealth(),enemyForm:focus?.shape||focus?.type||null,rising,awaitingRespawn:S.rebirth&&!voyage,pan:!!browse,camera:[cameraAt.x,cameraAt.z],portals:gates.map(g=>[g.zone,g.x,g.z,...screen(g,1.26)]),travelling:voyage?.zone,look:appearance(),foes:foes.map(f=>[f.type,f.hp,f.x,f.z]),moving:!!destination||!!S.trip&&!S.trip.deposited,region:regionNow(),primary:armsNames[hero.kind],casts:hero.casts,sim,zoom,sites:sites.map(s=>[s.job,s.i,s.x,s.z,...screen(s,s.height/2)])})}
 

@@ -275,7 +275,8 @@ function inspection(p,detail=false){
   queue:s.queue.map(step=>jobs[step.id]?.title||step.id)}
 }
 function migrateTeam(game){
- game.look={...initialLook,...game.look}
+ game.look={...initialLook,...game.look};
+ game.idlemon=readBuddies(game.idlemon)
 }
 return {inspection,migrateTeam,tripLength,spawn,advancePerson,command,promote,wake,sessionState,stationFor,stationList,
  restoreSerial:n=>serial=max(serial,n),getSerial:()=>serial};

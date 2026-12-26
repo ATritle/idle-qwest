@@ -1,5 +1,53 @@
 // Extra cel layers on the same five directional heads as the classic rig.
 // The silhouette is closed at the back so no facial features bleed through.
+function trainerFace(n,turn,run,stamp,cloth,hair,skin){
+ const back=turn>=3,side=turn===2,ink=0x201525;
+ const locks={...hair,k:ink},s={...skin,k:0x140e21,w:0xfff8eb,r:[0xfb9371,0xc36054,0xff8154,0xdb6f46][n],
+  a:[0x814029,0x722c30,0x1a6251,0xa04e12][n],b:[0xffb34d,0xfe9449,0x57ecad,0xffca56][n]};
+ // Cut a sharp, layered fringe into a rounder crown. Side and rear views
+ // have independent silhouettes, so the eyes never wrap onto the hair.
+ for(let j=0;j<20;j++){
+  const y=j+1,w=[3,5,7,8,8,9,9,9,9,9,9,9,9,8,8,8,8,7,6,4][j],l=11-w;
+  run(l,y,ink,w*2+1);run(l+1,y,hair[j<10?2:1],2*w-1);
+  run(l+2,y,hair[j<7?4:3],w);
+  if(j<7)run(l+3,y,hair[5],3)
+ }
+ for(const u of [0,2,16])stamp(u,10,['..k3k..','.k3421k','k44321k','kk3421k','.k3421k','k321k..','kk21k..','..k1k..','...k...'],locks);
+ if(back){
+  for(let j=0;j<5;j++)stamp(2+3*j,11+(j%2),['.321.','4321.','34210','23210','1321k','.121k','.01k.','..k..'],locks);
+ }else{
+  const x=[11,13,16][turn];
+  for(let j=0;j<15;j++){
+   const y=j+7,r=[4,5,6,6,7,7,7,7,7,7,6,5,4,3,1][j];
+   const u=x-r,v=x+(side?min(4,r):r);
+   run(u-1,y,ink,v-u+3);run(u,y,skin[2],v-u+1);
+   run(u+1,y,skin[j<4?2:3],v-u-1);
+   if(j>=4&&j<11)run(u+2,y,skin[4],min(5,v-u-2))
+  }
+  const iris=['kkkkk','kwkwk','wkkak','wabkk','.bbk.'];
+  if(side){
+   stamp(15,12,iris,s);stamp(19,15,['23k.','244k','32k.'],s);
+   stamp(16,18,['23kk','344.'],s);run(14,17,s.r,2)
+  }else{
+   stamp(x-6,12,iris,s);
+   stamp(x+2,12,turn?['kkkk','kwkk','kkkw','kabw','.bk.']:['kkkkk','kwkwk','kakkw','kkbaw','.kbb.'],s);
+   run(x-5,17,s.r,2);run(x+4,17,s.r,2);run(x,16,skin[2]);
+   stamp(x-2,18,n===3||n===1?['kkkkk','.rrk.']:['...k.','.kk..'],s)
+  }
+  run(x-5,11,ink,3);if(!side)run(x+2,11,ink,3);
+  stamp(x-8,8,['432134321','3421k321k','231k.21k.','21k...k..','1k.......','k........'],locks);
+  stamp(x+3,8,['k1234','k1234','.k123','..k12','...k1','....k'],locks);
+  const ear=side?9:turn?5:3;
+  stamp(ear-1,14,['.k2k','k432','k231','.k1k'],s);
+  if(n===1||n===2){run(ear,18,0xffbd43,2);run(ear,19,0xfff9ce)}
+ }
+ trainerHat(n,turn,run,stamp,cloth,hair);
+ if(!n){
+  stamp(0,8,['..k21k','kk342k','.k321k','k321k.','kk1k..','..k...'],locks)
+ }else if(n===3){
+  stamp(0,2,['k...kk.','kk.k54k','k5k544k','.k5432k','k54432k','kk4321k','.k321k.','k21k...','kk.....'],locks)
+ }
+}
 function trainerHat(n,turn,run,stamp,cloth,hair){
  const back=turn>=3,side=turn===2,x=turn===0?11:turn===1?13:16;
  const gold=0xffc260,edge=0x221725,light=0xffefbb;
@@ -19,9 +67,9 @@ function trainerHat(n,turn,run,stamp,cloth,hair){
    for(let i=0;i<6;i++)run(10-floor(i*.52),i+1,cloth[2]);
    if(back){stamp(turn===4?8:5,6,['kkkkkkk','k121g1k','kkkgkgk'],pal)}
    else{
-    const w=side?5:7;
+    const w=side?6:9;
     for(let j=-w;j<=w;j++){
-     const y=7+floor(abs(j)*.4);
+     const y=6+floor(abs(j)*.28);
      run(x+j,y-1,cloth[3]);run(x+j,y,cloth[4]);run(x+j,y+1,cloth[1]);run(x+j,y+2,edge)
     }
     stamp(x-2,3,['.ggg.','g101g','g1w1g','.ggg.'],pal)
@@ -47,7 +95,7 @@ function trainerHat(n,turn,run,stamp,cloth,hair){
  // Sideburns and the little lock below the hat.
  if(!back){
   for(let j=0;j<5;j++){
-   const u=side?10:turn?6:4;
+   const u=side?10:turn?4:2;
    run(u,j+9,hair[1],3);run(u+1,j+9,hair[3],j===4?1:2)
   }
  }
@@ -56,6 +104,13 @@ function trainerStyle(h,l,attach){
  const n=l.trainer,cloth=0x4574ab,trim=0xeeb05e,coal=0x2b2731,boots=0x673221;
  h.body.scale.x=n===1||n===2?.9:1;
  h.scale=1.12;h.root.scale.setScalar(h.scale);
+ if(n!==0)for(let j=0;j<2;j++){
+  attach(h.arms[j][0],'rolledSleeve'+n+j,f=>{
+   const color=n===3?0x39303d:0xffe5bd;
+   f.loft([[-.287,.09,.09],[-.225,.124,.12],[-.13,.114,.113],[-.047,.091,.095]],color,24,16);
+   f.ring(0,-.244,0,.113,.117,.026,n===3?trim:0xe7bd91,24)
+  })
+ }
  attach(h.body,'trainerCoat'+n,f=>{
   f.loft([[-.09,.198,.145],[.04,.187,.142],[.23,.167,.128],[.42,.245,.158],[.5,.247,.136],[.56,.139,.11]],n===2?0x86402a:cloth,n===2?24:13);
   f.stick([0,.49,0],[0,.68,0],.088,skin,15);
@@ -113,14 +168,14 @@ function trainerStyle(h,l,attach){
  if(n===1||n===2)attach(h.body,'tresses'+n,f=>{
   if(n===1){
    for(let i=0;i<7;i++){
-    const y=.92-i*.086;
-    f.ball((i%2?-.09:.035),y,-.218-.018*i,.14-i*.007,.157,.14,0x362335,24);
-    f.ball(-.101,y+.02,-.315-.017*i,.06,.07,.065,0x58404a,24)
+    const y=1.021-i*.086;
+    f.ball(-.165-(i%2?.091:.012),y,-.211-.021*i,.144-i*.008,.157,.14,0x362335,24);
+    f.ball(-.259,y+.02,-.315-.017*i,.06,.07,.065,0x58404a,24)
    }
-   f.ball(0,.88,-.205,.166,.056,.112,cloth,13)
+   f.ball(-.161,.969,-.235,.159,.059,.139,cloth,13)
   }else{
-   for(let j=0;j<8;j++)f.ball(-.18+.024*(j%2),.74-j*.052,.055+min(.115,j*.026),.054,.067,.057,j%2?0xd15b19:0x9e3519,24);
-   f.ball(-.162,.339,.174,.047,.034,.046,trim,24)
+   for(let j=0;j<8;j++)f.ball(-.22+.045*(j%2),.74-j*.057,.095+min(.115,j*.026),.069,.072,.068,j%2?0xd15b19:0x9e3519,24);
+   f.ball(-.191,.307,.214,.047,.034,.046,trim,24)
   }
  })
 }
@@ -143,14 +198,14 @@ const teamPortraits=new Map();
 function teamSprite(kind,n,coat=0){
  const person=kind==='trainer',key=kind+n+'-'+(person?coat:0);
  if(teamPortraits.has(key))return teamPortraits.get(key);
- const stage=new T.Scene(),w=person?68:74,h=person?106:66,mid=person?1.15:.61;
+ const stage=new T.Scene(),w=person?68:74,h=person?106:66,mid=person?1.19:.641;
  const camera=new T.OrthographicCamera(-w/84,w/84,h/84,-h/84,.01,40);
  camera.position.set(0,mid+2.65,14);camera.lookAt(0,mid,0);camera.layers.set(1);
  let a;
  if(person){
   const look=appearance({...initialLook,trainer:n,coat},{});
   a=actor('hero',0,0,0,true);stage.add(a.g);
-  Object.assign(a,{remote:true,look,face:.52,bend:0,recoil:0,guardLift:0,duration:1,combo:0,faces:new Map(),prints:new Map(),ink:drawFig(0),job:''});
+  Object.assign(a,{remote:true,look,face:.30,bend:0,recoil:0,guardLift:0,duration:1,combo:0,faces:new Map(),prints:new Map(),ink:drawFig(0),job:''});
   a.palette=new T.DataTexture(inkTable.image.data.slice(),inkTable.image.width,inkTable.image.height);
   a.ink.uniforms.palette.value=a.palette;
   rig(a);a.cape.geometry=a.cape.geometry.clone();a.cape.geometry.userData={shared:false};

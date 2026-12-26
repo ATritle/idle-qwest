@@ -59,13 +59,17 @@ document.addEventListener('visibilitychange',()=>{
 });
 addEventListener('pagehide',()=>{if(!document.hidden)sync(true);save()});setInterval(()=>{if(!document.hidden)save()},3000);
 window.__game={state:()=>structuredClone({...S,level:lv(),limit:maxEnergy(),energyUnit:'ms',combat:trained(),combatSkills:combatRanks(),doubleUp:repeatChance(current()),duration:duration(current()),hosted,world:world.stats()}),act:(op,id)=>{if(op==='deposit')visitCoinhouse();if(op==='enqueue')addStep(id.id,id.limit);if(op==='startQueue')startQueue();if(op==='move')world.move(id);if(op==='task'&&jobs[id])select(id);if(op==='pause')pause();if(op==='stop')stop();return window.__game.state()}};
-function floating(t,numbers,doubles=0){
+function floating(t,numbers,doubles=0,finds=0){
  if(S.reduced)return;
  const n=document.createElement('span');n.className='loot';n.style.left='47%';n.style.top='31%';
  n.innerHTML=t.out?art(goods[t.out][1])+' +'+numbers*(t.yield||1)+(raids[t.id]?' &nbsp; +'+wavePay(t.id)*numbers+' gold':' &nbsp; +'+t.xp*numbers+' XP'):'Watch complete';
  if(doubles){
   const label=document.createElement('strong');label.className='doubleUp';
   label.textContent='DOUBLE UP!'+(doubles>1?' ×'+doubles:'');n.append(label)
+ }
+ if(finds){
+  const label=document.createElement('strong');label.className='doubleUp';
+  label.textContent=buddyNames[S.look.buddy]+' +'+finds+' '+goods[t.out][0];n.append(label)
  }
  $('floats').append(n);setTimeout(()=>n.remove(),1700)
 }

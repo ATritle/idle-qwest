@@ -165,7 +165,10 @@ function headTile(turn,l=appearance()){
   if(h===3)for(let j=5;j<=17;j+=3){run(j,8,gold);run(j,7,glint);run(j,6,gold)}
   run(11,9,glint)
  }
- if(!l.classic)trainerHat(l.trainer,turn,run,stamp,cloth,hair);
+ if(!l.classic){
+  data.fill(0);
+  trainerFace(l.trainer,turn,run,stamp,cloth,hair,skin)
+ }
  const tex=new T.DataTexture(data,W,H);tex.needsUpdate=true;return tex
 }
 function dress(){

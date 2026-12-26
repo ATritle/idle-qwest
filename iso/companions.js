@@ -2,11 +2,11 @@
 // They live outside the encounter arrays and never award extra combat rolls.
 const elements=[0xff6925,0x56caff,0x8bdb50,0xffdb32];
 function buddyModel(parent,k){
- const mount=group(parent),body=group(mount),neck=group(body,0,k===1?.37:.415,.164);
+ const mount=group(parent),body=group(mount),neck=group(body,0,k===1?.37:k===0?.476:k===3?.334:.415,k===3?.258:.164);
  const p={mount,body,neck,k,feet:[],ears:[]};
  const fire=k===0,water=k===1,grass=k===2,volt=k===3;
- const main=[0xef6a1c,0x318bec,0x9cdb6c,0xffb718][k];
- const soft=[0xffdda0,0xbbf6ff,0xd4f68d,0xffe064][k];
+ const main=[0xef6a1c,0x209fea,0x95da63,0xffb718][k];
+ const soft=[0xffdda0,0xaee9ff,0xe3faaf,0xffe064][k];
  const dark=[0x773119,0x1756ae,0x307032,0x472536][k];
  const ink=0x201623,white=0xfff6d1;
  function limb(at,name,fn,x=0,y=0,z=0){
@@ -14,13 +14,16 @@ function buddyModel(parent,k){
   m.material=strongInk;m.layers.set(1);return m
  }
  limb(body,'belly',f=>{
-  f.ball(0,0,0,.275,.277,.35,main,24);
-  f.ball(0,-.056,.123,.218,.211,.274,soft,24);
+  f.ball(0,0,0,fire?.229:.256,fire?.325:.262,fire?.255:.35,main,24);
+  if(fire)for(let j=0;j<4;j++){
+   f.stick([0,.24-j*.075,-.15],[0,.29-j*.075,-.31],.082,0x442533,24,.04)
+  }
+  f.ball(0,-.056,.123,fire?.176:.205,fire?.268:.211,fire?.155:.258,soft,24);
   if(water){
-   f.ball(0,.278,-.236,.292,.299,.295,0x176cc5,24);
-   f.ball(0,.317,-.241,.265,.267,.28,0x40b4f3,24);
-   f.ball(-.105,.505,-.275,.105,.044,.098,0xc2f6ff,5);
-   f.ball(.068,.545,-.283,.041,.044,.04,white,5)
+   f.ball(0,.278,-.236,.321,.354,.344,0x1758ae,24);
+   f.ball(0,.317,-.241,.317,.335,.345,0x49bbff,24);
+   f.ball(-.125,.603,-.271,.1,.046,.097,0xc2f6ff,5);
+   f.ball(.071,.641,-.271,.044,.042,.04,white,5)
   }
   if(grass||water){
    for(let j=0;j<9;j++){
@@ -28,8 +31,8 @@ function buddyModel(parent,k){
     f.ball(.255*sin(a),.178,.1+.21*cos(a),.103,.106,.157,water?0xcff9ff:j%2?0x429036:0x63b72f,24,.43,a,0)
    }
    if(grass){
-    for(let j=0;j<5;j++)f.ball(.063*cos(j*tau/5),.156+.056*sin(j*tau/5),.435,.043,.051,.037,0xff8979,24);
-    f.ball(0,.15,.472,.039,.041,.024,0xffcc43,5)
+    for(let j=0;j<5;j++)f.ball(.072*cos(j*tau/5),.120+.072*sin(j*tau/5),.458,.055,.059,.043,0xffb69d,24);
+    f.ball(0,.120,.504,.046,.048,.028,0xffcc43,5)
    }
   }
   if(volt)for(let d of [-1,1]){
@@ -41,54 +44,70 @@ function buddyModel(parent,k){
  p.eyes=eyes;
  limb(neck,'head',f=>{
   f.ball(0,0,0,.366,water?.21:.3,.308,main,24);
-  f.ball(0,-.097,.112,.327,.168,.264,soft,24);
+  f.ball(0,-.097,.112,.327,.168,.264,fire?0xffac49:soft,24);
+  if(water||grass)for(const s of [-1,1]){
+   for(let j=0;j<3;j++)f.stick([s*.242,-.105,.091],[s*(.51-.042*j),.05-.115*j,.02],.097,water?0xd1f7f9:soft,24,.025)
+  }
   for(const s of [-1,1]){
    if(water)f.ball(.196*s,.142,.07,.18,.204,.18,main,24);
    if(grass)f.stick([.18*s,-.11,0],[.438*s,-.056,-.019],.137,soft,24,.03);
-   if(fire)f.ball(.229*s,.068,-.179,.111,.136,.123,dark,24);
+   if(fire)f.stick([.18*s,.09,-.133],[.243*s,.22,-.316],.093,0x512637,24,.03);
    f.ball(.214*s,-.091,.303,.05,.019,.038,fire?0xff963e:water?0x4daced:grass?0x74bf53:0xff8b14,24)
   }
-  f.ball(0,-.08,.371,.039,.024,.015,ink,24);
-  f.curve([[-.08,-.128,.367],[0,-.15,.365],[.08,-.117,.367]],.012,ink,24);
+  if(volt||grass)f.ball(0,-.08,.371,.039,.024,.015,ink,24);
+  if(!volt){
+   const w=grass?.068:water?.191:.183;
+   f.ball(0,-.147,.371,w,.064,.018,0x3c162b,24);
+   f.ball(.012,-.169,.39,w*.62,.031,.011,0xfc6962,24);
+   if(!grass)for(const s of [-1,1]){
+    f.stick([.12*s,-.123,.382],[.235*s,-.071,.322],.025,ink,24,.36);
+    if(fire)f.stick([.138*s,-.092,.391],[.131*s,-.141,.39],.019,white,5,.04)
+   }
+  }else f.curve([[-.08,-.128,.367],[0,-.15,.365],[.08,-.117,.367]],.014,ink,24);
   if(fire){
    for(let j=0;j<4;j++){
     f.ball(0,.23-j*.03,.088-j*.113,.123,.105,.117,0x472b31,24);
-    f.stick([0,.257-j*.026,.111-j*.11],[0,.364-j*.029,.042-j*.116],.067,j===0?0xffb11e:ink,24,.03)
+    f.stick([0,.257-j*.026,.111-j*.11],[0,.421-j*.035,-.078-j*.122],.091,ink,24,.03)
    }
   }
   if(volt||grass){
    const c=volt?white:0x367d32;
+   if(volt){
+    f.stick([-.07,.24,.136],[.146,.568,.027],.078,dark,24,.014);
+    f.stick([-.07,.24,.164],[.127,.536,.064],.055,0xffe546,5,.018)
+   }
    f.stick([-.035,.269,.108],[.074,.187,.254],.069,c,24,.8);
    f.stick([.074,.195,.253],[-.029,.063,.318],.068,c,24,.08)
   }
  });
  limb(eyes,'eyes',f=>{
   for(const s of [-1,1]){
-   const y=water?.169:.031,x=s*(water?.192:.156),z=water?.205:.277,w=water?.14:.094;
+   const y=water?.17:.031,x=s*(water?.194:.163),z=water?.205:.277,w=water?.158:grass?.11:.094;
    const slope=volt?.44*s:0;
-   const h=water?.168:volt?.069:.119;
+   const h=water?.19:volt?.076:.13;
    const iris=water?0xfbc335:grass?0xa13846:volt?0xf5731d:0xbd4518;
    f.ball(x,y,z,w,h,.058,ink,24,0,0,slope);
    f.ball(x,y,z+.025,w*.86,h*.86,.049,water?0xffe376:white,5,0,0,slope);
    f.ball(x-.012*s,y,z+.052,w*.59,h*.775,.036,iris,24);
    f.ball(x-.014*s,y+.008,z+.078,w*.42,h*.646,.023,ink,24);
-   f.ball(x-.031,y+h*.32,z+.098,.022,.022,.015,0xffffff,5);
+   f.ball(x-.031,y+h*.32,z+.098,.03,.03,.016,0xffffff,5);
    if(volt)f.stick([.045*s,.041,.36],[.29*s,.137,.30],.033,ink,24,.58)
   }
  });
  if(grass||volt)for(const s of [-1,1]){
   const ear=limb(neck,'ear'+s,f=>{
-   f.loft([[-.06,.153,.12],[.11,.141,.091],[.247,.093,.064],[.381,.012,.009]],volt?dark:0x226b35,24,10);
-   f.loft([[-.02,.142,.056,0,.063],[.123,.105,.041,0,.05],[.29,.018,.014,0,.039]],main,24,9);
+   f.loft([[-.06,.153,.12],[.11,.141,.091],[.247,.093,.064],[.427,.012,.009]],volt?dark:0x226b35,24,10);
+   f.loft([[-.02,.142,.056,0,.063],[.123,.105,.041,0,.05],[.341,.018,.014,0,.039]],main,24,9);
    f.ball(0,.103,.094,.061,.128,.018,volt?0x683729:0xffd28a,24);
-  },s*.236,.121,-.044);ear.rotation.z=-s*(volt?.89:.55);p.ears.push(ear)
+  },s*.236,.121,-.044);ear.rotation.z=-s*(volt?.83:.42);p.ears.push(ear)
  }
  const tail=group(body,0,-.051,-.209);p.tail=tail;
  if(!water)limb(tail,'tail',f=>{
   if(fire){
    f.curve([[0,0,0],[0,-.084,-.273],[.044,.028,-.522],[.052,.344,-.63]],.082,main,24);
+   for(let j=1;j<5;j++)f.stick([.038,-.06,-j*.113],[.038,.07,-j*.113-.076],.056,0x362138,24,.04);
    f.ball(.055,.405,-.63,.111,.15,.113,0xf55110,5);
-   f.stick([.048,.414,-.61],[.103,.683,-.69],.097,0xffb81f,5,.01);
+   f.stick([.048,.414,-.61],[.103,.793,-.69],.097,0xffb81f,5,.01);
    f.ball(.062,.426,-.582,.072,.11,.085,0xffe55c,5)
   }else if(grass){
    f.curve([[0,0,0],[0,.05,-.28],[.025,.369,-.551],[.046,.557,-.439],[.035,.411,-.337]],.086,0x529638,24);
@@ -105,11 +124,18 @@ function buddyModel(parent,k){
  for(let j=0;j<4;j++){
   const s=j%2?1:-1,front=j<2,paw=volt?ink:soft;
   const leg=limb(body,'limb'+j,f=>{
+   if(fire&&front){
+    f.stick([0,0,0],[s*.16,-.106,.119],.069,main,24,.72);
+    f.ball(s*.16,-.11,.125,.069,.059,.075,main,24);
+    for(let j=-1;j<=1;j++)f.stick([s*.16+j*.039,-.11,.153],[s*.17+j*.048,-.145,.227],.024,white,24,.11);
+    return
+   }
+   if(fire)f.ball(0,-.101,.033,.134,.16,.151,main,24);
    if(water&&!front)f.ball(s*.071,-.096,-.06,.14,.152,.209,0x327bdb,24);
    f.stick([0,0,0],[s*.041,-.261,.041],.088,main,24,.76);
    f.ball(.043*s,-.271,.076,.089,.068,.127,paw,24);
    for(let v=-1;v<=1;v++)f.ball(.042*s+v*.05,-.284,.16-abs(v)*.023,.032,.041,water?.111:.047,water?0xc4f5fa:paw,24)
-  },s*(front?.164:.18),-.005,front?.191:-.176);
+  },s*(front?.164:.18),fire&&front?.158:-.005,fire?(front?.071:-.025):front?.191:-.176);
   p.feet.push(leg)
  }
  return p
@@ -120,6 +146,7 @@ function syncBuddy(a,l){
  }
  if(l.classic||a.buddy)return;
  const p=a.buddy=buddyModel(level,l.buddy);
+ p.mount.scale.setScalar(.81);
  p.shadow=contact(p.mount,0,0,1.39,1.06);
  Object.assign(p,{r:.204,phase:0,face:.48,goal:{x:0,z:0},step:0})
 }
@@ -132,7 +159,7 @@ function buddyPose(p,t,pace,attack){
  p.neck.rotation.x=-.27+.052*sin(t*2.9)+.31*attack;
  p.neck.rotation.y=.13*sin(t*2.1)*(1-pace);
  p.eyes.scale.y=t%4.31<.105?.09:1;
- p.tail.rotation.y=.65+.41*sin(t*4.5+p.phase*.21);
+ p.tail.rotation.y=.84+.37*sin(t*4.5+p.phase*.21);
  p.tail.rotation.x=.18*sin(t*4.3)+attack*.4;
  p.ears.forEach((ear,j)=>ear.rotation.x=.2*sin(t*3.4+j)+.48*attack);
  p.feet.forEach((leg,j)=>leg.rotation.x=(p.k===1?(j<2?-1:1)*hop:cycle*(j===0||j===3?1:-1))*.82*pace+(j<2?-1:1)*attack*.97)
@@ -202,11 +229,31 @@ function teamParticles(point){
     point(f.x+.06*sin(j*3+t*6),f.y+.26*v,f.z+.05*cos(5*j),1,.83-v*.56,.04,1+floor((1-v)*3))
    }
   }
+  if(!a.remote&&!S.reduced){
+   if(p.k===1&&focus&&S.idlemon[1].ward){
+    for(const unit of [a,p])for(let j=0;j<46;j++){
+     const yaw=t*.54+tau*j/46,r=unit===a?1.23:.64;
+     point(unit.x+.707*r*cos(yaw),r*(1+sin(yaw)),unit.z-.707*r*cos(yaw),.39,.81,1,j%9?-1:-3)
+    }
+   }
+   if(p.effect){
+    const e=p.effect,v=(t-e.time)/.74,tint=color(elements[p.k]);
+    if(v>=0&&v<1)for(let j=0;j<18;j++){
+     const angle=j*tau/18+v*2,r=.28+v*.57;
+     const x=e.x+cos(angle)*r,y=.39+v*1.55+.19*sin(6*j),z=e.z+sin(angle)*r;
+     point(x,y,z,...tint,v<.5?-4:-2);
+     if(p.k===2&&j%4===0){
+      point(x-.043,y,z+.043,.82,1,.6,-2);point(x+.043,y,z-.043,.82,1,.6,-2);
+      point(x,y+.083,z,.82,1,.6,-2);point(x,y-.083,z,.82,1,.6,-2)
+     }
+    }
+   }
+  }
   if(!s)continue;
   const u=(t-s.time)/s.length;if(u<0||u>1.7)continue;
   const x=p.x+.26*sin(p.face),z=p.z+.26*cos(p.face),dx=s.x-x,dz=s.z-z;
   const base=color(elements[p.k]),progress=clamp((u-.16)/.84,0,1);
-  const put=(v,offset,h,c,w)=>point(x+v*dx+offset,lerp(.80,s.y,v)+h,z+v*dz-offset,...c,-w);
+  const put=(v,offset,h,c,w)=>point(x+v*dx+offset,lerp(.67,s.y,v)+h,z+v*dz-offset,...c,-w);
   if(u<.83&&!S.reduced){
    // A short elemental command sigil on the actual wrist joint.
    const hand=a.arms[0][2].getWorldPosition(axisV);

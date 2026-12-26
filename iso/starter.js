@@ -1,14 +1,14 @@
-const buddyTypes=['Fire','Water','Grass','Electric'],buddyMoves=['Coal Bite','Bubble Ward','Briar Bind','Static Pounce'];
+const buddyTypes=['Fire','Water','Grass','Electric'];
 const teamHues=['Ember','Sapphire','Moss','Amber','Teal','Plum','Rose'];
 function starterPanel(){
  const cards=(key,names)=>'<div class="lineup '+key+'">'+names.map((name,i)=>
   '<button type="button" data-pick="'+key+'" data-index="'+i+'" style="--hue:#'+coatColors[i]+'"><canvas></canvas><b>'+name+'</b>'+
-  (key==='buddy'?'<small>'+buddyTypes[i]+'</small>':'')+'</button>').join('')+'</div>';
+  (key==='buddy'?'<small>'+buddyTypes[i]+' · Lv '+buddyLevel(i)+'</small>':'')+'</button>').join('')+'</div>';
  return '<form id="renameform" class="teamForm"><div class="teamRow"><label for="newname">Name</label><input name="hero" id="newname" required maxlength="14" autocomplete="off" value="'+esc(S.name)+'"><button type="button" data-team-mode="1">Classic character</button></div>'+
   '<div class="teamRow"><strong>Trainer</strong><div class="dyes">'+teamHues.map((label,i)=>'<button type="button" title="'+label+'" aria-label="'+label+'" data-pick="coat" data-index="'+i+'" style="background:#'+coatColors[i]+'"></button>').join('')+'</div></div>'+
   cards('trainer',trainerNames)+'<div class="teamRow"><strong>Starter Idlemon</strong><span id="teamMove"></span></div>'+cards('buddy',buddyNames)+
-  '<div class="teamRow skillPick">Training '+['Magic','Melee','Ranged'].map((name,i)=>'<label><input name="primary" type="radio" value="'+i+'" '+(draft.primary===i?'checked ':'')+(S.battle?'disabled':'')+'>'+name+'</label>').join('')+'</div>'+
-  '<small>Gear still sets your stats. Your Idlemon attacks automatically on hunts.</small>'+
+  '<div id="bondInfo"></div><div class="teamRow skillPick">Training '+['Magic','Melee','Ranged'].map((name,i)=>'<label><input name="primary" type="radio" value="'+i+'" '+(draft.primary===i?'checked ':'')+(S.battle?'disabled':'')+'>'+name+'</label>').join('')+'</div>'+
+  '<small>Only your active Idlemon earns XP. Each buddy keeps its level when you switch.</small>'+
   '<button class="btn save">'+(S.look.chosen?'Save team':'Start together')+'</button></form>'
 }
 function drawTeamCanvas(c,k,i,coat){
@@ -22,7 +22,12 @@ function paintTeam(){
   button.setAttribute('aria-pressed',draft[k]===i);
   if(k!=='coat')drawTeamCanvas(button.querySelector('canvas'),k,i,k==='trainer'&&draft.trainer===i?draft.coat:i)
  }
- $('teamMove').textContent=buddyMoves[draft.buddy]
+ const i=draft.buddy,m=buddyMeter(i),l=m.level;
+ const move=['Burns for '+buddyPower(l)+' damage on each of your next three turns.','Shields the team from the next hit.','Binds the foe with vines and restores up to '+(buddyPower(l)+1)+' HP.','Delays the counter so you can strike again.'][i];
+ $('teamMove').textContent=buddyNames[i]+' · '+m.text;
+ $('bondInfo').innerHTML='<div class="track"><i style="width:'+m.width+'%;background:#'+coatColors[i]+'"></i></div>'+
+  '<div><b>'+buddyMoves[i]+'</b> '+move+' Recharges in '+buddyInterval(l)+' successful hits.</div>'+
+  '<div><b>'+buddyTrades[i]+'</b> +'+buddyRate(l)+'% per cycle toward a bonus '+['bar','catch','herb','mining drop'][i]+'. Each resource has its own meter.</div>'
 }
 panel.addEventListener('click',e=>{
  const b=e.target.closest('[data-team-mode],[data-pick]');if(!b)return;
@@ -38,7 +43,7 @@ let teamSignature;
 function teamHud(){
  if(!world)return;
  const l=appearance(),signature=JSON.stringify(l);
- if(teamSignature===signature)return;
+ if(teamSignature===signature)return bondHud();
  const c=$('face'),box=$('teamBadge'),i=l.buddy;
  c.classList.toggle('trainerFace',!l.classic);
  if(l.classic){
@@ -47,9 +52,27 @@ function teamHud(){
   const ctx=c.getContext('2d'),art=world.teamSprite('trainer',l.trainer,l.coat);
   ctx.clearRect(0,0,54,54);ctx.imageSmoothingEnabled=false;
   ctx.drawImage(art,7,4,54,54,0,0,54,54);
-  box.innerHTML=l.chosen?'<button data-page="rename" title="Edit trainer and Idlemon"><canvas></canvas><b>'+buddyNames[i]+'</b><span style="color:#'+coatColors[i]+'">'+buddyTypes[i]+'</span> ›</button>':
-   '<button data-page="rename" class="firstTeam">Choose your team ›<span><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas></span></button>';
-  box.querySelectorAll('canvas').forEach((canvas,j)=>drawTeamCanvas(canvas,'buddy',l.chosen?i:j))
+  box.innerHTML='<button data-page="rename" title="Edit trainer and Idlemon"><canvas></canvas><div class="bondCard"><b>'+buddyNames[i]+' <em id="bondLevel"></em></b><div class="track"><i id="bondBar" style="background:#'+coatColors[i]+'"></i></div><small id="bondText"></small></div>›</button>';
+  drawTeamCanvas(box.querySelector('canvas'),'buddy',i)
  }
- teamSignature=signature
+ teamSignature=signature;bondHud()
+}
+function bondHud(){
+ if(S.look.classic||!$('bondLevel'))return;
+ const i=S.look.buddy,p=S.idlemon[i],m=buddyMeter(i),t=current();
+ const hunting=S.mode==='running'&&raids[t.id],work=S.mode==='running'&&buddyWork(t);
+ const hint=hunting?(p.ward?'Shield active':buddyMoves[i]+(p.charge?' · '+(p.charge+1)+' hits':' · Ready')):
+  work?buddyTrades[i]+' bonus · '+(p.meter[t.id]||0)+'%':S.look.chosen?m.text:'Choose your team ›';
+ const key=i+'-'+p.xp+'-'+hint;
+ if($('bondText').dataset.key===key)return;
+ $('bondText').dataset.key=key;
+ const badge=$('bondLevel');
+ if(badge.dataset.level&&+badge.dataset.level<m.level&&!S.reduced){
+  badge.animate([{color:'#fff',transform:'scale(1.4)'},{color:'#f5e4bf',transform:'scale(1)'}],{duration:1000});
+  const n=document.createElement('span');n.className='loot';n.style.left='48%';n.style.top='24%';
+  n.textContent=buddyNames[i]+' · Level '+m.level;$('floats').append(n);setTimeout(()=>n.remove(),1700)
+ }
+ badge.dataset.level=m.level;badge.textContent='Lv '+m.level;
+ $('bondBar').style.width=m.width+'%';$('bondText').textContent=hint;
+ $('teamBadge').querySelector('button').title=buddyTypes[i]+' · '+m.text+' · Edit team'
 }

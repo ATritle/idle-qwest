@@ -4,18 +4,24 @@
 
 A dark fantasy multiplayer idle RPG for the browser. [View the repository](https://github.com/ATritle/idle-qwest).
 
-## Beta 0.7.0 · Trainers and Idlemon
+## Beta 0.7.1 · Elemental moves and Idlemon progression
 
 Select **Choose your team** on the player card or click your portrait. Pair Rook, Mira, Briar or Pax with any starter and choose a coat color. Use **Classic character** in the same panel to return to the old wardrobe and weapon animations. The two appearances share your name, combat training, gear, inventory and progress.
 
-| Starter | Element | Attack animation |
+| Starter | Automatic move | Bonus resource |
 | --- | --- | --- |
-| Cindlet | Fire | Coal Bite |
-| Rillbit | Water | Bubble Ward |
-| Fernwhisk | Grass | Briar Bind |
-| Sparkimp | Electric | Static Pounce |
+| Cindlet | Coal Bite burns the foe for three more turns. | Smelted bars |
+| Rillbit | Bubble Ward absorbs the next hit. Misses and dodges leave the shield intact. | Fish and other catches |
+| Fernwhisk | Briar Bind restores up to 2 HP, increasing as Fernwhisk levels up. | Herbs |
+| Sparkimp | Static Pounce delays a counter and gives the team another attack. | Mining drops |
 
-The trainer directs each attack and the Idlemon delivers it. Equipment and the selected training style still determine the existing combat roll. This first pass adds no extra damage, statuses or gathering bonuses. Nearby players see your team. Their animations are estimated locally from the activity reported by the realm.
+The active Idlemon earns a separate copy of the XP from combat damage and completed skill work. Its level thresholds are one fifth of the trainer thresholds, up to level 99. Every starter retains its own XP, recharge progress and resource meters. Classic characters keep their saved team progress while adventuring without a buddy.
+
+Moves start ready and recharge every five successful hits, dropping to four at level 50. Fire damage and healing gain one point at levels 25, 50 and 75. Offensive moves stay ready if a normal hit already defeated the target.
+
+Each matching cycle adds 10 percentage points to a meter for that resource, increasing by one point every ten buddy levels. At 100% the bag receives one extra item and the remainder carries over. Bonus items cost no extra supplies, give no extra XP and never count as a second queue cycle. The HUD shows the current meter. Offline reports include bonus items, Idlemon XP and level ups.
+
+Equipment and training still determine the normal combat roll. Nearby players see your team. Their animations are estimated locally from the activity reported by the realm. Run `node tests/elemental.cjs` and `node tests/authority.cjs` to exercise progression, effects, inventory and save migration.
 
 The models are built in code in `iso/trainers.js` and `iso/companions.js`. The picker in `iso/starter.js` renders those same rigs. Run `node build-iso.cjs`, then `node tests/idlemon.cjs` and `node tests/realm.cjs` with Playwright and Chrome to check team selection, combat and multiplayer.
 

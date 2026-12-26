@@ -21,7 +21,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   await shot('start');await journal();await shot('empty');await p.keyboard.press('Escape');
   let s=await seed({queue:[['wood',100],['board',50],['mine',50],['tinVein',50],['bar',50]].map(([id,limit])=>({id,limit,done:0})),queueOn:true,energy:86400000},14400);
   const r=s.journal.reports[0];console.log('Report',JSON.stringify(r).slice(0,1000));
-  assert.equal(r.gains['goods/log'],100);assert.equal(r.used.log,100);assert.equal(r.used.copperOre,50);assert.equal(r.gains['goods/bronzeBar'],50);
+  assert.equal(r.gains['goods/log'],100);assert.equal(r.used.log,100);assert.equal(r.used.copperOre,50);assert.equal(r.used.tinOre,50);
+  assert.equal(r.tasks.bar,50);assert.equal(r.buddyItems,5);assert.equal(r.gains['goods/bronzeBar'],55);
+  assert.equal(r.buddyXP.Cindlet,r.xp);assert.equal(r.before.Cindlet,1);assert.equal(r.levels.Cindlet,17);
+  assert.match(await p.locator('#panel').innerText(),/Idlemon finds/);
   assert.equal(r.cycles,300);assert.equal(r.tasks.board,50);assert.equal(r.xp,s.xp);assert.equal(r.xp,100*12+50*(39+15+15+42));
   assert.equal(r.status,'Queue complete');assert.equal(r.work,86400000-s.energy);
   assert.equal(r.deposits,s.pack.deposits);assert.equal(r.first.length,5);

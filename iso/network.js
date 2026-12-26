@@ -106,11 +106,11 @@ function applyRealm(data,command=false){
   if(!newReport)for(const [type,b,val] of events||[]){
    if(type==='smith'||(S.mode==='running'&&raids[S.task]&&b.id===S.task))world.cue(type,b,val)
   }
-  if(delta>0&&!newReport&&delta<10)floating(current(),delta,bonus);
+  if(delta>0&&!newReport&&delta<10)floating(current(),delta,bonus,(S.tracking.tasks[S.task]?.buddyItems||0)-(prev.tracking.tasks[S.task]?.buddyItems||0));
   if(data.message)toast(data.message);
   else if(ready.length&&!newReport)toast('Achievement · '+quests[ready[0]].title);
   lastStored=saved;realmStatus='Server synced';statusAt=performance.now();
-  if(command||changed||delta||newReport||prev.hp!==S.hp||prev.waiting?.position!==S.waiting?.position||prev.trip?.deposited!==S.trip?.deposited||prev.xp!==S.xp||prev.slot!==S.slot||prev.bag[prev.slot]!==S.bag[S.slot])paint();
+  if(command||changed||delta||newReport||prev.hp!==S.hp||prev.waiting?.position!==S.waiting?.position||prev.trip?.deposited!==S.trip?.deposited||prev.idlemon[S.look.buddy].xp!==S.idlemon[S.look.buddy].xp||prev.xp!==S.xp||prev.slot!==S.slot||prev.bag[prev.slot]!==S.bag[S.slot])paint();
   else{updateTime();renderLine()}
   if(newReport&&!mod.open&&!S.rebirth){offlineMsg=report;openPage('offline');order('read')}
   realmBadge()
