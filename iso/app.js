@@ -48,7 +48,7 @@ function jobList(){
  if(focused)document.querySelector('[data-task="'+focused+'"]')?.focus({preventScroll:true})
 }
 function updateTime(){
- brewClock();bondHud();
+ brewClock();bondHud();wildBadge();
  const t=current(),d=duration(t),shown=account&&S.mode==='running'&&!raids[t.id]&&statusAt?min(d,S.progress+min(1400,performance.now()-statusAt)):S.progress;
  energyUI();
  const camp=t.id==='rest';
@@ -89,7 +89,7 @@ function paint(){
  }
  $('pause').innerHTML=icon(active?'Pause':'Play')+(active?'Pause':S.mode==='paused'?'Resume':'Start');$('pause').title=active?'Pause':'Continue task';
  updateJournalBadge();updatePack();paintQueue();lessonHud();if(account)renderLine();$('stop').disabled=S.mode==='idle';updateTime();jobList();if(feed==='log')drawLog();communityUI();
- if($('modal').open&&!['planQty','stopGoal','routeName','jobSearch','forgeTier','dropLevel','relicPick','relicKind','jFilter','jSearch','jReport'].includes(document.activeElement?.id)&&['bag','pack','skills','market','map','kit','queue','recipes','supplies','journal'].includes(page))drawPanel()
+ if($('modal').open&&!['planQty','stopGoal','routeName','jobSearch','forgeTier','dropLevel','relicPick','relicKind','jFilter','jSearch','jReport'].includes(document.activeElement?.id)&&['bag','pack','skills','market','map','kit','queue','recipes','supplies','journal','wild'].includes(page))drawPanel()
 }
 function drawLog(){
  $('stream').innerHTML='<div class="rows">'+S.log.map(ev=>'<div class="event"><time>'+new Date(ev.stamp).toTimeString().slice(0,8)+'</time>'+(typeof ev.img==='number'?art(ev.img):icon(ev.img))+'<span>'+esc(ev.text).replace(/^(Gathered|Crafted) (.+)$/,'$1 <b>$2</b>')+'</span>'+(ev.xp?'<span class="xp">+'+ev.xp+' XP</span>':'')+'</div>').join('')+'</div>'
@@ -120,10 +120,12 @@ for(const event of ['click','focusin','pointerover'])panel.addEventListener(even
 function openPage(id){
  sync();if(id==='queue')routeLibrary=false;if(id==='play'){mod.close();return}
  mod.classList.toggle('ledger',id==='journal'||id==='offline');
+ if(id==='wild')wildFilter='all';
+ mod.classList.toggle('wildBook',id==='wild');
  if(id==='journal'){bookTab=S.journal.unread?'reports':unclaimed().length?'achievements':'collection';resetBookView()}
  if(id==='offline'||id==='journal'&&bookTab==='reports'){if(account&&id==='journal'&&S.journal.unread)order('read');S.journal.unread=false;reportIndex=0;updateJournalBadge()}
  mod.classList.toggle('armory',id==='kit');mod.classList.toggle('planner',id==='lesson'||id==='risk'||id==='queue'||id==='skills'||id==='recipes'||id==='supplies');if(id==='kit'){equipmentTab=S.finds.length?'bag':'worn';dropLevel=foeStats[S.task]?.level||trained();forgeTier=patterns.findLastIndex((r,i)=>rank(S.fields.Smithing)>=forgeLevel(i))}if(id==='rename'){draft={...S.look};over={...S.overlay}}mod.classList.toggle('creator',id==='rename');page=id;if(id==='map'){region=world.region();mapRanks={}}mod.classList.toggle('chart',id==='map');nav();
- const [im,text]=titles[id]||({lesson:['Compass','First expedition'],risk:['Shield','Hunt preview'],pack:['Backpack','Bag'],recipes:['Hammer','Crafting'],supplies:['ListChecks','Supply plan'],map:['Compass','Travel map'],guide:['BookOpen','How to play'],options:['Settings','Settings'],kit:['Shield','Equipment'],rename:['Pencil','Trainer & buddy'],offline:['Hourglass','Welcome back']})[id];
+ const [im,text]=titles[id]||({lesson:['Compass','First expedition'],risk:['Shield','Hunt preview'],pack:['Backpack','Bag'],recipes:['Hammer','Crafting'],supplies:['ListChecks','Supply plan'],map:['Compass','Travel map'],guide:['BookOpen','How to play'],options:['Settings','Settings'],kit:['Shield','Equipment'],wild:['BookOpen','Wild Idlemon'],rename:['Pencil','Trainer & buddy'],offline:['Hourglass','Welcome back']})[id];
  $('modtitle').innerHTML=icon(im)+text;drawPanel();mod.showModal();mod.scrollTop=0
 }
 $('close').onclick=()=>mod.close();mod.onclose=()=>{if(mod.open)return;page='play';nav()};
@@ -136,7 +138,7 @@ function entry(i,title,desc,buttons=''){
 }
 function drawPanel(){
  let html='',focus=document.activeElement,previous=focus?.dataset?.op;
- if(page==='lesson')html=lessonPanel();else if(page==='risk')html=riskPanel();else if(page==='pack')html=packPanel();else if(page==='recipes')html=recipePanel();else if(page==='supplies')html=supplyPlan();else if(page==='queue')html=queuePanel();else if(page==='kit')html=kitPanel();else if(page==='map')html=mapPanel();else if(page==='bag'||page==='market'){
+ if(page==='wild')html=wildPanel();else if(page==='lesson')html=lessonPanel();else if(page==='risk')html=riskPanel();else if(page==='pack')html=packPanel();else if(page==='recipes')html=recipePanel();else if(page==='supplies')html=supplyPlan();else if(page==='queue')html=queuePanel();else if(page==='kit')html=kitPanel();else if(page==='map')html=mapPanel();else if(page==='bag'||page==='market'){
   let market=page==='market';
   html='<div class="row"><h3 style="margin:0">'+(market?'The Quartermaster':'Coinhouse inventory')+'</h3><span class="amber">'+art(15)+' '+fmt(S.gold)+'</span></div>';
   if(market){
@@ -180,6 +182,8 @@ document.addEventListener('click',e=>{
  const {page:p,task,op,key:k}=b.dataset;
  if(p)return openPage(p);if(task)return select(task);if(b.id==='abort')return stop();if(op==='travel'){mod.close();return select(k,region)}if(op==='depart'){mod.close();world.travel(Number(k));return}if(!op)return;
  if(account&&onlineClick(op,k))return;
+ if(op==='wild-filter'){wildFilter=k;drawPanel();return}
+ if(op==='partner'){sync();if(chooseWild(k)){save();paint();tone(540)}return}
  if(op?.startsWith('q-'))return queueAction(op,k);
  if(op==='tab')return kitAction(op,k);
  sync();

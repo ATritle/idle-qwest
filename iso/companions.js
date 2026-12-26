@@ -519,12 +519,12 @@ function buddyBreak(a,p,home,site,t){
  }
  return w.target
 }
-function paintBuddy(a,dt,site=null){
+function paintBuddy(a,dt,site=null,visitor=null){
  if(!a.remote&&a.buddy&&a.buddy.d!==buddyStage(a.buddy.k))syncBuddy(a,S.look);
  const p=a.buddy;if(!p)return;
  p.mount.visible=a.g.visible&&(a.remote||!S.rebirth&&rising<.65);
  if(!p.mount.visible&&(S.rebirth||rising>0))return;
- const foe=a.remote?(a.fighting?site:null):focus&&!focus.dead?focus:null;
+ const foe=a.remote?(a.fighting?site:null):visitor||(focus&&!focus.dead?focus:null);
  const home=buddyTarget(a,p,foe);
  if(p.x==null){p.x=home.x;p.z=home.z}
  const working=a.remote?a.working&&site&&!a.waiting:S.mode==='running'&&activeSite&&!raids[S.task];

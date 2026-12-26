@@ -564,6 +564,36 @@ dialog.planner{width:min(730px,96vw)}
 .buddyCall{position:absolute;z-index:1;font:bold 13px system-ui;padding:3px 7px;background:#14101ee8;border:1px solid;border-radius:5px;color:#fff5d2;white-space:nowrap;animation:buddyRise 1.05s ease-out forwards}
 @keyframes buddyRise{0%{transform:translate(-50%,0)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-33px)}}
 @media(max-width:540px){#teamBadge button{padding:4px;gap:4px}#teamBadge canvas{width:26px}.bondCard small,.bondCard em{font-size:10px}.teamRow #teamMove{font-size:11px}.teamForm .lineup.trainer canvas{height:109px}.teamForm .lineup.buddy canvas{height:67px}}
+#wildBadge{width:100%;margin:4px 0 0;display:flex;align-items:center;gap:6px;background:#122325;border:1px solid #375052;border-radius:5px;color:#afe3dc;padding:3px 7px;font-size:12px;min-height:30px}
+#wildBadge:hover,#wildBadge.scouting{border-color:#d5a35a;color:#ffd88c}
+#wildBadge span{margin-left:auto;white-space:nowrap}#wildBadge .art,#wildBadge svg{width:22px;height:22px;flex:none}
+#modal.wildBook{width:min(716px,96vw);max-height:91dvh;background:#18191e}
+.wildIntro,.wildHead,.wildCard footer,.wildLine{display:flex;align-items:center;gap:10px}
+.wildIntro{padding:12px;background:linear-gradient(110deg,#203539,#1b232b);border:1px solid #3d5959;border-radius:6px;color:#bfe8da}
+.wildIntro .wildTotal{font:700 23px var(--serif);color:#ffe1a3;white-space:nowrap;margin:0 5px}
+.wildBook .wildIntro p,.wildBook .wildNote{font-size:13px;line-height:1.45;margin:3px 0;color:#c9cfcc}
+#modal.wildBook .wildNote{margin:10px 0;color:#cbbfae}
+.wildTabs button[aria-pressed=true]{background:#493824;color:#ffe3a8}
+.wildGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:10px}
+.wildCard{border:1px solid #494139;border-radius:7px;background:#222126;padding:12px;font-size:12px;color:#d9c7ab}
+.wildCard.tamed,.wildCard.inParty{border-color:#426160;background:#1b272b}
+.wildCard.inParty{border-color:#d29c56;box-shadow:inset 0 0 18px #e3a34d0e}
+.wildCard small{font:bold 10px var(--sans,sans-serif);letter-spacing:1.6px;color:#e7b877}
+.wildCard.tamed small{color:#98dac7}
+.wildBook .wildCard h3{margin:3px 0;color:#f6ede0;font:bold 18px var(--serif)}
+.wildFace{padding:3px;border-radius:6px;border:1px solid #4a4546;background:radial-gradient(#3b4247,#11151c)}
+.wildFace .art{width:56px;height:56px;display:block;image-rendering:pixelated}
+.wildCard .track{height:4px;margin:10px 0 6px}.wildCard .track i{background:#dda964}.wildCard:is(.tamed,.inParty) .track i{background:#6bcdad}
+.wildLine{justify-content:space-between;line-height:1.6;color:#d4d0c6}.wildLine span{color:#b5aaa2}
+.wildCard footer{gap:5px;margin-top:9px}
+.wildCard footer .btn{flex:1;padding:7px 3px;font-size:12px;white-space:normal}
+.wildCard [data-op=partner]{background:#24413d;border-color:#497367;color:#b6f2da}
+@media(max-width:650px){#wildBadge{font-size:11px;gap:3px;padding:2px 4px}.wildIntro{flex-wrap:wrap}.wildCard footer .btn{min-height:36px}}
+#wildTag{position:absolute;z-index:2;left:0;top:0;padding:3px 5px;background:#15121aee;border:1px solid #ae7d46;border-radius:4px;color:#ffdfa2;font-size:11px;white-space:nowrap;pointer-events:none}
+#wildTag i{display:block;margin-top:3px;height:3px;background:#f09558;transition:width .14s}
+.wildCatch{position:absolute;top:13%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;padding:9px 18px 9px 10px;color:#ffdea0;background:linear-gradient(115deg,#21373a,#13171cf7);border:1px solid #c79655;border-radius:7px;box-shadow:0 3px 14px #0007;pointer-events:none;white-space:nowrap}
+.wildCatch b{font:700 18px var(--serif)}.wildCatch small{display:block;color:#a6dbc7;font-size:12px;margin-top:3px}.wildCatch .art{width:44px;height:44px}
+@media(max-width:650px){.wildCatch{top:37%;padding:5px 9px}.wildCatch b{font-size:14px}.wildCatch .art{width:30px;height:30px}}
 </style></head>
 <body>
 <header><div class="wrap top">
@@ -574,7 +604,7 @@ dialog.planner{width:min(730px,96vw)}
 <main class="wrap">
 <div class="left">
 <section class="box world">
-<div id="scene"><div id="view"><canvas id="world" aria-label="Isometric dungeon"></canvas><div id="bars"></div></div><button class="badge place" id="place" title="Open dungeon map"></button>
+<div id="scene"><div id="view"><canvas id="world" aria-label="Isometric dungeon"></canvas><div id="bars"></div><div hidden id="wildTag"><b></b><i></i></div></div><button class="badge place" id="place" title="Open dungeon map"></button>
  <div class="badge sky" id="sky"></div>
  <button id="wide" class="ico" title="Expand scene" aria-label="Expand scene"></button>
  <aside id="radar"><div class="mapTop"><span id="mapHint">Explore</span><button type="button" id="locate" title="Follow character">◎ Centre</button></div><canvas id="mini" width="400" height="264" aria-label="Minimap. Click to pan"></canvas><div class="mapKey"><span>◆ Hunt</span><span>● Task</span><span>◇ Gate</span></div></aside><div id="ground" hidden><button id="walkHere">Travel here</button><button id="idleHere">Idle</button><button id="dismissGround" aria-label="Dismiss">×</button></div><div id="floats"></div><div id="points"></div><span id="graveName" hidden></span><div class="zoom"><button class="ico" id="zoomin" title="Zoom in">+</button><button class="ico" id="zoomout" title="Zoom out">−</button></div>
@@ -592,6 +622,7 @@ dialog.planner{width:min(730px,96vw)}
  <div class="grow"><div class="row"><button id="player"></button><span id="level"></span></div><div class="track experience"><i id="xpbar"></i></div><div id="xp"></div></div></div>
  <div class="vitals"><div><div class="health"><b>♥ HP</b><small id="combatRank"></small><span id="hpText"></span></div><div class="track"><i id="hpFill"></i></div><div class="row energy"><span id="enlabel"></span><span id="energy"></span></div><div class="track energybar"><i id="enbar"></i></div></div><button id="quickUse" type="button"></button></div>
  <div id="teamBadge"></div>
+ <button data-page="wild" id="wildBadge"></button>
  <button id="boosts" hidden data-page="bag" aria-label="View potion effects"></button>
  <button id="watch" title="Walk to a campfire. One hour fills a 24-hour bank. Stop early to keep time earned.">Keep Watch</button>
 <button type="button" data-page="pack" id="satchel" aria-label="Open equipped bag"><span id="bagIcon"></span>Bag <b id="slotCount"></b></button>
@@ -905,6 +936,8 @@ function applyRealm(data,command=false){
    if(type==='smith'||(S.mode==='running'&&raids[S.task]&&b.id===S.task))world.cue(type,b,val)
   }
   if(delta>0&&!newReport&&delta<10)floating(current(),delta,bonus,(S.tracking.tasks[S.task]?.buddyItems||0)-(prev.tracking.tasks[S.task]?.buddyItems||0));
+  const caught=!newReport&&wildKeys.find(k=>S.wild.book[k].caught&&!prev.wild.book[k].caught);
+  if(caught)announceCatch(caught);
   if(data.message)toast(data.message);
   else if(ready.length&&!newReport)toast('Achievement · '+quests[ready[0]].title);
   lastStored=saved;realmStatus='Server synced';statusAt=performance.now();
@@ -933,7 +966,7 @@ function pulseRealm(){
 function onlineClick(op,k){
  if(op==='leaveLine'){order('stop');return true}
  if(op==='import'){toast('Online progress is controlled by the server.');return true}
- if(!['bind','upgrade','tonic','drink','renew','slot','unslot','use','sell','all','wear','temper','remove','salvage','forge','r-up','r-pin','r-claim','r-socket','t-wear','j-claim'].includes(op))return false;
+ if(!['partner','bind','upgrade','tonic','drink','renew','slot','unslot','use','sell','all','wear','temper','remove','salvage','forge','r-up','r-pin','r-claim','r-socket','t-wear','j-claim'].includes(op))return false;
  if(op==='salvage'&&!confirm('Salvage this item for shards?'))return true;
  order(op,k);return true
 }
@@ -1370,6 +1403,7 @@ function loadIdle(v){
  S.legacyXP=legacy?3*trainingXP():Number.isSafeInteger(v.legacyXP)?max(0,v.legacyXP):0;
  S.rng=Number.isInteger(v.rng)?v.rng>>>0:Math.floor(Math.random()*4294967296);
  S.rewardRng=Number.isInteger(v.rewardRng)?v.rewardRng>>>0:(S.rng^0xa31fe2d7)>>>0;
+ S.wild=readWild(v.wild,S.rng);
  loadTracking(v);loadPack(v);loadRelics(v);loadJournal(v);
  const b=v.battle,t=current();
  S.battle=null;
@@ -1543,8 +1577,8 @@ function advanceWork(stamp,quiet=false){
    const done=!b||exchange(t,b,time,quiet);
    if(S.rebirth)break;
    if(done){
-    const repeat=repeatChance(t,time);
-    S.progress=0;S.battle=null;finishTask(t,time,quiet);count++;
+    const repeat=repeatChance(t,time),duel=fieldDuel(t);
+    S.progress=0;S.battle=null;finishTask(t,time,quiet);resolveWild(t,time,quiet,duel);count++;
     let reached=countCycle(t);
     if(!reached&&repeat>0&&!unavailable(t)&&rewardRoll()*100<repeat){
      doubles++;tally(t.id,'bonus');
@@ -1676,6 +1710,7 @@ function loadProgress(v){
 function learn(t,points,time){
  const before=trained(),level=lv();
  trainBuddy(points,time);
+ if(activeWild())earnWild(activeWild(),points,time);
  // Count each award once, before applying independent level caps. Combat
  // disciplines train in parallel and never multiply the adventurer award.
  tally(t.id,'xp',points);S.tracking.earned+=points;
@@ -1796,7 +1831,8 @@ function elementalStrike(t,b,hit,cue){
  p.charge=buddyInterval(level)-1;
  // Only a charged, landed move gets the evolution bonus. Overkill
  // must never count toward damage statistics or either XP pool.
- const extra=min(buddyPower(level)-1,b.hp-hit-burn);
+ const support=activeWild();
+ const extra=min(buddyPower(level)-1+(support?wildPower(support):0),b.hp-hit-burn);
  let label=buddyMove(i);
  if(i===0)b.burn=3;
  if(i===1)p.ward=true;
@@ -2282,6 +2318,128 @@ for(const [n,zone,x,z] of [
  [21,16,-7,0],[23,7,-1,7],[24,11,5,-5]
 ]){
  const key=huntLevels[n];siteSets[zone].push([key,x,z]);jobs[key].land=zone;jobs[key].roost=true;delete jobs[key].node
+}
+
+
+// The family is stable across regional hunt variants. Each entry lists the
+// earliest hunt, a field activity (if any), a work specialty and a bonus drop.
+const wildDex={
+ lantern:['wisp','lily','Herbalism','lily'],
+ wolf:['fang','wood','Woodcutting','meat'],
+ scorpion:['hunt6','mine','Mining','slate'],
+ titan:['golem','quarry','Mining','gem'],
+ bat:['hunt10',null,'Mining','bone'],
+ stag:['thorn','board','Carpentry','resin'],
+ moth:['hunt12','pot','Alchemy','silk'],
+ spider:['hunt13','weave','Weaving','silk'],
+ cobra:['hunt15',null,'Alchemy','herb'],
+ cap:['hunt16','herb','Herbalism','cap'],
+ crab:['hunt17','fish','Fishing','fish'],
+ drake:['drake','bar','Smithing','copperOre'],
+ wasp:['hunt20','sap','Woodcutting','resin'],
+ imp:['hunt21','food','Cooking','meat'],
+ hydra:['hunt23',null,'Fishing','lily'],
+ raven:['hunt24','bonework','Carving','bone']
+};
+const wildKeys=Object.keys(wildDex),wildName=k=>beasts[k][0];
+const habitats={crystal:'scorpion',mushroom:'cap',blade:'drake',cut:'titan',incense:'moth',brew:'moth'};
+for(const k of wildKeys)if(wildDex[k][1])habitats[wildDex[k][1]]=k;
+function readWild(data,seed){
+ const count=n=>Number.isSafeInteger(n)&&n>0?n:0;
+ const book={};
+ for(const k of wildKeys){
+  const v=data?.book?.[k],wins=count(v?.wins),caught=wins>0&&v.caught===true;
+  book[k]={caught,wins,escaped:count(v?.escaped),xp:caught?min(buddyBase(99),count(v.xp)):0,drops:min(wins,count(v?.drops)),
+   work:count(v?.work)%3,assist:count(v?.assist)%100}
+ }
+ return {book,active:wildKeys.includes(data?.active)&&book[data.active].caught?data.active:'',
+  seed:Number.isInteger(data?.seed)?data.seed>>>0:(seed^0xf7b28b89)>>>0}
+}
+function wildRoll(){
+ S.wild.seed=(Math.imul(S.wild.seed,1664525)+1013904223)>>>0;
+ return S.wild.seed/4294967296
+}
+const wildCount=()=>wildKeys.filter(k=>S.wild.book[k].caught).length;
+const wildRank=k=>rank(S.wild.book[k].xp*5);
+const activeWild=()=>S.look.classic?'':S.wild.active;
+const wildPower=k=>1+floor(wildRank(k)/25);
+const wildRate=k=>(wildDex[k][1]?6:10)+floor(wildRank(k)/10);
+function chooseWild(k){
+ if(k!==''&&(!wildKeys.includes(k)||!S.wild.book[k].caught||S.look.classic))return false;
+ S.wild.active=k;return true
+}
+function wildSpecies(t){
+ if(S.look.classic||!S.look.chosen||t.tool||t.id==='rest')return '';
+ const k=raids[t.id]?formsByHunt[t.id]:habitats[siteKey(t.id)];
+ return wildKeys.includes(k)?k:''
+}
+function wildOdds(k,hunt){
+ const v=S.wild.book[k];
+ if(v.caught)return 0;
+ if(!wildCount()||v.wins>=wildLimit(k)-1)return 100;
+ return !wildDex[k][1]?8:hunt?30:15
+}
+const wildLimit=k=>wildDex[k][1]?10:25;
+function earnWild(k,n,time){
+ const v=S.wild.book[k],before=wildRank(k);
+ v.xp=min(buddyBase(99),v.xp+n);
+ if(wildRank(k)>before)record(wildName(k)+' reached level '+wildRank(k),'Sparkles',0,time)
+}
+function wildWork(t,time){
+ const k=activeWild();
+ if(!k||!t.out||fields[t.id]!==wildDex[k][2])return;
+ const row=S.wild.book[k];
+ row.assist+=wildRate(k);
+ if(row.assist<100)return;
+ row.assist-=100;packItem('goods',t.out,1,wildName(k));tally(t.id,'buddyItems');
+ record(wildName(k)+' · +1 '+goods[t.out][0],goods[t.out][1],0,time)
+}
+// Resolve once per paid cycle, never again for a double-up or a render tick.
+// Small wild visitors spar with the buddy. Full hunts use the normal duel.
+function fieldDuel(t){
+ if(raids[t.id])return;
+ const k=wildSpecies(t);
+ if(!k||S.wild.book[k].work)return;
+ const row=S.wild.book[k],ally=activeWild(),i=S.look.buddy;
+ const phase=(row.wins+row.escaped+wildKeys.indexOf(k))%5;
+ const fierce=phase===4&&wildCount()>0;
+ const hp=fierce?19:14+min(phase,2);
+ const aid=ally?wildPower(ally)+(fields[t.id]===wildDex[ally][2]?2:0):0;
+ const power=buddyPower(buddyLevel(i));
+ // A starter strikes three times and releases its charged move. Its partner
+ // joins the second hit. The opening visitor always yields on the last hit.
+ const hits=[2+power,3+aid,3,5+2*power];
+ const left=[hp];
+ for(const hit of hits)left.push(max(0,left.at(-1)-hit));
+ return {k,left,fierce}
+}
+function resolveWild(t,time,quiet,duel){
+ const k=wildSpecies(t);if(!k)return;
+ const row=S.wild.book[k],hunt=!!raids[t.id],loot=wildDex[k][3];
+ if(!hunt){
+  wildWork(t,time);
+  row.work=(row.work+1)%3;if(row.work!==1)return;
+  if(duel.left[4]){
+   row.escaped++;trainBuddy(2,time);
+   record(wildName(k)+' escaped · +2 buddy XP',jobs[wildDex[k][0]].img,0,time);
+   return
+  }
+ }
+ const odds=wildOdds(k,hunt),caught=odds>0&&wildRoll()*100<odds;
+ row.wins++;
+ const label=wildName(k);
+ if(caught){
+  const first=wildCount()===0;row.caught=true;
+  if(first)chooseWild(k);
+  if(!quiet)announceCatch(k)
+ }
+ const drop=wildRoll()<.25;
+ if(drop){row.drops++;packItem('goods',loot,1,label)}
+ // Small encounter XP is for companions only. Trainer XP still comes from
+ // damage and the activity itself, and both are counted just once.
+ const xp=hunt?8:duel.fierce?6:4;
+ trainBuddy(xp,time);if(row.caught)earnWild(k,xp,time);
+ record((caught?'Caught ':hunt?'Tracked ':'Outplayed ')+label+' · +'+xp+' buddy XP'+(drop?' · +1 '+goods[loot][0]:''),jobs[wildDex[k][0]].img,0,time)
 }
 
 
@@ -3230,6 +3388,9 @@ function cleanReport(o){
  const r={};
  for(const k of ['at','away','work','watch','xp','waves','kills','bonus','gold','deposits','energy','cycles','salvage','energyBefore','recovered'])r[k]=bookCount(o[k]);
  r.status=typeof o.status==='string'?o.status.slice(0,200):'';
+ r.catches=cleanCounts(o.catches,k=>wildKeys.includes(k));
+ r.fieldXP=cleanCounts(o.fieldXP,k=>wildKeys.includes(k));
+ r.encounters=bookCount(o.encounters);
  r.buddyXP=cleanCounts(o.buddyXP,k=>buddyNames.includes(k));
  r.buddyItems=bookCount(o.buddyItems);
  r.mastery=cleanCounts(o.mastery,k=>!!relicBook[k]);
@@ -3284,7 +3445,7 @@ function collectAwards(){
 }
 function startReport(away){
  return {at:Date.now(),away,work:0,watch:0,used:{},salvage:0,shards:0,skips:[],prev:{
-  buddies:S.idlemon.map(p=>p.xp),xp:S.tracking.earned,items:{...S.journal.items},deposits:S.pack.deposits,energy:S.energy,gold:S.gold,wins:S.wins,
+  wild:structuredClone(S.wild.book),buddies:S.idlemon.map(p=>p.xp),xp:S.tracking.earned,items:{...S.journal.items},deposits:S.pack.deposits,energy:S.energy,gold:S.gold,wins:S.wins,
   levels:bookLevels(),mastery:Object.fromEntries(Object.entries(S.relics.found).map(([key,e])=>[key,e.ms])),tasks:structuredClone(S.tracking.tasks)}}
 }
 function spendItem(key,n=1){
@@ -3298,6 +3459,13 @@ function endReport(r,added){
   gains:{},first:[],levels:{},before:{},tasks:{},skillXP:{},cycles:0,kills:0,bonus:0});
  for(const [id,n] of Object.entries(S.journal.items)){
   const diff=n-(p.items[id]||0);if(diff>0){r.gains[id]=diff;if(!p.items[id])r.first.push(id)}
+ }
+ r.catches={};r.fieldXP={};r.encounters=0;
+ if(p.wild)for(const k of wildKeys){
+  const b=S.wild.book[k],a=p.wild[k];
+  if(b.caught&&!a.caught)r.catches[k]=1;
+  if(b.xp>a.xp)r.fieldXP[k]=b.xp-a.xp;
+  r.encounters+=b.wins-a.wins+b.escaped-(a.escaped||0)
  }
  r.buddyXP={};r.buddyItems=0;
  if(p.buddies)buddyNames.forEach((name,i)=>{
@@ -3415,6 +3583,11 @@ function returnPanel(r,live){
   (relic?action('Relic','r-view',item.key):action('Inspect','j-inspect',top))+'</div>'
  }
  out+='<div class="jTotals">'+bookMetric('+'+fmt(r.xp),'XP earned')+(r.gold?bookMetric('+'+fmt(r.gold),'Gold'):bookMetric(fmt(Object.values(r.gains).reduce((a,n)=>a+n,0)),'Items earned'))+bookMetric(fmt(r.cycles),'Cycles')+(r.kills?bookMetric(fmt(r.kills),'Enemies slain'):bookMetric(fmt(r.bonus),'Double Ups'))+'</div>';
+ if(r.encounters||Object.keys(r.fieldXP||{}).length){
+  out+='<div class="jLevels"><b>Wild Idlemon · '+fmt(r.encounters)+' encounters</b>'+
+   Object.keys(r.catches||{}).map(k=>'<span class="green">Caught '+wildName(k)+'</span>').join('')+
+   Object.entries(r.fieldXP||{}).map(([k,n])=>'<span>'+wildName(k)+' +'+fmt(n)+' XP</span>').join('')+'</div>'
+ }
  if(Object.keys(r.buddyXP||{}).length||r.buddyItems){
   out+='<div class="jLevels">'+Object.entries(r.buddyXP||{}).map(([name,gain])=>{
    const i=buddyNames.indexOf(name),l=r.levels[name];
@@ -3793,7 +3966,7 @@ function jobList(){
  if(focused)document.querySelector('[data-task="'+focused+'"]')?.focus({preventScroll:true})
 }
 function updateTime(){
- brewClock();bondHud();
+ brewClock();bondHud();wildBadge();
  const t=current(),d=duration(t),shown=account&&S.mode==='running'&&!raids[t.id]&&statusAt?min(d,S.progress+min(1400,performance.now()-statusAt)):S.progress;
  energyUI();
  const camp=t.id==='rest';
@@ -3834,7 +4007,7 @@ function paint(){
  }
  $('pause').innerHTML=icon(active?'Pause':'Play')+(active?'Pause':S.mode==='paused'?'Resume':'Start');$('pause').title=active?'Pause':'Continue task';
  updateJournalBadge();updatePack();paintQueue();lessonHud();if(account)renderLine();$('stop').disabled=S.mode==='idle';updateTime();jobList();if(feed==='log')drawLog();communityUI();
- if($('modal').open&&!['planQty','stopGoal','routeName','jobSearch','forgeTier','dropLevel','relicPick','relicKind','jFilter','jSearch','jReport'].includes(document.activeElement?.id)&&['bag','pack','skills','market','map','kit','queue','recipes','supplies','journal'].includes(page))drawPanel()
+ if($('modal').open&&!['planQty','stopGoal','routeName','jobSearch','forgeTier','dropLevel','relicPick','relicKind','jFilter','jSearch','jReport'].includes(document.activeElement?.id)&&['bag','pack','skills','market','map','kit','queue','recipes','supplies','journal','wild'].includes(page))drawPanel()
 }
 function drawLog(){
  $('stream').innerHTML='<div class="rows">'+S.log.map(ev=>'<div class="event"><time>'+new Date(ev.stamp).toTimeString().slice(0,8)+'</time>'+(typeof ev.img==='number'?art(ev.img):icon(ev.img))+'<span>'+esc(ev.text).replace(/^(Gathered|Crafted) (.+)$/,'$1 <b>$2</b>')+'</span>'+(ev.xp?'<span class="xp">+'+ev.xp+' XP</span>':'')+'</div>').join('')+'</div>'
@@ -3865,10 +4038,12 @@ for(const event of ['click','focusin','pointerover'])panel.addEventListener(even
 function openPage(id){
  sync();if(id==='queue')routeLibrary=false;if(id==='play'){mod.close();return}
  mod.classList.toggle('ledger',id==='journal'||id==='offline');
+ if(id==='wild')wildFilter='all';
+ mod.classList.toggle('wildBook',id==='wild');
  if(id==='journal'){bookTab=S.journal.unread?'reports':unclaimed().length?'achievements':'collection';resetBookView()}
  if(id==='offline'||id==='journal'&&bookTab==='reports'){if(account&&id==='journal'&&S.journal.unread)order('read');S.journal.unread=false;reportIndex=0;updateJournalBadge()}
  mod.classList.toggle('armory',id==='kit');mod.classList.toggle('planner',id==='lesson'||id==='risk'||id==='queue'||id==='skills'||id==='recipes'||id==='supplies');if(id==='kit'){equipmentTab=S.finds.length?'bag':'worn';dropLevel=foeStats[S.task]?.level||trained();forgeTier=patterns.findLastIndex((r,i)=>rank(S.fields.Smithing)>=forgeLevel(i))}if(id==='rename'){draft={...S.look};over={...S.overlay}}mod.classList.toggle('creator',id==='rename');page=id;if(id==='map'){region=world.region();mapRanks={}}mod.classList.toggle('chart',id==='map');nav();
- const [im,text]=titles[id]||({lesson:['Compass','First expedition'],risk:['Shield','Hunt preview'],pack:['Backpack','Bag'],recipes:['Hammer','Crafting'],supplies:['ListChecks','Supply plan'],map:['Compass','Travel map'],guide:['BookOpen','How to play'],options:['Settings','Settings'],kit:['Shield','Equipment'],rename:['Pencil','Trainer & buddy'],offline:['Hourglass','Welcome back']})[id];
+ const [im,text]=titles[id]||({lesson:['Compass','First expedition'],risk:['Shield','Hunt preview'],pack:['Backpack','Bag'],recipes:['Hammer','Crafting'],supplies:['ListChecks','Supply plan'],map:['Compass','Travel map'],guide:['BookOpen','How to play'],options:['Settings','Settings'],kit:['Shield','Equipment'],wild:['BookOpen','Wild Idlemon'],rename:['Pencil','Trainer & buddy'],offline:['Hourglass','Welcome back']})[id];
  $('modtitle').innerHTML=icon(im)+text;drawPanel();mod.showModal();mod.scrollTop=0
 }
 $('close').onclick=()=>mod.close();mod.onclose=()=>{if(mod.open)return;page='play';nav()};
@@ -3881,7 +4056,7 @@ function entry(i,title,desc,buttons=''){
 }
 function drawPanel(){
  let html='',focus=document.activeElement,previous=focus?.dataset?.op;
- if(page==='lesson')html=lessonPanel();else if(page==='risk')html=riskPanel();else if(page==='pack')html=packPanel();else if(page==='recipes')html=recipePanel();else if(page==='supplies')html=supplyPlan();else if(page==='queue')html=queuePanel();else if(page==='kit')html=kitPanel();else if(page==='map')html=mapPanel();else if(page==='bag'||page==='market'){
+ if(page==='wild')html=wildPanel();else if(page==='lesson')html=lessonPanel();else if(page==='risk')html=riskPanel();else if(page==='pack')html=packPanel();else if(page==='recipes')html=recipePanel();else if(page==='supplies')html=supplyPlan();else if(page==='queue')html=queuePanel();else if(page==='kit')html=kitPanel();else if(page==='map')html=mapPanel();else if(page==='bag'||page==='market'){
   let market=page==='market';
   html='<div class="row"><h3 style="margin:0">'+(market?'The Quartermaster':'Coinhouse inventory')+'</h3><span class="amber">'+art(15)+' '+fmt(S.gold)+'</span></div>';
   if(market){
@@ -3925,6 +4100,8 @@ document.addEventListener('click',e=>{
  const {page:p,task,op,key:k}=b.dataset;
  if(p)return openPage(p);if(task)return select(task);if(b.id==='abort')return stop();if(op==='travel'){mod.close();return select(k,region)}if(op==='depart'){mod.close();world.travel(Number(k));return}if(!op)return;
  if(account&&onlineClick(op,k))return;
+ if(op==='wild-filter'){wildFilter=k;drawPanel();return}
+ if(op==='partner'){sync();if(chooseWild(k)){save();paint();tone(540)}return}
  if(op?.startsWith('q-'))return queueAction(op,k);
  if(op==='tab')return kitAction(op,k);
  sync();
@@ -4377,6 +4554,64 @@ function bondHud(){
  $('teamBadge').querySelector('button').title=buddyTypes[i]+' · '+m.text+' · Edit team'
 }
 
+let wildFilter='all';
+function announceCatch(k){
+ const card=document.createElement('div');
+ card.className='wildCatch';card.setAttribute('role','status');
+ card.innerHTML=art(jobs[wildDex[k][0]].img)+'<div><b>Caught '+wildName(k)+'!</b><small>'+
+  (activeWild()===k?'Joined your party':'Added to your collection')+' · '+wildCount()+' / '+wildKeys.length+'</small></div>';
+ $('floats').querySelector('.wildCatch')?.remove();$('floats').append(card);
+ if(!S.reduced)card.animate([{opacity:0,marginTop:'-10px'},{opacity:1,marginTop:'0px'}],{duration:240});
+ setTimeout(()=>card.remove(),3750)
+}
+function wildScene(){
+ if(S.mode!=='running'||S.rebirth||S.trip||raids[S.task])return;
+ const t=current(),k=wildSpecies(t);
+ if(!k||S.wild.book[k].work!==0)return;
+ const d=duration(t),left=d-S.progress-(account&&statusAt?clamp(performance.now()-statusAt,0,1400):0);
+ const span=min(d,9600);
+ if(left>span)return;
+ return {k,u:clamp(1-left/span,0,1)}
+}
+function wildBadge(){
+ const b=$('wildBadge'),k=activeWild(),scene=wildScene(),n=wildCount(),show=scene?.k||k;
+ const label=scene?'Wild '+wildName(scene.k):k?wildName(k)+' · Lv '+wildRank(k):'Wild Idlemon';
+ const tag=label+n;if(b.dataset.tag===tag)return;
+ b.dataset.tag=tag;b.title='Wild Idlemon · View collection & change field partner';
+ b.innerHTML=(show?art(jobs[wildDex[show][0]].img):icon('BookOpen'))+'<b>'+label+'</b><span>'+n+' / '+wildKeys.length+' ›</span>';
+ b.classList.toggle('scouting',!!scene)
+}
+function wildPanel(){
+ const ally=activeWild(),n=wildCount(),ready=S.look.chosen&&!S.look.classic;
+ const intro=!ready?'Save a trainer and starter to begin catching wild Idlemon.':!n?
+ 'Your first catch joins your team automatically. Start a task below or hunt its wild Idlemon.':
+ 'Bring one field partner alongside your starter. Both gain XP as you work. A partner adds damage on charged attacks and extra supplies in its specialty.';
+ const head='<div class="wildIntro"><span class="wildTotal">'+n+' / '+wildKeys.length+'</span><div><b>'+(ally?'Field partner · '+wildName(ally):'Field guide')+'</b><p>'+intro+'</p></div>'+(!ready?action('Trainer','rename'):'')+'</div>';
+ const tabs='<div class="switch wildTabs">'+[['all','All'],['caught','Caught · '+n],['missing','Uncaught · '+(wildKeys.length-n)]].map(([k,title])=>'<button data-op="wild-filter" data-key="'+k+'" aria-pressed="'+(wildFilter===k)+'">'+title+'</button>').join('')+'</div>';
+ const rows=wildKeys.filter(k=>wildFilter==='all'||S.wild.book[k].caught===(wildFilter==='caught'));
+ const cards=rows.map(k=>{
+  const [hunt,job,skill,drop]=wildDex[k],v=S.wild.book[k],l=wildRank(k),owned=v.caught,on=ally===k;
+  const ratio=l===99?100:100*(v.xp-buddyBase(l))/(buddyBase(l+1)-buddyBase(l));
+  const odds=wildOdds(k,true),rate=wildOdds(k,false);
+  const catchText=odds===100?'100% on victory':(job?rate+'% work · ':'')+odds+'% hunt';
+  const sub=owned?'+'+wildPower(k)+' charged damage · +'+wildRate(k)+'% '+skill:catchText;
+  const progress=owned?ratio:100*v.wins/wildLimit(k);
+  const status=owned?(on?'IN PARTY':'CAUGHT'):job?'WILD':'HUNT ONLY';
+  const info=owned?(l===99?'Max level':fmt(v.xp-buddyBase(l))+' / '+fmt(buddyBase(l+1)-buddyBase(l))+' XP'):odds===100?'Catch on next win':'Guaranteed by win '+wildLimit(k);
+  const start=(id,text)=>{
+   const why=unavailable(jobs[id]);
+   return action(text,'choose',id,!ready||!!why||S.rebirth||!!S.trip).replace('<button ','<button title="'+esc(why||jobs[id].skill+' · '+station(id))+'" ')
+  };
+  return '<article class="wildCard '+(on?'inParty':owned?'tamed':'')+'">'+
+   '<div class="wildHead"><div class="wildFace">'+art(jobs[hunt].img)+'</div><div><small>'+status+'</small><h3>'+wildName(k)+(owned?' · Lv '+l:'')+'</h3>'+sub+'</div></div>'+
+   '<div class="track"><i style="width:'+progress+'%"></i></div><div class="wildLine">'+info+'<span>'+fmt(v.wins)+(v.wins===1?' win':' wins')+'</span></div>'+
+   '<div class="wildLine">25% · '+goods[drop][0]+'<span>'+fmt(v.drops)+' found</span></div>'+
+   '<footer>'+(owned?action(on?'Bench':'Bring','partner',on?'':k,!ready||S.rebirth):'')+(job?start(job,jobs[job].skill):'')+start(hunt,'Hunt · Lv '+foeStats[hunt].level)+'</footer></article>'
+ }).join('');
+ return head+'<p class="wildNote">Your buddy fights on the first matching task cycle and every third cycle after. A partner with the right specialty helps stop fierce visitors escaping. Hunts risk HP. Each win gives a catch attempt. Catches, XP and loot continue offline.</p>'+tabs+
+ '<div class="wildGrid">'+(cards||'<p>'+(n?'Every species collected!':'Your first catch will appear here.')+'</p>')+'</div>'
+}
+
 let craftSite,plannedGear,selectedArea,planned='wood',amount='10',book='gather',expanded='';
 const groupOf=id=>id==='rest'?'camp':category(jobs[id]);
 const groupLabel=id=>familyLabels[id]||jobs[id].skill;
@@ -4403,7 +4638,7 @@ function mealDetails(t){
 }
 function activityEntry(id,atStation=false){
  const t=jobs[id],hunt=!!raids[id],meal=siteKey(id)==='food',why=unavailable(t);
- const name=(hunt?planName(id):gradeName(id))+(atStation?'':' · '+station(id));
+ const name=(hunt?planName(id):gradeName(id))+(hunt&&wildSpecies(t)?S.wild.book[wildSpecies(t)].caught?' · Caught':' · Catchable':'')+(atStation?'':' · '+station(id));
  const more=t.recipe?'<br>'+castsAt[id].pond.name+' · Cooks at Lv '+jobs[t.recipe].required+' for +'+healing[jobs[t.recipe].out]+' HP':'';
  if(brews[id]){
   const stock=Object.entries(t.needs).map(([k,n])=>'<span class="'+(S.bag[k]>=n?'green':'amber')+'">'+goods[k][0]+' '+(S.bag[k]||0)+'/'+n+'</span>').join(' · ');
@@ -9131,7 +9366,9 @@ function render(dt){
  for(let a of actors)if(!a.dead){
  a.g.visible=!(a===hero&&S.rebirth)&&dist(a,browse||hero)<zoom*1.57;
  if(a.g.visible)poseAt(a,dt,blend)}
- paintBuddy(hero,dt);
+ const visitor=paintSpar();
+ paintBuddy(hero,dt,null,visitor);
+ paintPartner(hero,dt,visitor||(focus&&!focus.dead?focus:null));
  for(let o of props){
  let center=browse||hero,x=o.x-center.x,z=o.z-center.z;
  o.g.visible=hypot(x,z)<zoom*1.84;
@@ -13022,12 +13259,12 @@ function buddyBreak(a,p,home,site,t){
  }
  return w.target
 }
-function paintBuddy(a,dt,site=null){
+function paintBuddy(a,dt,site=null,visitor=null){
  if(!a.remote&&a.buddy&&a.buddy.d!==buddyStage(a.buddy.k))syncBuddy(a,S.look);
  const p=a.buddy;if(!p)return;
  p.mount.visible=a.g.visible&&(a.remote||!S.rebirth&&rising<.65);
  if(!p.mount.visible&&(S.rebirth||rising>0))return;
- const foe=a.remote?(a.fighting?site:null):focus&&!focus.dead?focus:null;
+ const foe=a.remote?(a.fighting?site:null):visitor||(focus&&!focus.dead?focus:null);
  const home=buddyTarget(a,p,foe);
  if(p.x==null){p.x=home.x;p.z=home.z}
  const working=a.remote?a.working&&site&&!a.waiting:S.mode==='running'&&activeSite&&!raids[S.task];
@@ -13233,6 +13470,105 @@ function teamParticles(point){
    }
   }
  }
+}
+
+// Only the animation lives here. Work time drives the spar, so skipping
+// frames or returning from a background tab cannot grant another roll.
+let sparring=null;
+const wildTag=$('wildTag');
+function fieldRig(shape,wild){
+ const mount=group(level),key=wildDex[shape][0],scale=(wild?1.28:1.04)/max(1.49,beasts[shape][1]);
+ const rig={mount,shape,scale,r:.23,face:0,...monsterRig(mount,shape,bestiary[key][2])};
+ contact(mount,0,0,1.49,1.13);mount.scale.setScalar(scale);
+ return rig
+}
+function fieldSpot(a,far,other){
+ let best=-Infinity,q;
+ for(let i=0;i<24;i++){
+  const f=PI*(.75+i/6),r=far?(i<12?2.64:2.12):(i<12?1.45:1.07);
+  const p={x:a.x+r*sin(f),z:a.z+r*cos(f)};
+  if(!free(p.x,p.z,.24)||!clear(a,p,.23))continue;
+  let score=abs(sin(f)-cos(f))*r+(far?.98:.32)*cos(f-PI/4);
+  for(const b of [other,a.buddy,far?a.partner:null]){
+   if(b?.x!=null)score-=max(0,2.1-abs((p.x-b.x)-(p.z-b.z)))*1.35+max(0,1.33-dist(p,b))*4
+  }
+  if(score>best){best=score;q=p}
+ }
+ return q||{x:a.x,z:a.z}
+}
+function fieldPose(b,pace,wind,swing,flinch=0){
+ b.body.rotation.x=-flinch*.34;
+ animateMonster(b,drawTime+pace*.11,wind,swing);
+ b.body.position.y+=pace*abs(sin(drawTime*12))*.19;
+ b.mount.rotation.y=b.face;b.mount.position.set(b.x,tiles.get(id(b.x,b.z))?.h||0,b.z)
+}
+function paintSpar(){
+ const scene=hero.buddy&&activeSite&&!destination&&!voyage&&wildScene();
+ if(sparring&&(!scene||scene.k!==sparring.shape||sparring.mount.parent!==level||scene.u<sparring.u-.03)){
+  dispose(sparring.mount);sparring=null;wildTag.hidden=true
+ }
+ if(!scene)return null;
+ const {k,u}=scene;
+ if(!sparring){
+  sparring=Object.assign(fieldRig(k,true),fieldSpot(hero,true,activeSite),{turn:-1,hits:0});
+ }
+ const e=sparring,p=hero.buddy;
+ const {left,fierce}=fieldDuel(current());
+ const beat=u*4,turn=floor(beat),part=beat-turn;
+ e.u=u;e.face=angle(e,p.x==null?hero:p);
+ if(turn!==e.turn&&turn<4&&left[turn]){
+  e.turn=turn;
+  if(part<.7){castBuddy(hero,e,.65);p.cast.y=beasts[k][1]*e.scale*.49}
+ }
+ const hits=min(4,floor(beat+.52));
+ if(hits>e.hits){
+  e.hits=hits;
+  const dealt=left[hits-1]-left[hits];
+  if(dealt){
+   numberAt({...e,height:beasts[k][1]+.65},dealt,false);
+   burst(e,!left[hits]?0xffd471:elements[p.k],!left[hits]?22:8,.65)
+  }
+ }
+ fieldPose(e,0,max(0,sin(PI*(part-.63)*3))*(part>.63),max(0,1-abs(part-.91)*12),max(0,1-abs(part-.5)*6));
+ e.mount.scale.setScalar(e.scale*min(1,.3+u*10,max(.01,(1-u)*18)));
+ const [x,y]=screen(e,beasts[k][1]*e.scale+.24);
+ wildTag.hidden=S.mode!=='running'||!hero.g.visible;
+ wildTag.style.transform='translate('+round(x)+'px,'+round(y)+'px) translate(-50%,-100%)';
+ if(e.labelHits!==hits||e.labelHP!==left[hits]){
+  e.labelHits=hits;e.labelHP=left[hits];
+  wildTag.firstChild.textContent=(fierce?'Fierce ':'')+wildName(k)+' · '+left[hits];
+  wildTag.lastChild.style.width=100*left[hits]/left[0]+'%'
+ }
+ return e
+}
+function paintPartner(a,dt,target){
+ const k=a.remote?a.look.partner:activeWild();
+ let p=a.partner;
+ if(p&&(p.shape!==k||p.mount.parent!==level)){
+  dispose(p.mount);p=a.partner=null
+ }
+ if(!k||!wildKeys.includes(k)||!a.buddy)return;
+ if(!p){
+  p=a.partner=fieldRig(k,false);
+  if(!a.remote)burst(a,0xffd379,10,.5)
+ }
+ p.mount.visible=a.buddy.mount.visible;if(!p.mount.visible)return;
+ if(!p.origin||dist(a,p.origin)>.54||p.target!==target){
+  p.origin={x:a.x,z:a.z};p.target=target;
+  p.goal=fieldSpot(a,false,target||(!a.remote&&activeSite))
+ }
+ const q=p.goal;
+ if(p.x==null||dist(p,a)>9){p.x=q.x;p.z=q.z}
+ const d=dist(p,q),step=min(d,min(dt,.1)*min(7.9,d*6.5));
+ if(d>.03){
+  const dir=clear(p,q,p.r)?angle(p,q):head(p,q);
+  const x=p.x+step*sin(dir),z=p.z+step*cos(dir);
+  if(free(x,z,p.r)&&clear(p,{x,z},p.r)){p.x=x;p.z=z}
+ }
+ const face=target?angle(p,target):d>.25?angle(p,q):PI*.25+.5;
+ p.face+=wrap(face-p.face)*(1-Math.exp(-dt*11));
+ const cast=a.buddy.cast,beat=target&&cast?clamp((drawTime-cast.time)/cast.length,0,1):0;
+ fieldPose(p,min(1,d*2),max(0,sin(beat*PI*2)),max(0,-sin(beat*PI*2)))
 }
 
 // Camera browsing is independent of the simulation. Selecting a destination resumes follow.
@@ -13503,6 +13839,7 @@ mini.onclick=e=>{
 // RNG consumption or extra lights are attached to somebody else's avatar.
 const visitors=new Map();
 function removeVisitor(a){
+ if(a.partner)dispose(a.partner.mount);
  if(a.buddy)dispose(a.buddy.mount);
  a.label.remove();if(a.line)dispose(a.line);dispose(a.g);a.ink.dispose();a.palette.dispose();
  for(const cache of [a.prints,a.faces])for(const item of cache.values())item.dispose();
@@ -13566,7 +13903,7 @@ function paintVisitors(dt){
   const working=!!a.job&&a.job!=='rest'&&a.speed<.3;
   a.strike=working?(.999-(drawTime*.62)%1):0;
   a.waiting=p.waiting;
-  animate(a,dt);paintBuddy(a,dt,sites[p.site]);
+  animate(a,dt);paintBuddy(a,dt,sites[p.site]);paintPartner(a,dt,a.fighting?sites[p.site]:null);
   if(a.held?.userData.flex){
    if(p.seconds>a.remaining+1)a.held.userData.flex.caught=sim;
    a.remaining=p.seconds;positionRod(a,a.held,a.line,a.site.bob,p.seconds)
@@ -13797,7 +14134,7 @@ document.addEventListener('visibilitychange',()=>{audio()});
  tool=hookLine=null;takeTool(activeSite);drawn=-1
  },reset:restore,cancel:()=>{clearEncounter();S.destination=null},dress,region:regionNow,jobs:regionJobs,atSite:(job,i)=>activeSite?.job===job&&activeSite.i===i&&S.mode==='running',
  go:travelOrder,move:p=>walkTo(null,p),size:()=>{resize();drawn=-1},
- stats:()=>({buddy:hero.buddy?{name:buddyName(hero.buddy.k),stage:hero.buddy.d,move:buddyMove(hero.buddy.k),gait:hero.buddy.d?evoHabits[hero.buddy.key][0]:null,level:buddyLevel(hero.buddy.k),xp:S.idlemon[hero.buddy.k].xp,hop:hero.buddy.hop?.u??null,idle:hero.buddy.play?.trick||(hero.buddy.play?.walk?"wander":null),footHeights:hero.buddy.d?null:hero.buddy.feet.map(leg=>leg.parts[2].position.y),legAngles:hero.buddy.d?hero.buddy.feet.map(leg=>leg.rotation.x):null,casting:hero.buddy.cast&&drawTime-hero.buddy.cast.time<1.7*hero.buddy.cast.length?(drawTime-hero.buddy.cast.time)/hero.buddy.cast.length:null,x:hero.buddy.x,z:hero.buddy.z,attacks:hero.casts.buddy||0}:null,nearby:[...visitors.values()].map(a=>({user:a.label.textContent,buddy:a.buddy?buddyForms[a.buddy.k][a.buddy.d]:null,x:a.x,z:a.z,kind:a.kind,held:a.held?.userData.head||(a.held?.userData.flex?"rod":a.held?.userData.roasting?"skewer":null)})),bowDrawn:!!hero.bowDrawn,ember:hero.flame.world.toArray(),rodBend:tool?.userData.flex?.bend||0,heldTool:activeSite&&tool?selectedTool(toolCode(current()))?.id||null:null,hp:hero.hp,maxHP:maxHealth(),enemyForm:focus?.shape||focus?.type||null,rising,awaitingRespawn:S.rebirth&&!voyage,pan:!!browse,camera:[cameraAt.x,cameraAt.z],portals:gates.map(g=>[g.zone,g.x,g.z,...screen(g,1.26)]),travelling:voyage?.zone,look:appearance(),foes:foes.map(f=>[f.type,f.hp,f.x,f.z]),moving:!!destination||!!S.trip&&!S.trip.deposited,region:regionNow(),primary:armsNames[hero.kind],casts:hero.casts,sim,zoom,sites:sites.map(s=>[s.job,s.i,s.x,s.z,...screen(s,s.height/2)])})}
+ stats:()=>({sparring:sparring?.shape||null,partner:hero.partner?.shape||null,buddy:hero.buddy?{name:buddyName(hero.buddy.k),stage:hero.buddy.d,move:buddyMove(hero.buddy.k),gait:hero.buddy.d?evoHabits[hero.buddy.key][0]:null,level:buddyLevel(hero.buddy.k),xp:S.idlemon[hero.buddy.k].xp,hop:hero.buddy.hop?.u??null,idle:hero.buddy.play?.trick||(hero.buddy.play?.walk?"wander":null),footHeights:hero.buddy.d?null:hero.buddy.feet.map(leg=>leg.parts[2].position.y),legAngles:hero.buddy.d?hero.buddy.feet.map(leg=>leg.rotation.x):null,casting:hero.buddy.cast&&drawTime-hero.buddy.cast.time<1.7*hero.buddy.cast.length?(drawTime-hero.buddy.cast.time)/hero.buddy.cast.length:null,x:hero.buddy.x,z:hero.buddy.z,attacks:hero.casts.buddy||0}:null,nearby:[...visitors.values()].map(a=>({user:a.label.textContent,partner:a.partner?.shape||null,buddy:a.buddy?buddyForms[a.buddy.k][a.buddy.d]:null,x:a.x,z:a.z,kind:a.kind,held:a.held?.userData.head||(a.held?.userData.flex?"rod":a.held?.userData.roasting?"skewer":null)})),bowDrawn:!!hero.bowDrawn,ember:hero.flame.world.toArray(),rodBend:tool?.userData.flex?.bend||0,heldTool:activeSite&&tool?selectedTool(toolCode(current()))?.id||null:null,hp:hero.hp,maxHP:maxHealth(),enemyForm:focus?.shape||focus?.type||null,rising,awaitingRespawn:S.rebirth&&!voyage,pan:!!browse,camera:[cameraAt.x,cameraAt.z],portals:gates.map(g=>[g.zone,g.x,g.z,...screen(g,1.26)]),travelling:voyage?.zone,look:appearance(),foes:foes.map(f=>[f.type,f.hp,f.x,f.z]),moving:!!destination||!!S.trip&&!S.trip.deposited,region:regionNow(),primary:armsNames[hero.kind],casts:hero.casts,sim,zoom,sites:sites.map(s=>[s.job,s.i,s.x,s.z,...screen(s,s.height/2)])})}
 
 
 }

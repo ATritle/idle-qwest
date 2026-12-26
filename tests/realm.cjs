@@ -46,11 +46,19 @@ const assert=require('node:assert/strict'),{randomBytes}=require('node:crypto'),
   await a.setViewportSize({width:390,height:844});await a.click('#realmButton');await shot(a,'mobile');
   assert(await a.locator('#realmDialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   await a.click('#realmClose');
+  await b.waitForFunction(()=>__game.state().wild.active==='scorpion',null,{timeout:60000});
+  await a.waitForFunction(()=>__game.state().world.nearby[0]?.partner==='scorpion');
+  await b.click('#wildBadge');await b.click('.inParty [data-op="partner"]');
+  await a.waitForFunction(()=>!__game.state().world.nearby[0]?.partner);
+  await b.click('[data-op="partner"][data-key="scorpion"]');
+  await b.waitForFunction(()=>__game.state().world.partner==='scorpion');
+  await b.keyboard.press('Escape');
   await b.click('#realmButton');await b.click('#realmOut');
   await b.waitForFunction(()=>document.querySelector('#realmButton')?.textContent==='Sign in');
   assert.equal((await state(b)).name,'Rowan');
   const c=await client();await login(c,'Aldric',false);
   const s=await state(c);assert.deepEqual([s.look.trainer,s.look.coat,s.look.buddy],[3,6,1]);assert.equal(s.name,'Aldric');assert.equal(s.zone,10);assert.equal(s.queue[0].limit,20);
+  assert.equal(s.wild.active,'scorpion');
   assert.equal((await state(a)).queue.length,0);
   assert.deepEqual(errors,[]);
   console.log('PASS accounts, two-player rendering, locate, map isolation, sign-out, separate device, queue restore')

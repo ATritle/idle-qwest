@@ -107,6 +107,8 @@ function applyRealm(data,command=false){
    if(type==='smith'||(S.mode==='running'&&raids[S.task]&&b.id===S.task))world.cue(type,b,val)
   }
   if(delta>0&&!newReport&&delta<10)floating(current(),delta,bonus,(S.tracking.tasks[S.task]?.buddyItems||0)-(prev.tracking.tasks[S.task]?.buddyItems||0));
+  const caught=!newReport&&wildKeys.find(k=>S.wild.book[k].caught&&!prev.wild.book[k].caught);
+  if(caught)announceCatch(caught);
   if(data.message)toast(data.message);
   else if(ready.length&&!newReport)toast('Achievement · '+quests[ready[0]].title);
   lastStored=saved;realmStatus='Server synced';statusAt=performance.now();
@@ -135,7 +137,7 @@ function pulseRealm(){
 function onlineClick(op,k){
  if(op==='leaveLine'){order('stop');return true}
  if(op==='import'){toast('Online progress is controlled by the server.');return true}
- if(!['bind','upgrade','tonic','drink','renew','slot','unslot','use','sell','all','wear','temper','remove','salvage','forge','r-up','r-pin','r-claim','r-socket','t-wear','j-claim'].includes(op))return false;
+ if(!['partner','bind','upgrade','tonic','drink','renew','slot','unslot','use','sell','all','wear','temper','remove','salvage','forge','r-up','r-pin','r-claim','r-socket','t-wear','j-claim'].includes(op))return false;
  if(op==='salvage'&&!confirm('Salvage this item for shards?'))return true;
  order(op,k);return true
 }

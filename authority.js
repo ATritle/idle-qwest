@@ -8,7 +8,7 @@ let player,serial=0;
 const world={go:sendToStation,cancel:release,reset:nothing,health:nothing,dress:nothing,refreshTool:nothing,stats:()=>({})};
 const mod={close:nothing},paint=nothing,tone=nothing,drawPanel=nothing,confirm=()=>true;
 save=sync=updateVitals=nothing;toast=msg=>{if(player)player.message=msg};
-rollBattle=rewardRoll=random;
+rollBattle=rewardRoll=wildRoll=random;
 const resolveAttack=exchange;
 world.cue=(type,b,value)=>{
  if(Date.ms-player.seen<4500){
@@ -138,7 +138,7 @@ function view(p){
 function publicPlayer(p,now){
  focusPlayer(p,now);
  const {x,z}=S.pos||roomsByZone.get(S.zone)[0];
- return {id:p.id,user:p.name,x,z,face:.785,zone:S.zone,level:lv(),look:appearance(),form:buddyStage(S.look.buddy),moving:!!S.travelEnd,
+ return {id:p.id,user:p.name,x,z,face:.785,zone:S.zone,level:lv(),look:{...appearance(),partner:activeWild()},form:buddyStage(S.look.buddy),moving:!!S.travelEnd,
   site:!S.travelEnd&&!S.trip?S.station?.index:null,job:S.mode==='running'?S.task:'',waiting:S.waiting?.position||0,
   tool:selectedTool(toolCode(current()))?.id,seconds:(duration(current())-S.progress)/1000}
 }
@@ -214,7 +214,8 @@ function command(p,c,now){
   requireAction(S.rebirth);S.rebirth=false;S.hp=maxHealth();S.reason='';record('Rose from the grave at Stillbell','Sparkles');return
  }
  requireAction(!S.rebirth||op==='read','Respawn first.');
- if(op==='plan')setPlan(c.rows);
+ if(op==='partner')requireAction(chooseWild(k),'Catch that Idlemon first.');
+ else if(op==='plan')setPlan(c.rows);
  else if(op==='routes'){
   requireAction(Array.isArray(c.routes)&&c.routes.length<=12);
   S.routes=c.routes.map(r=>{
@@ -276,7 +277,8 @@ function inspection(p,detail=false){
 }
 function migrateTeam(game){
  game.look={...initialLook,...game.look};
- game.idlemon=readBuddies(game.idlemon)
+ game.idlemon=readBuddies(game.idlemon);
+ game.wild=readWild(game.wild,game.rng)
 }
 return {inspection,migrateTeam,tripLength,spawn,advancePerson,command,promote,wake,sessionState,stationFor,stationList,
  restoreSerial:n=>serial=max(serial,n),getSerial:()=>serial};

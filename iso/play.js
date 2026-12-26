@@ -468,7 +468,9 @@ function render(dt){
  for(let a of actors)if(!a.dead){
  a.g.visible=!(a===hero&&S.rebirth)&&dist(a,browse||hero)<zoom*1.57;
  if(a.g.visible)poseAt(a,dt,blend)}
- paintBuddy(hero,dt);
+ const visitor=paintSpar();
+ paintBuddy(hero,dt,null,visitor);
+ paintPartner(hero,dt,visitor||(focus&&!focus.dead?focus:null));
  for(let o of props){
  let center=browse||hero,x=o.x-center.x,z=o.z-center.z;
  o.g.visible=hypot(x,z)<zoom*1.84;

@@ -24,7 +24,7 @@ function mealDetails(t){
 }
 function activityEntry(id,atStation=false){
  const t=jobs[id],hunt=!!raids[id],meal=siteKey(id)==='food',why=unavailable(t);
- const name=(hunt?planName(id):gradeName(id))+(atStation?'':' · '+station(id));
+ const name=(hunt?planName(id):gradeName(id))+(hunt&&wildSpecies(t)?S.wild.book[wildSpecies(t)].caught?' · Caught':' · Catchable':'')+(atStation?'':' · '+station(id));
  const more=t.recipe?'<br>'+castsAt[id].pond.name+' · Cooks at Lv '+jobs[t.recipe].required+' for +'+healing[jobs[t.recipe].out]+' HP':'';
  if(brews[id]){
   const stock=Object.entries(t.needs).map(([k,n])=>'<span class="'+(S.bag[k]>=n?'green':'amber')+'">'+goods[k][0]+' '+(S.bag[k]||0)+'/'+n+'</span>').join(' · ');

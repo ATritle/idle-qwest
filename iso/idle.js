@@ -22,6 +22,7 @@ function loadIdle(v){
  S.legacyXP=legacy?3*trainingXP():Number.isSafeInteger(v.legacyXP)?max(0,v.legacyXP):0;
  S.rng=Number.isInteger(v.rng)?v.rng>>>0:Math.floor(Math.random()*4294967296);
  S.rewardRng=Number.isInteger(v.rewardRng)?v.rewardRng>>>0:(S.rng^0xa31fe2d7)>>>0;
+ S.wild=readWild(v.wild,S.rng);
  loadTracking(v);loadPack(v);loadRelics(v);loadJournal(v);
  const b=v.battle,t=current();
  S.battle=null;
@@ -195,8 +196,8 @@ function advanceWork(stamp,quiet=false){
    const done=!b||exchange(t,b,time,quiet);
    if(S.rebirth)break;
    if(done){
-    const repeat=repeatChance(t,time);
-    S.progress=0;S.battle=null;finishTask(t,time,quiet);count++;
+    const repeat=repeatChance(t,time),duel=fieldDuel(t);
+    S.progress=0;S.battle=null;finishTask(t,time,quiet);resolveWild(t,time,quiet,duel);count++;
     let reached=countCycle(t);
     if(!reached&&repeat>0&&!unavailable(t)&&rewardRoll()*100<repeat){
      doubles++;tally(t.id,'bonus');

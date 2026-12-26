@@ -10,7 +10,7 @@
 <main class="wrap">
 <div class="left">
 <section class="box world">
-<div id="scene"><div id="view"><canvas id="world" aria-label="Isometric dungeon"></canvas><div id="bars"></div></div><button class="badge place" id="place" title="Open dungeon map"></button>
+<div id="scene"><div id="view"><canvas id="world" aria-label="Isometric dungeon"></canvas><div id="bars"></div><div hidden id="wildTag"><b></b><i></i></div></div><button class="badge place" id="place" title="Open dungeon map"></button>
  <div class="badge sky" id="sky"></div>
  <button id="wide" class="ico" title="Expand scene" aria-label="Expand scene"></button>
  <aside id="radar"><div class="mapTop"><span id="mapHint">Explore</span><button type="button" id="locate" title="Follow character">◎ Centre</button></div><canvas id="mini" width="400" height="264" aria-label="Minimap. Click to pan"></canvas><div class="mapKey"><span>◆ Hunt</span><span>● Task</span><span>◇ Gate</span></div></aside><div id="ground" hidden><button id="walkHere">Travel here</button><button id="idleHere">Idle</button><button id="dismissGround" aria-label="Dismiss">×</button></div><div id="floats"></div><div id="points"></div><span id="graveName" hidden></span><div class="zoom"><button class="ico" id="zoomin" title="Zoom in">+</button><button class="ico" id="zoomout" title="Zoom out">−</button></div>
@@ -28,6 +28,7 @@
  <div class="grow"><div class="row"><button id="player"></button><span id="level"></span></div><div class="track experience"><i id="xpbar"></i></div><div id="xp"></div></div></div>
  <div class="vitals"><div><div class="health"><b>♥ HP</b><small id="combatRank"></small><span id="hpText"></span></div><div class="track"><i id="hpFill"></i></div><div class="row energy"><span id="enlabel"></span><span id="energy"></span></div><div class="track energybar"><i id="enbar"></i></div></div><button id="quickUse" type="button"></button></div>
  <div id="teamBadge"></div>
+ <button data-page="wild" id="wildBadge"></button>
  <button id="boosts" hidden data-page="bag" aria-label="View potion effects"></button>
  <button id="watch" title="Walk to a campfire. One hour fills a 24-hour bank. Stop early to keep time earned.">Keep Watch</button>
 <button type="button" data-page="pack" id="satchel" aria-label="Open equipped bag"><span id="bagIcon"></span>Bag <b id="slotCount"></b></button>

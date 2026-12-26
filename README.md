@@ -4,6 +4,18 @@
 
 A dark fantasy multiplayer idle RPG for the browser. [View the repository](https://github.com/ATritle/idle-qwest).
 
+## Beta 0.8.0 · Wild Idlemon
+
+Save a trainer and starter, then use **Wild Idlemon** below the buddy meter. Start Copper Ore for a Barbtail, Deadwood for a Fanghound or Cavefin for a Silt Crab. Your first victorious encounter catches a field partner automatically. Use **Bring** or **Bench** to change partners without losing XP or replacing your starter.
+
+- Twelve species visit while gathering or crafting. Each species appears on its first matching work cycle and every third cycle after. The starter fights four rounds while work continues. A matching partner or an evolved starter can beat a fierce visitor. Escapes give 2 starter XP. Keep Watch and tool forging are excluded.
+- Hunt any of the 16 families directly. Regional variants count toward the same species. Vault Bat, Hooded Adder, Marsh Hydra and Carrion Crow are exclusive to hunts. Normal combat risk, XP, loot and respawn rules apply.
+- After the first catch, work victories have a 15% catch chance and targeted hunts have a 30% chance, guaranteed on win 10. Hunt exclusives have an 8% chance, guaranteed on win 25. Each victory rolls a separate 25% material drop into the bag. Double-ups never duplicate encounters.
+- The starter and active partner gain activity XP. Winning also gives 4 XP for a visitor, 6 for a fierce visitor or 8 for a hunt to the starter and the collected species. Each field partner trains to level 99. Charged hits gain 1–4 damage, capped at remaining HP. Specialty work builds credit toward an extra item at 6% per cycle (10% for hunt exclusives), increasing one point every ten levels.
+- Offline reports include encounters, catches and partner XP. The realm validates party choices against each trainer’s collection. Existing characters start with an empty field guide and retain their starter progress.
+
+Run `node tests/wild-rules.cjs` for deterministic replay and catch limits, `node tests/authority.cjs` for realm persistence, and `node tests/wild.cjs` and `node tests/realm.cjs` with Playwright and Chrome for in-world tests.
+
 ## Beta 0.7.5 · Idlemon evolutions
 
 Idlemon evolve automatically at their own levels 25, 50 and 75. Open **Trainer & buddy → Preview evolutions** to see the line and moves for the selected buddy. Existing XP, gathering meters and charges carry over. The realm computes the form from saved XP, including after offline progress.

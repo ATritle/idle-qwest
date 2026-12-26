@@ -94,6 +94,9 @@ function cleanReport(o){
  const r={};
  for(const k of ['at','away','work','watch','xp','waves','kills','bonus','gold','deposits','energy','cycles','salvage','energyBefore','recovered'])r[k]=bookCount(o[k]);
  r.status=typeof o.status==='string'?o.status.slice(0,200):'';
+ r.catches=cleanCounts(o.catches,k=>wildKeys.includes(k));
+ r.fieldXP=cleanCounts(o.fieldXP,k=>wildKeys.includes(k));
+ r.encounters=bookCount(o.encounters);
  r.buddyXP=cleanCounts(o.buddyXP,k=>buddyNames.includes(k));
  r.buddyItems=bookCount(o.buddyItems);
  r.mastery=cleanCounts(o.mastery,k=>!!relicBook[k]);
@@ -148,7 +151,7 @@ function collectAwards(){
 }
 function startReport(away){
  return {at:Date.now(),away,work:0,watch:0,used:{},salvage:0,shards:0,skips:[],prev:{
-  buddies:S.idlemon.map(p=>p.xp),xp:S.tracking.earned,items:{...S.journal.items},deposits:S.pack.deposits,energy:S.energy,gold:S.gold,wins:S.wins,
+  wild:structuredClone(S.wild.book),buddies:S.idlemon.map(p=>p.xp),xp:S.tracking.earned,items:{...S.journal.items},deposits:S.pack.deposits,energy:S.energy,gold:S.gold,wins:S.wins,
   levels:bookLevels(),mastery:Object.fromEntries(Object.entries(S.relics.found).map(([key,e])=>[key,e.ms])),tasks:structuredClone(S.tracking.tasks)}}
 }
 function spendItem(key,n=1){
@@ -162,6 +165,13 @@ function endReport(r,added){
   gains:{},first:[],levels:{},before:{},tasks:{},skillXP:{},cycles:0,kills:0,bonus:0});
  for(const [id,n] of Object.entries(S.journal.items)){
   const diff=n-(p.items[id]||0);if(diff>0){r.gains[id]=diff;if(!p.items[id])r.first.push(id)}
+ }
+ r.catches={};r.fieldXP={};r.encounters=0;
+ if(p.wild)for(const k of wildKeys){
+  const b=S.wild.book[k],a=p.wild[k];
+  if(b.caught&&!a.caught)r.catches[k]=1;
+  if(b.xp>a.xp)r.fieldXP[k]=b.xp-a.xp;
+  r.encounters+=b.wins-a.wins+b.escaped-(a.escaped||0)
  }
  r.buddyXP={};r.buddyItems=0;
  if(p.buddies)buddyNames.forEach((name,i)=>{
@@ -279,6 +289,11 @@ function returnPanel(r,live){
   (relic?action('Relic','r-view',item.key):action('Inspect','j-inspect',top))+'</div>'
  }
  out+='<div class="jTotals">'+bookMetric('+'+fmt(r.xp),'XP earned')+(r.gold?bookMetric('+'+fmt(r.gold),'Gold'):bookMetric(fmt(Object.values(r.gains).reduce((a,n)=>a+n,0)),'Items earned'))+bookMetric(fmt(r.cycles),'Cycles')+(r.kills?bookMetric(fmt(r.kills),'Enemies slain'):bookMetric(fmt(r.bonus),'Double Ups'))+'</div>';
+ if(r.encounters||Object.keys(r.fieldXP||{}).length){
+  out+='<div class="jLevels"><b>Wild Idlemon · '+fmt(r.encounters)+' encounters</b>'+
+   Object.keys(r.catches||{}).map(k=>'<span class="green">Caught '+wildName(k)+'</span>').join('')+
+   Object.entries(r.fieldXP||{}).map(([k,n])=>'<span>'+wildName(k)+' +'+fmt(n)+' XP</span>').join('')+'</div>'
+ }
  if(Object.keys(r.buddyXP||{}).length||r.buddyItems){
   out+='<div class="jLevels">'+Object.entries(r.buddyXP||{}).map(([name,gain])=>{
    const i=buddyNames.indexOf(name),l=r.levels[name];

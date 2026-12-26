@@ -102,6 +102,7 @@ function loadProgress(v){
 function learn(t,points,time){
  const before=trained(),level=lv();
  trainBuddy(points,time);
+ if(activeWild())earnWild(activeWild(),points,time);
  // Count each award once, before applying independent level caps. Combat
  // disciplines train in parallel and never multiply the adventurer award.
  tally(t.id,'xp',points);S.tracking.earned+=points;
@@ -222,7 +223,8 @@ function elementalStrike(t,b,hit,cue){
  p.charge=buddyInterval(level)-1;
  // Only a charged, landed move gets the evolution bonus. Overkill
  // must never count toward damage statistics or either XP pool.
- const extra=min(buddyPower(level)-1,b.hp-hit-burn);
+ const support=activeWild();
+ const extra=min(buddyPower(level)-1+(support?wildPower(support):0),b.hp-hit-burn);
  let label=buddyMove(i);
  if(i===0)b.burn=3;
  if(i===1)p.ward=true;

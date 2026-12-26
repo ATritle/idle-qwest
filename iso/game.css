@@ -562,3 +562,33 @@ dialog.planner{width:min(730px,96vw)}
 .buddyCall{position:absolute;z-index:1;font:bold 13px system-ui;padding:3px 7px;background:#14101ee8;border:1px solid;border-radius:5px;color:#fff5d2;white-space:nowrap;animation:buddyRise 1.05s ease-out forwards}
 @keyframes buddyRise{0%{transform:translate(-50%,0)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-33px)}}
 @media(max-width:540px){#teamBadge button{padding:4px;gap:4px}#teamBadge canvas{width:26px}.bondCard small,.bondCard em{font-size:10px}.teamRow #teamMove{font-size:11px}.teamForm .lineup.trainer canvas{height:109px}.teamForm .lineup.buddy canvas{height:67px}}
+#wildBadge{width:100%;margin:4px 0 0;display:flex;align-items:center;gap:6px;background:#122325;border:1px solid #375052;border-radius:5px;color:#afe3dc;padding:3px 7px;font-size:12px;min-height:30px}
+#wildBadge:hover,#wildBadge.scouting{border-color:#d5a35a;color:#ffd88c}
+#wildBadge span{margin-left:auto;white-space:nowrap}#wildBadge .art,#wildBadge svg{width:22px;height:22px;flex:none}
+#modal.wildBook{width:min(716px,96vw);max-height:91dvh;background:#18191e}
+.wildIntro,.wildHead,.wildCard footer,.wildLine{display:flex;align-items:center;gap:10px}
+.wildIntro{padding:12px;background:linear-gradient(110deg,#203539,#1b232b);border:1px solid #3d5959;border-radius:6px;color:#bfe8da}
+.wildIntro .wildTotal{font:700 23px var(--serif);color:#ffe1a3;white-space:nowrap;margin:0 5px}
+.wildBook .wildIntro p,.wildBook .wildNote{font-size:13px;line-height:1.45;margin:3px 0;color:#c9cfcc}
+#modal.wildBook .wildNote{margin:10px 0;color:#cbbfae}
+.wildTabs button[aria-pressed=true]{background:#493824;color:#ffe3a8}
+.wildGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:10px}
+.wildCard{border:1px solid #494139;border-radius:7px;background:#222126;padding:12px;font-size:12px;color:#d9c7ab}
+.wildCard.tamed,.wildCard.inParty{border-color:#426160;background:#1b272b}
+.wildCard.inParty{border-color:#d29c56;box-shadow:inset 0 0 18px #e3a34d0e}
+.wildCard small{font:bold 10px var(--sans,sans-serif);letter-spacing:1.6px;color:#e7b877}
+.wildCard.tamed small{color:#98dac7}
+.wildBook .wildCard h3{margin:3px 0;color:#f6ede0;font:bold 18px var(--serif)}
+.wildFace{padding:3px;border-radius:6px;border:1px solid #4a4546;background:radial-gradient(#3b4247,#11151c)}
+.wildFace .art{width:56px;height:56px;display:block;image-rendering:pixelated}
+.wildCard .track{height:4px;margin:10px 0 6px}.wildCard .track i{background:#dda964}.wildCard:is(.tamed,.inParty) .track i{background:#6bcdad}
+.wildLine{justify-content:space-between;line-height:1.6;color:#d4d0c6}.wildLine span{color:#b5aaa2}
+.wildCard footer{gap:5px;margin-top:9px}
+.wildCard footer .btn{flex:1;padding:7px 3px;font-size:12px;white-space:normal}
+.wildCard [data-op=partner]{background:#24413d;border-color:#497367;color:#b6f2da}
+@media(max-width:650px){#wildBadge{font-size:11px;gap:3px;padding:2px 4px}.wildIntro{flex-wrap:wrap}.wildCard footer .btn{min-height:36px}}
+#wildTag{position:absolute;z-index:2;left:0;top:0;padding:3px 5px;background:#15121aee;border:1px solid #ae7d46;border-radius:4px;color:#ffdfa2;font-size:11px;white-space:nowrap;pointer-events:none}
+#wildTag i{display:block;margin-top:3px;height:3px;background:#f09558;transition:width .14s}
+.wildCatch{position:absolute;top:13%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;padding:9px 18px 9px 10px;color:#ffdea0;background:linear-gradient(115deg,#21373a,#13171cf7);border:1px solid #c79655;border-radius:7px;box-shadow:0 3px 14px #0007;pointer-events:none;white-space:nowrap}
+.wildCatch b{font:700 18px var(--serif)}.wildCatch small{display:block;color:#a6dbc7;font-size:12px;margin-top:3px}.wildCatch .art{width:44px;height:44px}
+@media(max-width:650px){.wildCatch{top:37%;padding:5px 9px}.wildCatch b{font-size:14px}.wildCatch .art{width:30px;height:30px}}

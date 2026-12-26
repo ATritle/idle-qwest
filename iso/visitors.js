@@ -2,6 +2,7 @@
 // RNG consumption or extra lights are attached to somebody else's avatar.
 const visitors=new Map();
 function removeVisitor(a){
+ if(a.partner)dispose(a.partner.mount);
  if(a.buddy)dispose(a.buddy.mount);
  a.label.remove();if(a.line)dispose(a.line);dispose(a.g);a.ink.dispose();a.palette.dispose();
  for(const cache of [a.prints,a.faces])for(const item of cache.values())item.dispose();
@@ -65,7 +66,7 @@ function paintVisitors(dt){
   const working=!!a.job&&a.job!=='rest'&&a.speed<.3;
   a.strike=working?(.999-(drawTime*.62)%1):0;
   a.waiting=p.waiting;
-  animate(a,dt);paintBuddy(a,dt,sites[p.site]);
+  animate(a,dt);paintBuddy(a,dt,sites[p.site]);paintPartner(a,dt,a.fighting?sites[p.site]:null);
   if(a.held?.userData.flex){
    if(p.seconds>a.remaining+1)a.held.userData.flex.caught=sim;
    a.remaining=p.seconds;positionRod(a,a.held,a.line,a.site.bob,p.seconds)
