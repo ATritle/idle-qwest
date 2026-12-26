@@ -11506,7 +11506,7 @@ function teamSprite(kind,n,coat=0){
 const elements=[0xff6925,0x56caff,0x8bdb50,0xffdb32];
 function buddyModel(parent,k){
  const mount=group(parent),body=group(mount),neck=group(body,0,k===1?.37:k===0?.476:k===3?.334:.415,k===3?.258:.164);
- const p={mount,body,neck,k,feet:[],ears:[]};
+ const p={mount,body,neck,k,feet:[],ears:[],arms:[],phase:0};
  const fire=k===0,water=k===1,grass=k===2,volt=k===3;
  const main=[0xef6a1c,0x209fea,0x95da63,0xffb718][k];
  const soft=[0xffdda0,0xaee9ff,0xe3faaf,0xffe064][k];
@@ -11649,19 +11649,32 @@ function buddyModel(parent,k){
     hip:new V(),toe:new V(),pole:new V(s*(front?.55:1),.31,front?-1:1)});
    continue
   }
-  const leg=limb(body,'limb'+j,f=>{
-   if(fire&&front){
-    f.stick([0,0,0],[s*.16,-.106,.119],.069,main,24,.72);
-    f.ball(s*.16,-.11,.125,.069,.059,.075,main,24);
-    for(let j=-1;j<=1;j++)f.stick([s*.16+j*.039,-.11,.153],[s*.17+j*.048,-.145,.227],.024,white,24,.11);
-    return
-   }
-   if(fire)f.ball(0,-.101,.033,.134,.16,.151,main,24);
-   f.stick([0,0,0],[s*.041,-.261,.041],.088,main,24,.76);
-   f.ball(.043*s,-.271,.076,.089,.068,.127,paw,24);
-   for(let v=-1;v<=1;v++)f.ball(.042*s+v*.05,-.284,.16-abs(v)*.023,.032,.041,.047,paw,24)
-  },s*(front?.164:.18),fire&&front?.158:-.005,fire?(front?.071:-.025):front?.191:-.176);
-  p.feet.push(leg)
+  if(fire&&front){
+   // Cindlet's forearms attach to the chest and never touch the ground.
+   p.arms.push(limb(body,'arm'+j,f=>{
+    f.stick([0,0,0],[s*.104,-.138,.008],.073,main,24,.8);
+    f.stick([s*.104,-.138,.008],[s*.138,-.11,.147],.061,main,24,.79);
+    f.ball(s*.138,-.11,.147,.069,.059,.075,main,24);
+    for(let v=-1;v<=1;v++)f.stick([s*.138+v*.039,-.11,.178],[s*.14+v*.048,-.143,.246],.024,white,24,.11)
+   },s*.164,.158,.071));
+   continue
+  }
+  const upper=fire?.249:front?.192:.221,lower=fire?.218:.199;
+  const thigh=limb(mount,'upper'+j,f=>{
+   const width=fire?.12:front?.069:.092;
+   f.ball(0,-upper*.42,0,width,upper*.74,width*1.08,main,24);
+   f.ball(0,-upper,0,width*.74,.068,width*.77,main,24)
+  });
+  const shin=limb(mount,'lower'+j,f=>{
+   f.stick([0,0,0],[0,-lower,0],fire?.078:.059,main,24,.78);
+   if(!fire)f.stick([0,-lower*.72,0],[0,-lower,0],.057,paw,24,.9)
+  });
+  const foot=limb(mount,'paw'+j,f=>{
+   f.ball(0,0,.038,fire?.094:.075,.062,fire?.119:.093,fire?main:paw,24);
+   for(let v=-1;v<=1;v++)f.ball(v*.044,-.019,(fire?.137:.103)-abs(v)*.02,.032,.038,fire?.061:.043,fire?white:paw,24)
+  });
+  p.feet.push({parts:[thigh,shin,foot],s,front,upper,lower,
+   hip:new V(),toe:new V(),pole:new V(s*.23,.05,front?-1:1)})
  }
  return p
 }
@@ -11673,7 +11686,7 @@ function syncBuddy(a,l){
  const p=a.buddy=buddyModel(level,l.buddy);
  p.mount.scale.setScalar(.81);
  p.shadow=contact(p.mount,0,0,1.39,1.06);
- Object.assign(p,{r:.204,phase:0,face:.48,goal:{x:0,z:0},step:0})
+ Object.assign(p,{r:.204,pace:0,face:.48,goal:{x:0,z:0},step:0})
 }
 // Choose a fixed landing before pushing off. Only flight advances x/z.
 function frogHop(a,p,q,t){
@@ -11735,20 +11748,125 @@ function frogPose(p,breath,attack){
   parts[2].rotation.set(front?-.22*reach-.5*attack:0,s*(front?.26:.26+2.32*stretch),0)
  }
 }
+// The stride lengths below are in dungeon units. During contact the foot
+// moves back by the distance the mount advances, then lifts for the return.
+const strideLength=[1.47,0,1.19];
+function plantPaw(p,leg,z,y,travel,lift,pitch){
+ const {parts,s,front,hip,toe,pole,upper,lower}=leg;
+ const biped=p.k===0;
+ hip.set(s*(biped?.166:front?.14:.157),y,z);
+ hip.applyQuaternion(p.body.quaternion).add(p.body.position);
+ toe.set(s*(biped?.181:.153),.063+lift,z+travel);
+ jointPose(parts,hip,toe,pole,upper,lower);
+ parts[2].rotation.set(pitch,s*(biped?.14:.062),0)
+}
+function stridePaw(p,leg,offset,stance,pace,height,attack){
+ const u=(p.phase+offset)%1,swing=max(0,(u-stance)/(1-stance));
+ const reach=stance*strideLength[p.k]/(2*p.mount.scale.x);
+ const travel=reach*pace*(swing?-cos(PI*swing):1-2*u/stance);
+ const lift=sin(PI*swing)*pace;
+ const fire=p.k===0,front=leg.front;
+ const hitLift=fire?.085:front?.19:0;
+ plantPaw(p,leg,fire?-.029:front?.211:-.203,fire?.018:.003,
+  travel+(fire?.015:front?.049:-.012)+(front?.25:0)*attack,
+  height*lift+hitLift*attack,.37*sin(tau*swing)*pace-.33*attack)
+}
+function cindletRun(p,t,pace,attack,breath){
+ const stride=tau*p.phase,twist=cos(stride-.89)*pace;
+ // Spring off alternating hind feet. The chest and tail counter-rotate.
+ const flight=(.5-.5*cos(2*(stride-.89)))*pace;
+ p.body.position.set(.024*twist,.37+.013*breath+.084*flight+.13*attack,.31*attack);
+ p.body.rotation.set(.24*pace-.05*breath-.15*attack,.159*twist,.064*twist);
+ p.neck.rotation.x-=.19*pace;
+ p.neck.rotation.y-=.13*twist;
+ p.tail.rotation.set(.10*sin(4*t)*(1-pace)-.14*pace+.31*attack,
+  (.82+.35*sin(4*t))*(1-pace)-.51*twist,0);
+ for(let j=0;j<2;j++){
+  const side=j?1:-1;
+  p.arms[j].rotation.x=-.16*pace-side*.94*twist-.82*attack;
+  stridePaw(p,p.feet[j],j*.5,.292,pace,.205,attack)
+ }
+}
+function fernwhiskWalk(p,t,pace,attack,breath){
+ const stride=tau*p.phase,sway=sin(stride)*pace;
+ // The hind paw follows the forepaw's print. At speed, the opposite
+ // front and rear paws come into step for a low, even trot.
+ const trot=clamp((pace-.36)/.64,0,1),stance=lerp(.56,.405,trot);
+ const rise=.035*pace*sin(2*stride);
+ p.body.position.set(.027*sway,.349+.013*breath+rise+.09*attack,.12*attack);
+ p.body.rotation.set(.111*pace-.047*breath-.15*attack,-.14*sway,.049*sway);
+ p.neck.position.set(.015*sway,.415-.097*pace-rise*.76,.164+.119*pace);
+ p.neck.rotation.x-=.085*pace;p.neck.rotation.y+=.135*sway;
+ p.tail.rotation.set(.22+.18*sin(t*2.9)+.17*pace,
+  .72*sin(t*2.67+.6)-.34*sin(stride-.7)*pace,.17*sin(t*3.11));
+ p.ears.forEach((ear,j)=>ear.rotation.x=.127*sin(t*3.4+j)+.105*sway+.48*attack);
+ for(const leg of p.feet){
+  const offset=(leg.s>0?.5:0)+(leg.front?lerp(.76,.515,trot):0);
+  stridePaw(p,leg,offset,stance,pace,.115,attack)
+ }
+}
+// Sparkimp braces, darts to a visible waypoint and brakes before the next
+// burst. Keep the chosen segment fixed even if the trainer changes direction.
+function sparkDash(a,p,q,t){
+ let d=p.dash;
+ if(d&&t>=d.end+d.rest){
+  p.x=d.to.x;p.z=d.to.z;p.dash=d=null
+ }
+ if(!d&&dist(p,q)>.31&&t>=(p.retry||0)){
+  const open=b=>free(b.x,b.z,p.r)&&clear(p,b,p.r);
+  const limit=3.25;
+  let goal=q;
+  if(!a.remote&&!p.foe&&a.speed>1){
+   const ahead={x:q.x+a.dx*.146,z:q.z+a.dz*.146};
+   if(open(ahead)&&clear(q,ahead,p.r))goal=ahead
+  }
+  if(!open(goal)){
+   goal=path(p,q).reverse().find(b=>dist(p,b)<=limit&&open(b));
+   if(!goal){p.retry=t+.18;return 0}
+  }
+  const gap=dist(p,goal),run=min(gap,limit);
+  if(run<.08)return 0;
+  const to={x:lerp(p.x,goal.x,run/gap),z:lerp(p.z,goal.z,run/gap)};
+  if(!open(to)){p.retry=t+.1;return 0}
+  const start=t+.069,span=(S.reduced?.16:.095)+run*.054;
+  p.step=angle(p,to);
+  p.bursts=(p.bursts||0)+1;
+  d=p.dash={x:p.x,z:p.z,to,start,span,end:start+span,
+   rest:gap>limit?.066:p.bursts%3===0?.203:.132}
+ }
+ if(!d)return 0;
+ const u=clamp((t-d.start)/d.span,0,1);
+ d.u=u;d.run=u*u*(3-2*u);
+ p.x=lerp(d.x,d.to.x,d.run);p.z=lerp(d.z,d.to.z,d.run);
+ d.coil=u===0?clamp(1+(t-d.start)/.069,0,1):u<1?max(0,1-u*6):sin(PI*(t-d.end)/d.rest);
+ return sin(PI*u)
+}
+function sparkimpSprint(p,t,pace,attack,breath){
+ const coil=p.dash?.coil||0,u=p.dash?.u||0;
+ const kick=sin(tau*u)*pace;
+ p.body.position.set(0,.341+.015*breath-.078*coil+.053*pace+.29*attack,.46*attack);
+ p.body.rotation.set(.09*coil+.15*kick-.15*attack,0,0);
+ p.neck.position.set(0,.334-.115*pace,.258+.093*pace);
+ p.neck.rotation.x-=.085*kick;
+ p.tail.rotation.set(.121*sin(5*t)-.61*pace+.39*coil,.78*(1-pace)+.25*sin(t*5),0);
+ p.ears.forEach((ear,j)=>ear.rotation.x=.15*sin(t*4+j)-.97*pace+.48*attack);
+ for(const leg of p.feet){
+  const front=leg.front,lead=leg.s*.046*pace;
+  const stretch=(front?1:-1)*(.25*pace+.088*kick);
+  plantPaw(p,leg,front?.201:-.174,0,stretch+lead+(front?.33:.14)*attack,
+   pace*(.13+(front?.075:-.075)*sin(tau*u))+(front?.31:.23)*attack,
+   (front?-.34:.78)*pace-.29*attack)
+ }
+}
 function buddyPose(p,t,pace,attack){
- const hop=abs(sin(p.phase)),cycle=sin(p.phase);
  const breath=sin(t*3.6+p.k);
  p.neck.rotation.x=-.27+.052*sin(t*2.9)+.31*attack;
  p.neck.rotation.y=.13*sin(t*2.1)*(1-pace);
  p.eyes.scale.y=t%4.31<.105?.09:1;
+ if(p.k===0)return cindletRun(p,t,pace,attack,breath);
  if(p.k===1)return frogPose(p,breath,attack);
- const leap=[.13,.20,.09,.29][p.k],lunge=[.31,.08,.12,.46][p.k];
- p.body.position.set(0,.344+.017*breath+pace*hop*.122+attack*leap,attack*lunge);
- p.body.rotation.set(.08*pace-.09*breath-.15*attack,0,cycle*.076*pace);
- p.tail.rotation.y=.84+.37*sin(t*4.5+p.phase*.21);
- p.tail.rotation.x=.18*sin(t*4.3)+attack*.4;
- p.ears.forEach((ear,j)=>ear.rotation.x=.2*sin(t*3.4+j)+.48*attack);
- p.feet.forEach((leg,j)=>leg.rotation.x=cycle*(j===0||j===3?1:-1)*.82*pace+(j<2?-1:1)*attack*.97)
+ if(p.k===2)return fernwhiskWalk(p,t,pace,attack,breath);
+ sparkimpSprint(p,t,pace,attack,breath)
 }
 function buddyTarget(a,p,foe){
  const goal=p.goal;
@@ -11783,17 +11901,24 @@ function paintBuddy(a,dt,site=null){
  const d=dist(p,q),step=min(d,min(dt,.1)*min(7.9,d*6.5));
  let pace=0;
  if(p.k===1)pace=frogHop(a,p,q,drawTime);
- else if(d>.026){
-  const dir=clear(p,q,p.r)?angle(p,q):head(p,q);
-  const x=p.x+step*sin(dir),z=p.z+step*cos(dir);
-  if(free(x,z,p.r)&&clear(p,{x,z},p.r)){
-   p.x=x;p.z=z;pace=min(1,d*2.9);p.phase+=step*4.1;p.step=dir
+ else if(p.k===3)pace=sparkDash(a,p,q,drawTime);
+ else{
+  let speed=0;
+  if(d>.026){
+   const dir=clear(p,q,p.r)?angle(p,q):head(p,q);
+   const x=p.x+step*sin(dir),z=p.z+step*cos(dir);
+   if(free(x,z,p.r)&&clear(p,{x,z},p.r)){
+    p.x=x;p.z=z;p.step=dir;
+    speed=step/max(.001,dt);
+    p.phase=(p.phase+step/strideLength[p.k])%1
+   }
   }
+  pace=p.pace=lerp(p.pace,min(1,speed/4.3),1-Math.exp(-dt*16))
  }
  const t=drawTime;
- let facing=p.hop?p.step:foe?angle(p,foe):pace>.24?p.step:site?angle(p,site):a.face;
- if(!foe&&pace<=.24&&!site)facing=PI*.25+(p.x-p.z>a.x-a.z?-.54:.54);
- p.face+=wrap(facing-p.face)*(1-Math.exp(-dt*13));
+ let facing=p.hop||p.dash?p.step:foe?angle(p,foe):pace>.24?p.step:site?angle(p,site):a.face;
+ if(!foe&&!p.dash&&pace<=.24&&!site)facing=PI*.25+(p.x-p.z>a.x-a.z?-.54:.54);
+ p.face+=wrap(facing-p.face)*(1-Math.exp(-dt*(p.dash?36:13)));
  const attack=a.remote?(foe?sin(PI*a.strike):0):p.cast?sin(PI*clamp((t-p.cast.time)/p.cast.length,0,1)):0;
  p.mount.position.set(p.x,tiles.get(id(p.x,p.z))?.h||0,p.z);p.mount.rotation.y=p.face;
  buddyPose(p,t,pace,attack);
@@ -11814,6 +11939,17 @@ function teamParticles(point){
    for(let j=0;j<6;j++){
     const v=(t*2+j*.166)%1;
     point(f.x+.06*sin(j*3+t*6),f.y+.26*v,f.z+.05*cos(5*j),1,.83-v*.56,.04,1+floor((1-v)*3))
+   }
+  }
+  if(p.dash&&!S.reduced){
+   // A few yellow pixels peel off the trail and die out on braking.
+   const d=p.dash;
+   for(let j=1;j<=10;j++){
+    const u=d.u-.041*j;
+    if(u<0||t-d.end>.012*j)continue;
+    const w=u*u*(3-2*u),f=.034*sin(j*7+t*45);
+    point(lerp(d.x,d.to.x,w)+f,.29+.071*sin(j*4+t*19),lerp(d.z,d.to.z,w)-f,
+     1,j%3?.84:1,j%3?.14:.8,j<4?-3:-2)
    }
   }
   if(!a.remote&&!S.reduced){
@@ -12463,7 +12599,7 @@ document.addEventListener('visibilitychange',()=>{audio()});
  tool=hookLine=null;takeTool(activeSite);drawn=-1
  },reset:restore,cancel:()=>{clearEncounter();S.destination=null},dress,region:regionNow,jobs:regionJobs,atSite:(job,i)=>activeSite?.job===job&&activeSite.i===i&&S.mode==='running',
  go:travelOrder,move:p=>walkTo(null,p),size:()=>{resize();drawn=-1},
- stats:()=>({buddy:hero.buddy?{name:buddyNames[hero.buddy.k],level:buddyLevel(hero.buddy.k),xp:S.idlemon[hero.buddy.k].xp,hop:hero.buddy.hop?.u??null,casting:hero.buddy.cast&&drawTime-hero.buddy.cast.time<1.7*hero.buddy.cast.length?(drawTime-hero.buddy.cast.time)/hero.buddy.cast.length:null,x:hero.buddy.x,z:hero.buddy.z,attacks:hero.casts.buddy||0}:null,nearby:[...visitors.values()].map(a=>({user:a.label.textContent,buddy:a.buddy?buddyNames[a.buddy.k]:null,x:a.x,z:a.z,kind:a.kind,held:a.held?.userData.head||(a.held?.userData.flex?"rod":a.held?.userData.roasting?"skewer":null)})),bowDrawn:!!hero.bowDrawn,ember:hero.flame.world.toArray(),rodBend:tool?.userData.flex?.bend||0,heldTool:activeSite&&tool?selectedTool(toolCode(current()))?.id||null:null,hp:hero.hp,maxHP:maxHealth(),enemyForm:focus?.shape||focus?.type||null,rising,awaitingRespawn:S.rebirth&&!voyage,pan:!!browse,camera:[cameraAt.x,cameraAt.z],portals:gates.map(g=>[g.zone,g.x,g.z,...screen(g,1.26)]),travelling:voyage?.zone,look:appearance(),foes:foes.map(f=>[f.type,f.hp,f.x,f.z]),moving:!!destination||!!S.trip&&!S.trip.deposited,region:regionNow(),primary:armsNames[hero.kind],casts:hero.casts,sim,zoom,sites:sites.map(s=>[s.job,s.i,s.x,s.z,...screen(s,s.height/2)])})}
+ stats:()=>({buddy:hero.buddy?{name:buddyNames[hero.buddy.k],level:buddyLevel(hero.buddy.k),xp:S.idlemon[hero.buddy.k].xp,hop:hero.buddy.hop?.u??null,footHeights:hero.buddy.feet.map(leg=>leg.parts[2].position.y),casting:hero.buddy.cast&&drawTime-hero.buddy.cast.time<1.7*hero.buddy.cast.length?(drawTime-hero.buddy.cast.time)/hero.buddy.cast.length:null,x:hero.buddy.x,z:hero.buddy.z,attacks:hero.casts.buddy||0}:null,nearby:[...visitors.values()].map(a=>({user:a.label.textContent,buddy:a.buddy?buddyNames[a.buddy.k]:null,x:a.x,z:a.z,kind:a.kind,held:a.held?.userData.head||(a.held?.userData.flex?"rod":a.held?.userData.roasting?"skewer":null)})),bowDrawn:!!hero.bowDrawn,ember:hero.flame.world.toArray(),rodBend:tool?.userData.flex?.bend||0,heldTool:activeSite&&tool?selectedTool(toolCode(current()))?.id||null:null,hp:hero.hp,maxHP:maxHealth(),enemyForm:focus?.shape||focus?.type||null,rising,awaitingRespawn:S.rebirth&&!voyage,pan:!!browse,camera:[cameraAt.x,cameraAt.z],portals:gates.map(g=>[g.zone,g.x,g.z,...screen(g,1.26)]),travelling:voyage?.zone,look:appearance(),foes:foes.map(f=>[f.type,f.hp,f.x,f.z]),moving:!!destination||!!S.trip&&!S.trip.deposited,region:regionNow(),primary:armsNames[hero.kind],casts:hero.casts,sim,zoom,sites:sites.map(s=>[s.job,s.i,s.x,s.z,...screen(s,s.height/2)])})}
 
 
 }

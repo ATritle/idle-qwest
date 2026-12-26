@@ -4,6 +4,10 @@
 
 A dark fantasy multiplayer idle RPG for the browser. [View the repository](https://github.com/ATritle/idle-qwest).
 
+## Beta 0.7.3 · Idlemon movement
+
+Cindlet runs on its hind legs and balances with its flaming tail. Fernwhisk shifts from a four-beat walk to a diagonal trot as it picks up speed. Sparkimp crouches and darts in short bursts, leaving a few sparks behind. Reduced motion slows the bursts and removes the trail. Run `node tests/gaits.cjs` after building to check footwork, dash timing and stops in Chrome.
+
 ## Beta 0.7.2 · Rillbit’s frog hop
 
 Rillbit crouches, springs forward on both hind legs and lands on its webbed feet. It chooses a clear landing before each leap and pauses between hops. Reduced motion lowers the arc. Run `node tests/rillbit.cjs` after building to check movement and ground contact in Chrome.
