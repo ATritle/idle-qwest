@@ -123,6 +123,29 @@ function buddyModel(parent,k){
  });
  for(let j=0;j<4;j++){
   const s=j%2?1:-1,front=j<2,paw=volt?ink:soft;
+  if(water){
+   // Anchor webbed feet to the floor. The hip can then sink between
+   // the knees while both hind legs are folded, ready to push off.
+   const upper=front?.17:.31,lower=front?.19:.295;
+   const thigh=limb(mount,'thigh'+j,f=>{
+    f.ball(0,-upper*.5,0,front?.066:.123,upper*.68,front?.065:.127,front?main:0x2979db,24);
+    f.ball(0,-upper,0,front?.059:.083,.071,front?.063:.09,main,24)
+   });
+   const shin=limb(mount,'shin'+j,f=>{
+    f.stick([0,0,0],[0,-lower,0],front?.057:.072,front?soft:main,24,.69)
+   });
+   const foot=limb(mount,'web'+j,f=>{
+    f.ball(0,0,.057,.086,.046,.103,soft,24);
+    for(let v=-1;v<=1;v++){
+     const z=(front?.193:.238)-abs(v)*.037;
+     f.stick([v*.035,0,.049],[v*.089,0,z],.033,soft,24,.52);
+     f.ball(v*.089,0,z,.031,.028,.036,0xd4fbff,24)
+    }
+   });
+   p.feet.push({parts:[thigh,shin,foot],s,front,upper,lower,
+    hip:new V(),toe:new V(),pole:new V(s*(front?.55:1),.31,front?-1:1)});
+   continue
+  }
   const leg=limb(body,'limb'+j,f=>{
    if(fire&&front){
     f.stick([0,0,0],[s*.16,-.106,.119],.069,main,24,.72);
@@ -131,10 +154,9 @@ function buddyModel(parent,k){
     return
    }
    if(fire)f.ball(0,-.101,.033,.134,.16,.151,main,24);
-   if(water&&!front)f.ball(s*.071,-.096,-.06,.14,.152,.209,0x327bdb,24);
    f.stick([0,0,0],[s*.041,-.261,.041],.088,main,24,.76);
    f.ball(.043*s,-.271,.076,.089,.068,.127,paw,24);
-   for(let v=-1;v<=1;v++)f.ball(.042*s+v*.05,-.284,.16-abs(v)*.023,.032,.041,water?.111:.047,water?0xc4f5fa:paw,24)
+   for(let v=-1;v<=1;v++)f.ball(.042*s+v*.05,-.284,.16-abs(v)*.023,.032,.041,.047,paw,24)
   },s*(front?.164:.18),fire&&front?.158:-.005,fire?(front?.071:-.025):front?.191:-.176);
   p.feet.push(leg)
  }
@@ -150,19 +172,80 @@ function syncBuddy(a,l){
  p.shadow=contact(p.mount,0,0,1.39,1.06);
  Object.assign(p,{r:.204,phase:0,face:.48,goal:{x:0,z:0},step:0})
 }
+// Choose a fixed landing before pushing off. Only flight advances x/z.
+function frogHop(a,p,q,t){
+ const windup=.095,settle=.125;
+ let h=p.hop;
+ if(h&&t>=h.land+settle){
+  p.x=h.to.x;p.z=h.to.z;p.hop=h=null
+ }
+ if(!h&&dist(p,q)>.32&&t>=(p.retry||0)){
+  const open=b=>free(b.x,b.z,p.r)&&clear(p,b,p.r);
+  // Lead a walking trainer a little on straight runs. Stop leading at
+  // corners and use the same walkable tiles as the rest of the team.
+  let goal=q;
+  if(!a.remote&&!p.foe&&a.speed>1){
+   const ahead={x:q.x+a.dx*.24,z:q.z+a.dz*.24};
+   if(open(ahead)&&clear(q,ahead,p.r))goal=ahead
+  }
+  if(!open(goal)){
+   const route=path(p,q);
+   goal=route.reverse().find(b=>dist(p,b)<=3.15&&open(b));
+   if(!goal){p.retry=t+.2;return 0}
+  }
+  const d=dist(p,goal),reach=min(3.15,d);
+  if(d<.08)return 0;
+  const to={x:lerp(p.x,goal.x,reach/d),z:lerp(p.z,goal.z,reach/d)};
+  if(!open(to)){p.retry=t+.1;return 0}
+  const flight=.173+.096*sqrt(reach),lift=t+windup;
+  h=p.hop={x:p.x,z:p.z,to,lift,flight,land:lift+flight,
+   height:(.165+.205*reach)*(S.reduced?.64:1)};
+  p.step=angle(p,to)
+ }
+ if(!h)return 0;
+ const u=clamp((t-h.lift)/h.flight,0,1);
+ p.x=lerp(h.x,h.to.x,u);p.z=lerp(h.z,h.to.z,u);
+ h.u=u;
+ h.squat=t<h.lift?sin(PI*.5*(1+(t-h.lift)/windup)):
+  t>h.land?sin(PI*(t-h.land)/settle):max(0,1-u*9);
+ return 1
+}
+function frogPose(p,breath,attack){
+ const h=p.hop,u=h?.u||0,arc=4*u*(1-u),fold=h?.squat||0;
+ const rise=(h?.height||0)*arc;
+ const stretch=sin(PI*min(1,u*1.28)),reach=sin(PI*u*u);
+ const tilt=-.29*sin(tau*u)*arc;
+ const body=p.body;
+ body.position.set(0,.344+.013*breath-.094*fold+rise+.20*attack,.08*attack-.036*fold);
+ body.rotation.set(tilt-.075*fold-.15*attack,0,0);
+ p.neck.rotation.x-=tilt*.57;
+ if(p.shadow)p.shadow.scale.set(1.39-.42*arc,1.06-.31*arc,1);
+ for(const {parts,s,front,upper,lower,hip,toe,pole} of p.feet){
+  hip.set(s*(front?.153:.17),front?.023:0,front?.18:-.168);
+  hip.applyQuaternion(body.quaternion).add(body.position);
+  if(front){
+   toe.set(s*(.202+.053*arc),.05+rise+.192*stretch+.31*attack,.285+.207*reach+.217*attack)
+  }else{
+   toe.set(s*(.244+.055*stretch),.05+max(0,rise-.15*stretch)+.087*attack,-.245-.435*stretch)
+  }
+  jointPose(parts,hip,toe,pole,upper,lower);
+  parts[2].rotation.set(front?-.22*reach-.5*attack:0,s*(front?.26:.26+2.32*stretch),0)
+ }
+}
 function buddyPose(p,t,pace,attack){
  const hop=abs(sin(p.phase)),cycle=sin(p.phase);
  const breath=sin(t*3.6+p.k);
- const leap=[.13,.20,.09,.29][p.k],lunge=[.31,.08,.12,.46][p.k];
- p.body.position.set(0,.344+.017*breath+pace*hop*(p.k===1?.288:.122)+attack*leap,attack*lunge);
- p.body.rotation.set(.08*pace-.09*breath-.15*attack,0,cycle*.076*pace);
  p.neck.rotation.x=-.27+.052*sin(t*2.9)+.31*attack;
  p.neck.rotation.y=.13*sin(t*2.1)*(1-pace);
  p.eyes.scale.y=t%4.31<.105?.09:1;
+ if(p.k===1)return frogPose(p,breath,attack);
+ const leap=[.13,.20,.09,.29][p.k],lunge=[.31,.08,.12,.46][p.k];
+ p.body.position.set(0,.344+.017*breath+pace*hop*.122+attack*leap,attack*lunge);
+ p.body.rotation.set(.08*pace-.09*breath-.15*attack,0,cycle*.076*pace);
  p.tail.rotation.y=.84+.37*sin(t*4.5+p.phase*.21);
  p.tail.rotation.x=.18*sin(t*4.3)+attack*.4;
  p.ears.forEach((ear,j)=>ear.rotation.x=.2*sin(t*3.4+j)+.48*attack);
- p.feet.forEach((leg,j)=>leg.rotation.x=(p.k===1?(j<2?-1:1)*hop:cycle*(j===0||j===3?1:-1))*.82*pace+(j<2?-1:1)*attack*.97)
+ p.feet.forEach((leg,j)=>leg.rotation.x=cycle*(j===0||j===3?1:-1)*.82*pace+(j<2?-1:1)*attack*.97)
 }
 function buddyTarget(a,p,foe){
  const goal=p.goal;
@@ -196,7 +279,8 @@ function paintBuddy(a,dt,site=null){
  if(p.x==null){p.x=q.x;p.z=q.z}
  const d=dist(p,q),step=min(d,min(dt,.1)*min(7.9,d*6.5));
  let pace=0;
- if(d>.026){
+ if(p.k===1)pace=frogHop(a,p,q,drawTime);
+ else if(d>.026){
   const dir=clear(p,q,p.r)?angle(p,q):head(p,q);
   const x=p.x+step*sin(dir),z=p.z+step*cos(dir);
   if(free(x,z,p.r)&&clear(p,{x,z},p.r)){
@@ -204,7 +288,7 @@ function paintBuddy(a,dt,site=null){
   }
  }
  const t=drawTime;
- let facing=foe?angle(p,foe):pace>.24?p.step:site?angle(p,site):a.face;
+ let facing=p.hop?p.step:foe?angle(p,foe):pace>.24?p.step:site?angle(p,site):a.face;
  if(!foe&&pace<=.24&&!site)facing=PI*.25+(p.x-p.z>a.x-a.z?-.54:.54);
  p.face+=wrap(facing-p.face)*(1-Math.exp(-dt*13));
  const attack=a.remote?(foe?sin(PI*a.strike):0):p.cast?sin(PI*clamp((t-p.cast.time)/p.cast.length,0,1)):0;

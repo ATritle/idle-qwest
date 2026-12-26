@@ -4,6 +4,10 @@
 
 A dark fantasy multiplayer idle RPG for the browser. [View the repository](https://github.com/ATritle/idle-qwest).
 
+## Beta 0.7.2 · Rillbit’s frog hop
+
+Rillbit crouches, springs forward on both hind legs and lands on its webbed feet. It chooses a clear landing before each leap and pauses between hops. Reduced motion lowers the arc. Run `node tests/rillbit.cjs` after building to check movement and ground contact in Chrome.
+
 ## Beta 0.7.1 · Elemental moves and Idlemon progression
 
 Select **Choose your team** on the player card or click your portrait. Pair Rook, Mira, Briar or Pax with any starter and choose a coat color. Use **Classic character** in the same panel to return to the old wardrobe and weapon animations. The two appearances share your name, combat training, gear, inventory and progress.
